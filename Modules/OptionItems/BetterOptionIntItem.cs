@@ -4,14 +4,18 @@ namespace BetterAmongUs;
 
 public class BetterOptionIntItem : BetterOptionItem
 {
+    private NumberOption? ThisOption;
     public int CurrentValue;
     public IntRange intRange = new(0, 180);
     public int Increment = 1;
-    private NumberOption? ThisOption;
     private string? PostFix;
     private string? PreFix;
 
-    public BetterOptionItem Create(int id, GameOptionsMenu gameOptionsMenu, string name, int[] values, int DefaultValue, string preFix = "", string postFix = "", BetterOptionItem Parent = null)
+    public override bool ShowChildrenCondition() => CurrentValue > intRange.min;
+    public override bool SelfShowCondition() => ShowCondition != null ? ShowCondition() : base.SelfShowCondition();
+    public Func<bool>? ShowCondition = null;
+
+    public BetterOptionItem Create(int id, GameOptionsMenu gameOptionsMenu, string name, int[] values, int DefaultValue, string preFix = "", string postFix = "", BetterOptionItem? Parent = null, Func<bool>? selfShowCondition = null)
     {
         Id = id;
         intRange = new(values[0], values[1]);
@@ -19,6 +23,7 @@ public class BetterOptionIntItem : BetterOptionItem
         if (DefaultValue < intRange.min) DefaultValue = intRange.min;
         if (DefaultValue > intRange.max) DefaultValue = intRange.max;
         CurrentValue = DefaultValue;
+        ShowCondition = selfShowCondition;
 
         if (gameOptionsMenu == null)
         {
@@ -29,10 +34,9 @@ public class BetterOptionIntItem : BetterOptionItem
         if (values.Length is < 3 or > 3) return null;
 
         NumberOption optionBehaviour = UnityEngine.Object.Instantiate<NumberOption>(gameOptionsMenu.numberOptionOrigin, Vector3.zero, Quaternion.identity, gameOptionsMenu.settingsContainer);
-        optionBehaviour.transform.localPosition = new Vector3(0.952f, 2f - StaticSpacingNum * SpacingNum, -2f);
+        optionBehaviour.transform.localPosition = new Vector3(0.952f, 2f, -2f);
         SetUp(optionBehaviour);
         optionBehaviour.OnValueChanged = new Action<OptionBehaviour>((option) => ValueChanged(id, option));
-        SpacingNum += StaticSpacingNumPlus;
 
         // Fix Game Crash
         foreach (RulesCategory rulesCategory in GameManager.Instance.GameSettingsList.AllCategories)
@@ -44,6 +48,16 @@ public class BetterOptionIntItem : BetterOptionItem
         optionBehaviour.MinusBtn.OnClick.RemoveAllListeners();
         optionBehaviour.PlusBtn.OnClick.AddListener(new Action(() => Increase()));
         optionBehaviour.MinusBtn.OnClick.AddListener(new Action(() => Decrease()));
+        optionBehaviour.PlusBtn.OnClick.AddListener(new Action(() => ValueChanged(id, optionBehaviour)));
+        optionBehaviour.MinusBtn.OnClick.AddListener(new Action(() => ValueChanged(id, optionBehaviour)));
+
+        optionBehaviour.LabelBackground.transform.localScale = new Vector3(1.6f, 0.78f);
+        optionBehaviour.LabelBackground.transform.SetLocalX(-2.4f);
+        optionBehaviour.TitleText.enableAutoSizing = false;
+        optionBehaviour.TitleText.transform.SetLocalX(-1.5f);
+        optionBehaviour.TitleText.alignment = TMPro.TextAlignmentOptions.Right;
+        optionBehaviour.TitleText.enableWordWrapping = false;
+        optionBehaviour.TitleText.fontSize = 2.5f;
 
         // Set data
         Tab = gameOptionsMenu;
@@ -58,6 +72,28 @@ public class BetterOptionIntItem : BetterOptionItem
         AdjustButtonsActiveState();
 
         BetterOptionItems.Add(this);
+        obj = optionBehaviour.gameObject;
+
+        if (Parent != null)
+        {
+            int Index = 1;
+            var tempParent = Parent;
+
+            while (tempParent.ThisParent != null)
+            {
+                tempParent = tempParent.ThisParent;
+                Index++;
+            }
+
+            optionBehaviour.LabelBackground.GetComponent<SpriteRenderer>().color -= new Color(0.25f, 0.25f, 0.25f, 0f) * Index;
+            optionBehaviour.LabelBackground.transform.localScale -= new Vector3(0.04f, 0f, 0f) * Index;
+            optionBehaviour.LabelBackground.transform.position += new Vector3(0.04f, 0f, 0f) * Index;
+            optionBehaviour.LabelBackground.transform.SetLocalZ(1f);
+            ThisParent = Parent;
+            IsChild = true;
+            Parent.ChildrenList.Add(this);
+        }
+
         return this;
     }
 
@@ -98,6 +134,10 @@ public class BetterOptionIntItem : BetterOptionItem
         {
             CurrentValue += Increment * times;
         }
+        else
+        {
+            CurrentValue = intRange.max;
+        }
 
         AdjustButtonsActiveState();
     }
@@ -114,6 +154,10 @@ public class BetterOptionIntItem : BetterOptionItem
         {
             CurrentValue -= Increment * times;
         }
+        else
+        {
+            CurrentValue = intRange.min;
+        }
 
         AdjustButtonsActiveState();
     }
@@ -122,7 +166,7 @@ public class BetterOptionIntItem : BetterOptionItem
     {
         if (BetterDataManager.CanLoadSetting(Id))
         {
-            var Int = BetterDataManager.LoadIntSetting(Id);
+            var Int = BetterDataManager.LoadIntSetting(Id, DefaultValue);
 
             if (Int > intRange.max || Int < intRange.min)
             {
@@ -167,11 +211,20 @@ public class BetterOptionIntItem : BetterOptionItem
         optionBehaviour.data = new BaseGameSetting
         {
             Title = StringNames.None,
-            Type = OptionTypes.Float,
+            Type = OptionTypes.Int,
         };
     }
 
     public override void ValueChanged(int id, OptionBehaviour optionBehaviour)
     {
+        if (IsParent || IsChild)
+        {
+            bool Bool = ShowChildrenCondition();
+            foreach (var item in ChildrenList)
+            {
+                item.obj.SetActive(Bool && item.SelfShowCondition());
+            }
+            UpdatePositions();
+        }
     }
 }
