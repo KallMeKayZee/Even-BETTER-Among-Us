@@ -1,0 +1,31 @@
+THIRD PARTY NOTICES - Even BETTER Among Us
+=========================================
+
+The release zip bundles the files of the original BetterAmongUs v1.3.4 release for Steam, Epic Games
+and Microsoft Store (BAU-Steam-Epic-MsStore-v1.3.4.zip) so that players only need one download. Those
+files are unchanged, except that BepInEx\plugins\BetterAmongUs.dll is replaced by the modified build from
+this repository and BepInEx\plugins\CustomRoleTimers.dll is added.
+
+Every component keeps its own license. They belong to their authors, not to this project.
+
+BetterAmongUs v1.3.4
+  By D1GQ, with contributions from Nyx and At0mBomba.
+  License: GNU General Public License v3.0 (the text is in the LICENSE file in this zip).
+  Original: https://github.com/D1GQ/BetterAmongUs
+  Even BETTER Among Us is a modified copy of it and is released under the same license.
+  Its complete source code, with the changes listed in CHANGELOG.md, is at
+  https://github.com/KallMeKayZee/Even-BETTER-Among-Us
+
+BepInEx 6 (IL2CPP) and the files in BepInEx\core
+  The mod loader. https://github.com/BepInEx/BepInEx (LGPL-2.1)
+  It ships with libraries such as Il2CppInterop, HarmonyX / Harmony, MonoMod, Mono.Cecil, Cpp2IL,
+  AsmResolver, Iced and Capstone, each under its own open source license. See their projects.
+
+UnityDoorstop (winhttp.dll, doorstop_config.ini)
+  Starts BepInEx inside the game. https://github.com/NeighTools/UnityDoorstop
+
+.NET 6 runtime (dotnet folder)
+  Copyright Microsoft and the .NET Foundation, MIT license. https://github.com/dotnet/runtime
+
+Among Us is a game by Innersloth LLC. This project is an unofficial fan-made mod and is not affiliated
+with, endorsed by, or associated with Innersloth LLC. Among Us files are not part of this zip.
