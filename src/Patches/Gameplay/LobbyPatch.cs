@@ -1,5 +1,6 @@
 ﻿using BetterAmongUs.Data.Config;
 using BetterAmongUs.Interfaces;
+using BetterAmongUs.Managers;
 using BetterAmongUs.Modules;
 using BetterAmongUs.Modules.OptionItems;
 using BetterAmongUs.Modules.Support;
@@ -46,13 +47,6 @@ internal static class LobbyPatch
         }
     }
 
-    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.RpcExtendLobbyTimer))]
-    [HarmonyPostfix]
-    private static void LobbyBehaviour_RpcExtendLobbyTimer_Postfix()
-    {
-        lobbyTimer += 30f; // Add 30 seconds to lobby timer
-    }
-
     // Apply UI colors to settings pane buttons
     [HarmonyPatch(typeof(LobbyViewSettingsPane), nameof(LobbyViewSettingsPane.Awake))]
     [HarmonyPostfix]
@@ -63,14 +57,15 @@ internal static class LobbyPatch
         __instance.rolesTabButton.gameObject.SetUIColors("Icon");
     }
 
-    internal static float lobbyTimer = 600f; // 10 minute default
-    internal static string lobbyTimerDisplay = "";
+    // The lobby timer itself lives in LobbyTimerManager
+    internal static float lobbyTimer => LobbyTimerManager.Remaining;
+    internal static string lobbyTimerDisplay => LobbyTimerManager.Display;
 
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
     [HarmonyPostfix]
     private static void GameStartManager_Start_Postfix(GameStartManager __instance)
     {
-        lobbyTimer = 600f; // Reset timer
+        LobbyTimerManager.OnLobbyEntered();
 
         var extendedPassiveButton = IMonoExtension.AddExtension<ExtendedPassiveButton>(__instance.StartButton);
         extendedPassiveButton.OnHoldOrShiftClick += () =>
@@ -102,10 +97,7 @@ internal static class LobbyPatch
     private static void GameStartManager_Update_Prefix(GameStartManager __instance)
     {
         // Update lobby timer countdown
-        lobbyTimer = Mathf.Max(0f, lobbyTimer -= Time.deltaTime);
-        int minutes = (int)lobbyTimer / 60;
-        int seconds = (int)lobbyTimer % 60;
-        lobbyTimerDisplay = $"{minutes:00}:{seconds:00}";
+        LobbyTimerManager.Tick(Time.deltaTime);
 
         __instance.MinPlayers = 1; // Allow starting with just 1 player
     }

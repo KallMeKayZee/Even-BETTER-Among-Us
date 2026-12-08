@@ -27,6 +27,10 @@ internal static class MatchInfoGuidePatch
     private static bool summaryActive;
     private static readonly List<GameObject> hiddenByUs = [];
     private static readonly List<(Transform Tab, Vector3 Position, Vector3 Scale)> tabLayout = [];
+    // In the lobby the summary tab is the only tab: it sits in the middle of the row at its normal size
+    private static Vector3 summaryLobbyPosition;
+    private static Vector3 summaryLobbyScale = Vector3.one;
+    private static readonly List<GameObject> hiddenTabButtons = [];
     private static bool loggedHierarchy;
     private static bool loggedOpen;
     private static bool openedInLobby;
@@ -48,11 +52,19 @@ internal static class MatchInfoGuidePatch
 
     [HarmonyPatch(typeof(MatchInfoGuide), nameof(MatchInfoGuide.SetActiveTab))]
     [HarmonyPrefix]
-    private static void MatchInfoGuide_SetActiveTab_Prefix(MatchInfoGuide __instance)
+    private static bool MatchInfoGuide_SetActiveTab_Prefix(MatchInfoGuide __instance)
     {
+        if (__instance != guide)
+            return true;
+
+        // In the lobby only the Game Summary tab exists: the game's own tabs (players, settings, roles)
+        // have nothing to show there, so the game is not asked to switch to one of them
+        if (GameState.IsLobby)
+            return false;
+
         // Another tab was chosen: hide ours and let the game handle the rest
-        if (__instance == guide)
-            HideSummary();
+        HideSummary();
+        return true;
     }
 
     [HarmonyPatch(typeof(MatchInfoGuide), nameof(MatchInfoGuide.Open))]
@@ -153,14 +165,39 @@ internal static class MatchInfoGuidePatch
 
     private static void ApplyTabLayout()
     {
+        bool lobby = GameState.IsLobby;
+
         foreach (var (tab, pos, scale) in tabLayout)
         {
             if (tab == null)
                 continue;
-            if (tab.localPosition != pos)
-                tab.localPosition = pos;
-            if (tab.localScale != scale)
-                tab.localScale = scale;
+
+            bool isSummary = summaryButton != null && tab == summaryButton.transform;
+
+            if (lobby && !isSummary)
+            {
+                // The game's own tabs have nothing to show in the lobby, so only the summary tab is left
+                if (tab.gameObject.activeSelf)
+                {
+                    tab.gameObject.SetActive(false);
+                    hiddenTabButtons.Add(tab.gameObject);
+                }
+                continue;
+            }
+
+            if (!lobby && !isSummary && hiddenTabButtons.Contains(tab.gameObject))
+            {
+                // Back in a round: all four tabs again
+                tab.gameObject.SetActive(true);
+                hiddenTabButtons.Remove(tab.gameObject);
+            }
+
+            var targetPos = lobby ? summaryLobbyPosition : pos;
+            var targetScale = lobby ? summaryLobbyScale : scale;
+            if (tab.localPosition != targetPos)
+                tab.localPosition = targetPos;
+            if (tab.localScale != targetScale)
+                tab.localScale = targetScale;
         }
 
         if (summaryButton != null && !summaryButton.gameObject.activeSelf)
@@ -185,6 +222,7 @@ internal static class MatchInfoGuidePatch
         loggedOpen = false;
         hiddenByUs.Clear();
         tabLayout.Clear();
+        hiddenTabButtons.Clear();
 
         // --- Tab button: clone the last tab and fit all tabs in the original row width ---
         summaryButton = UnityEngine.Object.Instantiate(last, last.transform.parent);
@@ -228,6 +266,11 @@ internal static class MatchInfoGuidePatch
         float left = x0 - step / 2f;
         float newStep = step * count / newCount;
         float scale = (float)count / newCount;
+
+        // Lobby layout: the summary tab alone, in the middle of the row the original tabs use
+        var extraPos = extra.transform.localPosition;
+        summaryLobbyPosition = new Vector3((x0 + xN) / 2f, extraPos.y, extraPos.z - 0.01f);
+        summaryLobbyScale = extra.transform.localScale;
 
         var all = new List<Transform>();
         for (int i = 0; i < count; i++) all.Add(tabs[i].transform);

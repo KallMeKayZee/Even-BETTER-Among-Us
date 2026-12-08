@@ -548,10 +548,12 @@ internal static class PlayerTabPatch
 
     private static Color ArrowColor(bool enabled, bool hover)
     {
+        // The arrow without a page behind it stays clearly visible (opaque mid gray), otherwise the
+        // back arrow on the first page looked like it was missing.
         if (!enabled)
-            return new Color(0.4f, 0.4f, 0.4f, 0.55f);
+            return new Color(0.55f, 0.55f, 0.55f, 1f);
 
-        return hover ? Color.white : new Color(0.75f, 0.75f, 0.75f, 1f);
+        return hover ? Color.white : new Color(0.92f, 0.92f, 0.92f, 1f);
     }
 
     private static TextMeshPro CreatePageText(PlayerTab tab, Vector3 localPos)

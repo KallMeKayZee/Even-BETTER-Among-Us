@@ -4,7 +4,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.6.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.7.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -26,7 +26,9 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
   - Presets are stored in BAU's data file, so existing presets carry over.
 - **Glitched lobby check.** A **green check** or **red X** is drawn right after the room code in the lobby. The check means the code ends in one of the 1,897 glitched code endings from the AUGL code list (see [`GlitchedLobbyCodes.cs`](src/Modules/GlitchedLobbyCodes.cs)). It is hidden for freeplay, old 4 letter codes, and when streamer mode hides the code.
 - **Better User label fix.** A player is now marked as a Better User as soon as their BAU handshake packet arrives, even if the secret key exchange fails afterwards, and a warning is written to the log if it does. This is meant to bring back the "Better User" label above other BAU players' names.
-- **Game Summary tab** in the Match Info Guide. It shows the summary of the previous round, and the Match Info button is available in the lobby too.
+- **Game Summary tab** in the Match Info Guide. It shows the summary of the previous round, and the Match Info button is available in the lobby too. In the lobby the guide only has the Game Summary tab (players, settings and roles have nothing to show there), during a round it has all four tabs.
+- **Lobby timer.** A timer left of the Match Info button in the top right of the lobby counts down how long the lobby has before it closes. It works when you create a lobby and when you join one: if the game or the host tells your client the time left it is exact, a lobby picked from the public list starts from the age the list shows (shown with a ~), and a lobby joined by code shows --:-- until the host (when also on Even BETTER Among Us) or the game tells your client the time. See the changelog for details.
+- **Even BETTER Among Us title.** The title screen that shows after the Innersloth screen says **Even BETTER Among Us**.
 - **Version warning popup removed.** The "Among Us version is above the supported versions" popup on the main menu is gone. The mismatch is only written to the log. (Set `ShowVersionWarning` to `true` in [`ClientPatch.cs`](src/Patches/Client/ClientPatch.cs) to bring it back.)
 - **Cleaner look.** The BAU logo, green UI theme, custom mod stamp and version watermark are turned off, so the game looks vanilla. The normal Among Us ping display at the bottom of the screen is used instead of the BAU ping tracker, and colorblind text stays in its normal spot below the name.
 - **Its own name everywhere.** The game shows **EvenBAU** and the Even BETTER Among Us version instead of BAU and the BAU version: the version text on the main menu, the Discord status, the console window (with an `EVEN BETTER AMONG US` banner), the log (`EvenBetterAmongUs[...]`) and the welcome notification and chat message.
@@ -40,7 +42,7 @@ Everything else in BetterAmongUs (anti-cheat, host tools, commands, options, and
 A separate plugin, so it also works without BAU. The host can set values the normal game doesn't allow.
 
 - **Wider ranges.** Every setting measured in **seconds** (role cooldowns, durations, timers) goes from `0s` to `999s`. **Crewmate Vision** and **Crewmate Flashlight Size** go from `0x` to `20x`.
-- **Type an exact value.** Click a number box, type something like `12.5`, and press `Enter`. `Esc` or clicking elsewhere cancels.
+- **Type an exact value.** Click a number box, type something like `12.5`, and press `Enter`. `Esc` or clicking elsewhere cancels the typing and puts the old value back, without closing the menu. Press `Esc` a second time to close the menu.
 - Only settings in seconds and the two crew vision settings change. Counts such as impostors or emergency meetings keep their normal limits.
 - Only the host can change values, as in the normal game. The values reach other players through the game's normal settings sync, so they don't need the mod.
 - It ignores the disabled number boxes BAU uses for its own options.
@@ -53,7 +55,7 @@ A separate plugin, so it also works without BAU. The host can set values the nor
 You need Among Us on PC (Steam, Epic or Microsoft Store) and the original BAU release, which provides the BepInEx loader.
 
 1. **Install BepInEx through the original BAU.** Download the `v1.3.4` zip for your platform from the [BetterAmongUs releases](https://github.com/D1GQ/BetterAmongUs/releases), extract it, and copy everything into your Among Us folder. Run Among Us once, then close it.
-2. **Download this mod.** Get `Even-BETTER-Among-Us-v1.6.0.zip` from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it.
+2. **Download this mod.** Get `Even-BETTER-Among-Us-v1.7.0.zip` from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it.
 3. **Run the installer.** Close Among Us, then right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**. It backs up your current `BetterAmongUs.dll`, then copies `BetterAmongUs.dll` and `CustomRoleTimers.dll` into `BepInEx/plugins`.
    - Or do it by hand: copy both DLLs from the zip into `<Among Us folder>/BepInEx/plugins` and overwrite the old `BetterAmongUs.dll`.
 4. **Launch the game.** Check `BepInEx/LogOutput.log`. It should list `BetterAmongUs` and `CustomRoleTimers` as loaded.
@@ -68,7 +70,7 @@ AUGL (Among Us Glitched Lobbies) is a third party server region. It is **not par
 
 ## Versions and updates
 
-Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.6.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.7.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Building from source
 
