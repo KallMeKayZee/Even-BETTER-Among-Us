@@ -127,7 +127,8 @@ internal static class GameObjectUtils
     /// <param name="avoidGoName">Names of GameObjects to skip when applying colors.</param>
     internal static void SetUIColors(this GameObject go, Color? color = null, Func<SpriteRenderer, bool>? check = null, params string[] avoidGoName)
     {
-        if (BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Theme))
+        // Custom green theme disabled: keep vanilla UI colors
+        if (!ThemeEnabled || BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Theme))
             return;
 
         var sprites = go.GetComponentsInChildren<SpriteRenderer>(true);
@@ -144,9 +145,12 @@ internal static class GameObjectUtils
     /// </summary>
     /// <param name="sprite">The SpriteRenderer to modify.</param>
     /// <param name="color">The color to blend (defaults to green if null).</param>
+    internal static bool ThemeEnabled = false;
+
     internal static void AddColor(SpriteRenderer sprite, Color? color = null)
     {
-        if (BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Theme))
+        // Custom green theme disabled: keep vanilla UI colors
+        if (!ThemeEnabled || BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Theme))
             return;
 
         if (color == null)

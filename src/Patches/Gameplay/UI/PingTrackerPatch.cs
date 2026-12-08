@@ -11,6 +11,10 @@ internal static class PingTrackerPatch
     [HarmonyPrefix]
     private static bool PingTracker_Update_Prefix(PingTracker __instance)
     {
+        // Use the normal Among Us ping display (fixed at the bottom of the screen)
+        return true;
+
+#pragma warning disable CS0162 // original BAU ping tracker kept below, disabled
         if (BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_BetterPingTracker)) return true;
 
         var betterPingTracker = __instance.gameObject.AddComponent<BetterPingTracker>();
@@ -18,5 +22,6 @@ internal static class PingTrackerPatch
         __instance.enabled = false;
 
         return false;
+#pragma warning restore CS0162
     }
 }

@@ -34,6 +34,9 @@ internal static class ClientPatch
         __instance.signInStatusComponent.friendsButton.SetUIColors();
     }
 
+    // Set to true to bring back the "unsupported Among Us version" popup
+    private static readonly bool ShowVersionWarning = false;
+
     [HarmonyPatch(typeof(SignInStatusComponent), nameof(SignInStatusComponent.SetOnline))]
     [HarmonyPrefix]
     private static bool SignInStatusComponent_SetOnline_Prefix()
@@ -43,6 +46,17 @@ internal static class ClientPatch
         Version currentVersion = new(BAUPlugin.AppVersion);
         Version firstSupportedVersion = new(varSupportedVersions.First());
         Version lastSupportedVersion = new(varSupportedVersions.Last());
+
+        // Even BETTER Among Us: the version warning popup on the main menu is disabled, the mismatch is only written to the log
+        if (!ShowVersionWarning)
+        {
+            if (currentVersion > firstSupportedVersion || currentVersion < lastSupportedVersion)
+            {
+                BAUPlugin.Logger.Log($"Among Us {BAUPlugin.AppVersion} is outside the supported versions ({varSupportedVersions.Last()} - {varSupportedVersions.First()}), version warning popup is disabled", "ClientPatch");
+            }
+
+            return true;
+        }
 
         // Check if current Among Us version is higher than supported range
         if (currentVersion > firstSupportedVersion)

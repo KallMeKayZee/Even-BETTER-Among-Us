@@ -32,14 +32,15 @@ internal static class LobbyPatch
             SoundManager.instance.StopSound(LobbyBehaviour.Instance.MapTheme);
 
         // Adjust GameStartManager position for better UI layout
-        if (GameStartObj == null)
+        // Disabled: keep the normal lobby layout so it doesn't overlap the bottom ping display
+        if (false && GameStartObj == null)
         {
             if (HudManager.InstanceExists)
             {
                 GameStartObj = HudManager.Instance.transform.Find("GameStartManager");
             }
         }
-        else
+        else if (false && GameStartObj != null)
         {
             GameStartObj.SetLocalY(-2.8f);
         }
@@ -88,7 +89,8 @@ internal static class LobbyPatch
         __instance.HostViewButton.gameObject.SetUIColors("Icon");
 
         // Move start buttons to host panel if ping tracker not disabled
-        if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_BetterPingTracker))
+        // Disabled: keep the normal lobby layout (the bottom ping display is used again)
+        if (false && !BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_BetterPingTracker))
         {
             __instance.StartButton.transform.SetParent(__instance.HostInfoPanel?.transform);
             __instance.StartButtonClient.transform.SetParent(__instance.HostInfoPanel?.transform);

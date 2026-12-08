@@ -36,7 +36,8 @@ internal static class MainMenuManagerPatch
     private static void MainMenuManager_Start_Postfix(MainMenuManager __instance)
     {
         // Check if other mods haven't disabled the BAU logo replacement
-        if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_BAULogo))
+        // BAU logo replacement disabled: keep the original Among Us logo
+        if (false && !BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_BAULogo))
         {
             // Find the original Among Us logo
             GameObject logo = GameObject.Find("LeftPanel/Sizer/LOGO-AU");

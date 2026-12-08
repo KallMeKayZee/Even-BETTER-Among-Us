@@ -4,3 +4,14 @@ src/bin
 src/obj
 src/.editorconfig
 src/.vscode
+# Build output and local files
+bin/
+obj/
+/*.dll
+_inspect/
+bau-custom.patch
+install-bau.ps1
+*.backup
+
+_release/
+

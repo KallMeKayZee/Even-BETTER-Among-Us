@@ -419,19 +419,7 @@ internal class PlayerInfoDisplay : MonoBehaviour
         if (!text.enabled)
             return;
 
-        if (!BAUConfigs.BetterColorblindText.Value)
-        {
-            text.transform.localPosition = new Vector3(0f, -0.2f, 0f);
-            return;
-        }
-
-        if (!_player.onLadder && !_player.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
-        {
-            text.transform.localPosition = new Vector3(0f, -1.3f, 0.4999f);
-        }
-        else
-        {
-            text.transform.localPosition = new Vector3(0f, -1.5f, 0.4999f);
-        }
+        // Colored text is kept when Better Colorblind Text is on, but always in the normal spot below the name
+        text.transform.localPosition = new Vector3(0f, -0.2f, 0f);
     }
 }

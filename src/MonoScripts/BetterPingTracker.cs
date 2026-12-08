@@ -56,16 +56,6 @@ internal sealed class BetterPingTracker : MonoBehaviour
         if (aspectPosition == null || text == null)
             return;
 
-        // Update position and appearance
-        if (ChatPatch.IsChatVisible)
-        {
-            aspectPosition.DistanceFromEdge = new Vector3(4.6f, 0.1f, -5);
-        }
-        else
-        {
-            aspectPosition.DistanceFromEdge = new Vector3(4f, 0.1f, -5);
-        }
-
         aspectPosition.Alignment = AspectPosition.EdgeAlignments.RightTop;
         text.outlineWidth = 0.3f;
 
@@ -84,8 +74,7 @@ internal sealed class BetterPingTracker : MonoBehaviour
             sb.AppendFormat("{0}: <b>{1}</b>\n", TranslationStrings.Timer.LocalizedString.ToUpper(), $"<{timeColor}>{lobbyTimerDisplay}</color>");
         }
 
-        sb.Append($"<color=#00dbdb><size=75%>BetterAmongUs {BAUPlugin.ModInfo.VERSION_STRING}</size></color>\n");
-        sb.Append($"<color=#8A8A8A>{BAUPlugin.ModInfo.GITHUB}</color>\n".Size(52f));
+        // Watermark (mod name/version + GitHub link) removed
 
         if (BAUConfigs.ShowFPS.Value)
         {
@@ -104,6 +93,125 @@ internal sealed class BetterPingTracker : MonoBehaviour
         }
 
         text?.SetText(sb.ToString());
+
+        // Place the ping right next to the top-right HUD buttons
+        PositionNextToHudButtons();
+    }
+
+    private const float ButtonGap = 0.15f;
+
+    /// <summary>
+    /// Moves the ping display so its right edge sits just left of the leftmost
+    /// visible top-right HUD button (match info, settings, map). Falls back to the
+    /// original fixed offsets when no button is found.
+    /// </summary>
+    private void PositionNextToHudButtons()
+    {
+        if (aspectPosition == null || text == null)
+            return;
+
+        float? leftEdge = GetTopRightButtonsLeftEdge();
+        if (leftEdge == null)
+        {
+            aspectPosition.DistanceFromEdge = ChatPatch.IsChatVisible
+                ? new Vector3(4.6f, 0.1f, -5)
+                : new Vector3(4f, 0.1f, -5);
+            return;
+        }
+
+        text.ForceMeshUpdate();
+        var bounds = text.textBounds;
+        if (bounds.size.x <= 0f)
+            return;
+
+        float textRight = text.transform.TransformPoint(bounds.max).x;
+        float delta = (leftEdge.Value - ButtonGap) - textRight;
+        if (Mathf.Abs(delta) < 0.005f)
+            return;
+
+        // RightTop alignment: a smaller distance from the edge moves the text right
+        var dist = aspectPosition.DistanceFromEdge;
+        aspectPosition.DistanceFromEdge = new Vector3(Mathf.Max(0.2f, dist.x - delta), 0.1f, dist.z);
+        aspectPosition.AdjustPosition();
+    }
+
+    // Cached relative to the HUD camera, so it stays correct while the camera follows the player
+    private static float? _cachedLeftEdgeFromCamera;
+    private static float _nextScanTime;
+    private static Camera? _hudCamera;
+
+    private static Camera? GetHudCamera()
+    {
+        if (_hudCamera == null && HudManager.InstanceExists)
+        {
+            _hudCamera = HudManager.Instance.GetComponentInChildren<Camera>();
+            if (_hudCamera == null)
+                _hudCamera = Camera.main;
+        }
+        return _hudCamera;
+    }
+
+    private static float? GetTopRightButtonsLeftEdge()
+    {
+        var cam = GetHudCamera();
+        if (cam == null)
+            return null;
+
+        float camX = cam.transform.position.x;
+        if (Time.unscaledTime >= _nextScanTime)
+        {
+            _nextScanTime = Time.unscaledTime + 0.25f;
+            float? scanned = ScanTopRightButtons();
+            _cachedLeftEdgeFromCamera = scanned == null ? null : scanned.Value - camX;
+        }
+
+        return _cachedLeftEdgeFromCamera == null ? null : _cachedLeftEdgeFromCamera.Value + camX;
+    }
+
+    private static float? ScanTopRightButtons()
+    {
+        if (!HudManager.InstanceExists)
+            return null;
+
+        var hud = HudManager.Instance;
+        var cam = GetHudCamera();
+        if (cam == null)
+            return null;
+
+        float topY = cam.transform.position.y + cam.orthographicSize;
+        float centerX = cam.transform.position.x;
+        float? minX = null;
+
+        void Consider(Collider2D? collider)
+        {
+            if (collider == null || !collider.enabled || !collider.gameObject.activeInHierarchy)
+                return;
+
+            var b = collider.bounds;
+            if (b.size.x <= 0f || b.size.x > 2.5f || b.size.y > 2.5f)
+                return; // skip empty or large panel hitboxes
+            if (b.center.y < topY - 0.9f || b.center.x < centerX)
+                return; // only the button row in the top-right
+
+            if (minX == null || b.min.x < minX)
+                minX = b.min.x;
+        }
+
+        // Every clickable thing in the HUD's top-right row (chat, settings, map, match info, ...)
+        foreach (var collider in hud.GetComponentsInChildren<Collider2D>(false))
+            Consider(collider);
+
+        // Make sure the known buttons are included even if they live outside the HUD hierarchy
+        if (hud.Chat != null && hud.Chat.chatButton != null)
+            Consider(hud.Chat.chatButton.GetComponentInChildren<Collider2D>());
+        if (hud.MatchInfoButton != null)
+            Consider(hud.MatchInfoButton.GetComponentInChildren<Collider2D>());
+        if (hud.SettingsButton != null)
+            Consider(hud.SettingsButton.GetComponentInChildren<Collider2D>());
+        if (hud.MapButton != null)
+            Consider(hud.MapButton.GetComponentInChildren<Collider2D>());
+
+        return minX;
     }
 
     private void OnDestroy()

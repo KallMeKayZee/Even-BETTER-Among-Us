@@ -1,141 +1,112 @@
-# ♻ BetterAmongUs ♻
+# Even BETTER Among Us
 
-A client-sided mod that enhances the experience for the popular game Among Us!
+A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BAU) for Among Us on PC. It keeps everything BAU does and adds more outfit presets with pages, a glitched lobby check on the room code, a Game Summary tab, a cleaner main menu, and a companion mod (**CustomRoleTimers**) that lets the host type exact cooldowns, durations and crewmate vision values.
 
-<img width="700" height="500" alt="BetterAmongUs-Logo" src="/assets/BetterAmongUs-Logo.png" />
+> **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-</p>
-<p align="center">
+**Status:** `v1.5.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
-<div style="text-align: center;">
-    <a href="https://discord.gg/vjYrXpzNAn" target="_blank">
-        <img src="https://img.shields.io/badge/Discord%20-%231DA1F2.svg?&style=for-the-badge&logo=discord&logoColor=white&color=5662f6" width="200" height="50"/>
-    </a>
-</div>
+## What is in this repository
 
-## Installation
-### For First-Time Installation:
-
-1. **Download the Correct Version**: 
-   - Go to the [Releases](https://github.com/D1GQ/BetterAmongUs/releases) page
-   - **Choose the correct zip file** for your platform:
-     - Steam and itch.io users: `BAU-SteamItchio-Version.zip `
-     - Epic Games and Microsoft Store users: `BAU-EpicMsStore-Version.zip`
-
-2. **Extract the Files**:
-   - Extract the downloaded zip file to a temporary location
-
-3. **Install to Among Us Folder**:
-   - Navigate to your Among Us installation directory
-   - Copy ALL files and folders from the extracted zip into your Among Us folder
-   - Overwrite any existing files when prompted
-
-4. **Verify Installation**:
-   - Launch Among Us
-   - If installed correctly, you should see "BetterAmongUs" in the main menu
-
-### For Updating an Existing Installation:
-
-1. **Download the DLL File**:
-   - Go to the [Releases](https://github.com/D1GQ/BetterAmongUs/releases) page
-   - Download just the `BetterAmongUs.dll` file
-
-2. **Replace the Old DLL**:
-   - Navigate to your Among Us installation folder
-   - Go to: `BepInEx/plugins/`
-   - Replace the existing `BetterAmongUs.dll` with the newly downloaded one
-
-3. **Verify Update**:
-   - Launch Among Us
-   - Check that the mod version has been updated in the main menu
-
-### Linux Setup (Steam Only)
-
-Use Proton (9.0+) with these launch options:
-```
-WINEDLLOVERRIDES="winhttp=n,b" PROTON_NO_ESYNC=1 %command%
-```
-
-**Setup Steps:**
-1. Enable Proton in Steam → Properties → Compatibility → Force Proton 9.0+
-2. Copy all mod files into your Among Us directory
-3. Add the launch options above
-4. Install Protontricks and set `winhttp` as a library override in winecfg
-
-## Supported Platforms
-- ✅ Steam
-- ✅ Linux + Steam
-- ✅ Epic Games
-- ✅ Microsoft Store
-- ✅ itch.io
-- ✅ Android
-- ❌ iOS
-- ❌ Xbox/Playstation/Switch
-
-## Supported Game Versions
-- ✅ AU **v18.0.0** / **v2026.8.18**: (BAU v1.3.3 Hotfix 1) >
-- ✅ AU **v17.2.0** / **v2026.3.17**: (BAU v1.3.3) >
-- ✅ AU **v17.1.0** / **v2025.11.18**: (BAU v1.3.1) >
-- ✅ AU **v17.0.1** / **v2025.10.14**: (BAU v1.3.0) >
-- ✅ AU **v16.1.0** / **v2025.6.10**: (BAU v1.2.0 Beta 1) >
-- ✅ AU **v16.0.0** / **v2025.3.25**: (BAU v1.1.6 Beta 1) >
-- ✅ AU **v2024.11.26**: >
-- ✅ AU **v2024.10.29**: >
-- ✅ AU **v2024.9.4**: >
-- ✅ AU **v2024.8.13**: >
-- ✅ AU **v2024.6.18**: (BAU v1.0.0) >
-- ❌ AU **v2024.3.5**: or Below <
+| Part | What it is | Where |
+| --- | --- | --- |
+| **Even BETTER Among Us** | The modified BetterAmongUs plugin (`BetterAmongUs.dll`) | [`src/`](src) |
+| **CustomRoleTimers** | A separate small plugin for custom timers and crew vision | [`CustomRoleTimers/`](CustomRoleTimers) |
+| **Installer** | A PowerShell script that installs both plugins safely | [`tools/Install-EvenBetter.ps1`](tools/Install-EvenBetter.ps1) |
+| **AUGL notes** | How to pair the mod with the AUGL glitched lobby region | [`docs/AUGL.md`](docs/AUGL.md) |
 
 ## Features
 
-BetterAmongUs comes packed with a variety of features designed to improve your gameplay experience:
+### Changes on top of BetterAmongUs
 
-- **Built-in Client-Sided Anti-Cheat**: Enjoy a fair game by preventing cheaters from ruining your fun.
-- **Host Enhancements**: Gain more control as a host with additional options and settings.
-- **Better Options**: Customize your game with a range of new and improved options.
-- **Commands**: Utilize a set of commands to manage and enhance gameplay.
-- **Client Improvements**: Experience smoother gameplay with various client-side improvements.
-- **And More!**: Stay tuned for more exciting features coming your way!
+- **More outfit presets, in pages.** BAU only has 6 presets (nameplate, hat, visor, skin and pet). Now there are up to 60, shown 6 per page.
+  - `< page >` arrows under the presets. Both arrows are always visible. The arrow with no page behind it is dimmed, and clicking it only plays the click sound.
+  - **Add Outfit** saves the outfit you are wearing as a new preset.
+  - Hover a preset and a **red circle with a minus** appears. Click it to delete that preset. The first preset (the default Among Us outfit) can't be removed. Deleting the preset you are wearing switches you back to the default.
+  - Presets are stored in BAU's data file, so existing presets carry over.
+- **Glitched lobby check.** A **green check** or **red X** is drawn right after the room code in the lobby. The check means the code ends in one of the 1,897 glitched code endings from the AUGL code list (see [`GlitchedLobbyCodes.cs`](src/Modules/GlitchedLobbyCodes.cs)). It is hidden for freeplay, old 4 letter codes, and when streamer mode hides the code.
+- **Better User label fix.** A player is now marked as a Better User as soon as their BAU handshake packet arrives, even if the secret key exchange fails afterwards, and a warning is written to the log if it does. This is meant to bring back the "Better User" label above other BAU players' names.
+- **Game Summary tab** in the Match Info Guide. It shows the summary of the previous round, and the Match Info button is available in the lobby too.
+- **Version warning popup removed.** The "Among Us version is above the supported versions" popup on the main menu is gone. The mismatch is only written to the log. (Set `ShowVersionWarning` to `true` in [`ClientPatch.cs`](src/Patches/Client/ClientPatch.cs) to bring it back.)
+- **Cleaner look.** The BAU logo, green UI theme, custom mod stamp and version watermark are turned off, so the game looks vanilla. The normal Among Us ping display at the bottom of the screen is used instead of the BAU ping tracker, and colorblind text stays in its normal spot below the name.
 
-<img width="700" height="500" alt="freeplay-promo" src="/assets/freeplay-promo.png" />
+Everything else in BetterAmongUs (anti-cheat, host tools, commands, options, and so on) works as in the original. See the [BAU README](https://github.com/D1GQ/BetterAmongUs#readme) for the full feature list and commands.
 
-## Anti-Cheat
+### CustomRoleTimers
 
-Are you annoyed with pesky cheaters? Well, fear no more! BetterAmongUs has a built-in anti-cheat for both host and non-host players.
+A separate plugin, so it also works without BAU. The host can set values the normal game doesn't allow.
 
-### The Anti-Cheat Can:
-- **Check for Invalid Actions/RPCS**: Detect and prevent unauthorized actions and RPC calls.
-- **Cancel Out Invalid Actions/RPCS**: Automatically cancel any suspicious activities detected.
-- **Detect Specific Cheat Clients**: Identify known cheat clients to keep your game fair.
-- **Save Data About Cheaters**: Keep track of detected cheaters for future reference.
-- **And More**: Additional anti-cheat measures to ensure a secure gameplay environment.
+- **Wider ranges.** Every setting measured in **seconds** (role cooldowns, durations, timers) goes from `0s` to `999s`. **Crewmate Vision** and **Crewmate Flashlight Size** go from `0x` to `20x`.
+- **Type an exact value.** Click a number box, type something like `12.5`, and press `Enter`. `Esc` or clicking elsewhere cancels.
+- Only settings in seconds and the two crew vision settings change. Counts such as impostors or emergency meetings keep their normal limits.
+- Only the host can change values, as in the normal game. The values reach other players through the game's normal settings sync, so they don't need the mod.
+- It ignores the disabled number boxes BAU uses for its own options.
+- The limits can be changed in `BepInEx/config/com.evenbetteramongus.customroletimers.cfg` after the first launch.
 
-## Commands
+> The servers may reject or reset values far outside the normal range, especially in public lobbies. If a value jumps back after you set it, that is the server, not the mod.
 
-BetterAmongUs offers a variety of commands to enhance your control over the game:
+## Installation
 
-- `/help` Get help with commands.
-- `/commands` Get a list of all available commands.
-- `/dump` Dump the entire log to the user's desktop.
-- `/player {id}` Get a player's information.
-- `/players` Get all player information.
-- `/setprefix {prefix}` Set the command prefix.
-- `/kick {id}` Kick a player from the game (Host Only!).
-- `/ban {id}` Ban a player from the game (Host Only!).
-- `/endgame` Force end the game (Host Only!).
-- `/removeplayer {identifier}` Remove player from local Anti-Cheat data by (FriendCode, HashPuid).
-- `/removeall` Remove all players from local Anti-Cheat data.
+You need Among Us on PC (Steam, Epic or Microsoft Store) and the original BAU release, which provides the BepInEx loader.
 
-## Credits
+1. **Install BepInEx through the original BAU.** Download the `v1.3.4` zip for your platform from the [BetterAmongUs releases](https://github.com/D1GQ/BetterAmongUs/releases), extract it, and copy everything into your Among Us folder. Run Among Us once, then close it.
+2. **Download this mod.** Get `Even-BETTER-Among-Us-v1.5.0.zip` from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it.
+3. **Run the installer.** Close Among Us, then right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**. It backs up your current `BetterAmongUs.dll`, then copies `BetterAmongUs.dll` and `CustomRoleTimers.dll` into `BepInEx/plugins`.
+   - Or do it by hand: copy both DLLs from the zip into `<Among Us folder>/BepInEx/plugins` and overwrite the old `BetterAmongUs.dll`.
+4. **Launch the game.** Check `BepInEx/LogOutput.log`. It should list `BetterAmongUs` and `CustomRoleTimers` as loaded.
 
-A huge thank you to everyone who contributed to making BetterAmongUs a reality!
+To go back to the original, put the original `BetterAmongUs.dll` back (the installer saves your old one as `BetterAmongUs.dll.backup`) and delete `CustomRoleTimers.dll`.
 
-- **Head Developer**: [D1GQ](https://github.com/D1GQ)
-- **Linux Support**: [Nyx](https://github.com/DeveloperNyx)
+> **Careful with BAU's in-game updater.** It still checks the original BetterAmongUs repository. If the original ever publishes a new version and the update button appears in the main menu, pressing it would replace this build with the original. Update from this repository's Releases page instead.
 
-## Contacts
-betterauofficial@gmail.com
+### Optional: glitched lobbies with AUGL
+
+AUGL (Among Us Glitched Lobbies) is a third party server region. It is **not part of this project** and has nothing to do with Innersloth. The room code check in this mod works with or without it. See [`docs/AUGL.md`](docs/AUGL.md) for how to add the region and what to be careful about.
+
+## Versions and updates
+
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.5.0`. Versions `1.0.0` to `1.4.0` were private builds, so only `1.5.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+
+## Building from source
+
+Requirements: the [.NET 6 SDK](https://dotnet.microsoft.com/download/dotnet/6.0) and Windows PowerShell (the build runs a couple of helper scripts).
+
+```powershell
+# Even BETTER Among Us (BetterAmongUs.dll)
+dotnet build src -c Release
+# -> src/bin/Release/net6.0/BetterAmongUs.dll
+
+# CustomRoleTimers
+dotnet build CustomRoleTimers -c Release
+# -> CustomRoleTimers/bin/Release/net6.0/CustomRoleTimers.dll
+```
+
+The projects reference the `AmongUs.GameLibs.Steam` NuGet package (`2026.9.29`) and BepInEx 6 (IL2CPP), which are restored automatically. If the build tries to copy the DLL into your game folder, add `-p:CopyToGame=false`.
+
+The BAU project rejects some C# null operators (for example `??=`) because they break under IL2CPP. The build tells you if you used one.
+
+## Known limitations
+
+- Built for Among Us `2026.9.29`. It loaded and ran on `2026.12.1` for the author, but the game changes often and parts of it may break after other updates.
+- Only tested on Steam for Windows. Linux, Android (Starlight) and itch.io are untested.
+- The glitched lobby check is a lookup, not a server test. It compares the **last 4 letters** of the room code against the AUGL list. A check means the code matches a known glitched ending and does not prove the lobby is glitched right now (AUGL lists these codes as dormant when no lobby is using them). About 0.4% of ordinary codes match by chance.
+- The outfit preset UI has only been tried on the author's own setup. If a layout looks off for you, please open an issue with a screenshot.
+- The Better User label fix is a hardening of the detection code. If other players still don't show it, they may be on a BAU version that can't talk to this one.
+- BAU's anti-cheat has not been tested against extreme CustomRoleTimers values.
+
+## Credits and license
+
+- **BetterAmongUs** is created by **D1GQ**, with contributions from Nyx and At0mBomba. This project is a modified copy of [their work](https://github.com/D1GQ/BetterAmongUs) (v1.3.4) and would not exist without it. Please support the original.
+- **CustomRoleTimers**, the outfit presets, the glitched lobby check and the other changes above were made for this fork.
+- The glitched code endings come from the public list on [AUGL](https://augl.net).
+- Uses [BepInEx](https://github.com/BepInEx/BepInEx) and [Harmony](https://github.com/pardeike/Harmony).
+
+BetterAmongUs is licensed under the **GNU General Public License v3.0**, so this fork is too. See [`LICENSE`](LICENSE). The full list of changes is in [`CHANGELOG.md`](CHANGELOG.md), and the git history keeps the original authors' commits.
+
+## Contributing
+
+Bug reports and ideas are welcome in [Issues](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues). Include your Among Us version, a screenshot if it's a visual problem, and the relevant part of `BepInEx/LogOutput.log`.
 
 ## Disclaimer
 
-**BetterAmongUs** is an unofficial, fan-made mod for **Among Us**. It is not affiliated with, endorsed by, or associated with **InnerSloth LLC** or the official **Among Us** game. All trademarks and copyrights related to **Among Us** are the property of **InnerSloth LLC**. This mod is created purely for entertainment purposes and to enhance the gaming experience. Use of this mod is at your own risk.
+Even BETTER Among Us is an unofficial, fan-made mod for Among Us. It is not affiliated with, endorsed by, or associated with InnerSloth LLC or the official Among Us game. It is made purely for entertainment. Modding the game is done at your own risk, and nobody here can promise that Innersloth will allow it.

@@ -55,6 +55,12 @@ internal static class HudManagerPatch
 
             __instance.Chat.gameObject.SetActive(ChatPatch.IsChatVisible);
         }
+
+        // Show the Match Info button in the lobby too, so the Game Summary tab can be opened there
+        if (GameState.IsLobby && __instance.MatchInfoButton != null && !__instance.MatchInfoButton.gameObject.activeSelf)
+        {
+            __instance.MatchInfoButton.gameObject.SetActive(true);
+        }
     }
 
     [HarmonyPatch(typeof(MatchInfoHudButton), nameof(MatchInfoHudButton.Update))]
