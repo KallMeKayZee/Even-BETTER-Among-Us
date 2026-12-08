@@ -10,7 +10,7 @@ using AmongUs.GameOptions;
 
 namespace CustomRoleTimers;
 
-[BepInPlugin(Guid, "CustomRoleTimers", "1.1.1")]
+[BepInPlugin(Guid, "CustomRoleTimers", "1.1.2")]
 [BepInProcess("Among Us.exe")]
 public class Plugin : BasePlugin
 {
@@ -83,13 +83,42 @@ static class IncPatch { static void Prefix(NumberOption __instance) => Plugin.Wi
 [HarmonyPatch(typeof(NumberOption), nameof(NumberOption.Decrease))]
 static class DecPatch { static void Prefix(NumberOption __instance) => Plugin.Widen(__instance); }
 
+// Pressing Esc while a value is being typed only cancels the typing (the value goes back to what it was).
+// The game would also close the whole settings menu on that same key press, so both places the game
+// reacts to Esc ask TimerInput first: a second Esc, with nothing being edited, closes the menu as usual.
+[HarmonyPatch(typeof(ControllerManager), nameof(ControllerManager.Update))]
+static class EscapeControllerPatch { static bool Prefix() => !TimerInput.TryConsumeEscape(); }
+
+[HarmonyPatch(typeof(GameSettingMenu), nameof(GameSettingMenu.Close))]
+static class EscapeCloseMenuPatch { static bool Prefix() => !TimerInput.TryConsumeEscape(); }
+
 // Click a seconds or crew vision value box, type a number, press Enter. Esc or clicking elsewhere cancels.
 public class TimerInput : MonoBehaviour
 {
     public TimerInput(IntPtr ptr) : base(ptr) { }
 
+    private static TimerInput instance;
+    // Frame in which an Esc press was used up by cancelling an edit, so nothing else reacts to that press
+    private static int escapeUsedFrame = -1;
+
     private NumberOption editing;
     private string buffer = "";
+
+    public void Awake() { instance = this; }
+
+    // True when this Esc press belongs to the value edit (it cancels the edit and must not close the menu)
+    public static bool TryConsumeEscape()
+    {
+        if (!Input.GetKeyDown(KeyCode.Escape)) return false;
+        var self = instance;
+        if (self != null && self.editing != null)
+        {
+            self.Cancel();
+            escapeUsedFrame = Time.frameCount;
+            return true;
+        }
+        return escapeUsedFrame == Time.frameCount;
+    }
 
     private static bool IsHost() => AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost;
 
@@ -126,6 +155,7 @@ public class TimerInput : MonoBehaviour
 
     public void Update()
     {
+        instance = this;
         try
         {
             if (editing != null && (editing.WasCollected || !editing.gameObject.activeInHierarchy)) { editing = null; buffer = ""; }
@@ -144,7 +174,7 @@ public class TimerInput : MonoBehaviour
                 else if (c == '\b') { if (buffer.Length > 0) buffer = buffer[..^1]; }
                 else if (c == '\n' || c == '\r') { Commit(); return; }
             }
-            if (Input.GetKeyDown(KeyCode.Escape)) { Cancel(); return; }
+            if (Input.GetKeyDown(KeyCode.Escape)) { TryConsumeEscape(); return; }
 
             editing.ValueText.text = $"<color=#FFD54A>{buffer}_</color>" + (Plugin.GetKind(editing) == Plugin.Kind.Vision ? "x" : "s");
         }

@@ -64,4 +64,9 @@ internal enum CustomRPC : int
     /// RPC for checking the hash of a shared secret received from another player.
     /// </summary>
     CheckSecretHashFromPlayer = 152,
+
+    /// <summary>
+    /// Even BETTER Among Us only: the host shares how long the lobby has left with other Even BETTER Among Us players.
+    /// </summary>
+    LobbyTimerSync = 153,
 }

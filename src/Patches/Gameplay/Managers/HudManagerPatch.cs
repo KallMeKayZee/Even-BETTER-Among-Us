@@ -66,6 +66,9 @@ internal static class HudManagerPatch
                 __instance.MatchInfoButton.gameObject.SetActive(shouldShow);
             }
         }
+
+        // The lobby close timer next to the Match Info button
+        LobbyTimerManager.UpdateUi(__instance);
     }
 
     private static float _nextWardrobeCheck;

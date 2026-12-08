@@ -1,0 +1,378 @@
+using BetterAmongUs.Data.Config;
+using BetterAmongUs.Enums;
+using BetterAmongUs.Modules;
+using BetterAmongUs.MonoScripts.Extended;
+using BetterAmongUs.Network;
+using BetterAmongUs.Utilities;
+using HarmonyLib;
+using Hazel;
+using TMPro;
+using UnityEngine;
+
+namespace BetterAmongUs.Managers;
+
+/// <summary>
+/// How sure the lobby timer is about the time it shows.
+/// </summary>
+internal enum LobbyTimerSource
+{
+    /// <summary>Nothing is known yet (joined by code, nobody told us).</summary>
+    None = 0,
+    /// <summary>Worked out from the age of the lobby in the public lobby list.</summary>
+    Estimated = 1,
+    /// <summary>Shared by the host, who runs Even BETTER Among Us.</summary>
+    Synced = 2,
+    /// <summary>The local player created the lobby, so the start time is known.</summary>
+    Host = 3,
+    /// <summary>The game itself told us how long the lobby has left.</summary>
+    Server = 4,
+}
+
+/// <summary>
+/// Counts down how long the lobby has left and shows it next to the Match Info button.
+/// It works for the host and for players who join a lobby.
+/// </summary>
+[HarmonyPatch]
+internal static class LobbyTimerManager
+{
+    /// <summary>How long a new lobby stays open.</summary>
+    internal const float DefaultLobbySeconds = 600f;
+
+    private const float SyncInterval = 10f;
+    private const string Tag = "LobbyTimer";
+
+    /// <summary>Seconds the lobby has left.</summary>
+    internal static float Remaining { get; private set; }
+
+    /// <summary>Where <see cref="Remaining"/> comes from.</summary>
+    internal static LobbyTimerSource Source { get; private set; } = LobbyTimerSource.None;
+
+    /// <summary>The time as <c>MM:SS</c>.</summary>
+    internal static string Display => Source == LobbyTimerSource.None ? "--:--" : FormatTime(Remaining);
+
+    private static float _nextSync;
+    private static float _lastServerAt = -1f;
+    private static int _extensionSeconds;
+
+    // The lobby that was last clicked in the public lobby list, with how old it was at that moment
+    private static int _pendingGameId = int.MinValue;
+    private static float _pendingAge = -1f;
+    private static float _pendingAt = -1f;
+
+    private static TextMeshPro? _text;
+
+    private static void Log(string message) => BAUPlugin.Logger.Log(message, Tag, logConsole: false);
+
+    private static void Set(float seconds, LobbyTimerSource source)
+    {
+        Remaining = Mathf.Clamp(seconds, 0f, 36000f);
+        Source = source;
+    }
+
+    private static void SetFromGame(int seconds)
+    {
+        if (seconds < 0)
+            return;
+
+        Set(seconds, LobbyTimerSource.Server);
+        _lastServerAt = Time.unscaledTime;
+    }
+
+    private static string FormatTime(float seconds)
+    {
+        int total = Mathf.Max(0, Mathf.CeilToInt(seconds));
+        return $"{total / 60:00}:{total % 60:00}";
+    }
+
+    /// <summary>
+    /// Called every time the lobby screen starts (new lobby, joined lobby or back from a round).
+    /// </summary>
+    internal static void OnLobbyEntered()
+    {
+        _nextSync = 0f;
+        _lastServerAt = -1f;
+
+        if (!GameState.IsOnlineGame)
+        {
+            Set(0f, LobbyTimerSource.None);
+            return;
+        }
+
+        if (GameState.IsHost)
+        {
+            Set(DefaultLobbySeconds, LobbyTimerSource.Host);
+        }
+        else if (TryGetListedRemaining(out float listed))
+        {
+            Set(listed, LobbyTimerSource.Estimated);
+        }
+        else
+        {
+            Set(0f, LobbyTimerSource.None);
+        }
+
+        Log($"Lobby entered: host={GameState.IsHost} remaining={Remaining:0}s source={Source}");
+    }
+
+    private static bool TryGetListedRemaining(out float remaining)
+    {
+        remaining = 0f;
+        if (_pendingAt < 0f || _pendingAge < 0f || AmongUsClient.Instance == null)
+            return false;
+        if (Time.unscaledTime - _pendingAt > 180f || AmongUsClient.Instance.GameId != _pendingGameId)
+            return false;
+        // Not seconds, or not the kind of lobby this applies to
+        if (_pendingAge > DefaultLobbySeconds * 3f)
+            return false;
+
+        float age = _pendingAge + (Time.unscaledTime - _pendingAt);
+        remaining = Mathf.Max(0f, DefaultLobbySeconds - age);
+        return true;
+    }
+
+    /// <summary>
+    /// Called every frame while the lobby is open.
+    /// </summary>
+    internal static void Tick(float deltaTime)
+    {
+        if (Source == LobbyTimerSource.None)
+            return;
+
+        Remaining = Mathf.Max(0f, Remaining - deltaTime);
+        SendSyncIfNeeded();
+    }
+
+    // The host shares its timer with the other Even BETTER Among Us players, because the game itself
+    // only tells everyone how long is left shortly before the lobby closes.
+    private static void SendSyncIfNeeded()
+    {
+        if (!GameState.IsHost || Source < LobbyTimerSource.Host || !BAUConfigs.SendBetterRpc.Value)
+            return;
+        if (Time.unscaledTime < _nextSync)
+            return;
+
+        _nextSync = Time.unscaledTime + SyncInterval;
+
+        foreach (var player in BAUPlugin.AllPlayerControls.ToArray())
+        {
+            if (player == null || player.IsLocalPlayer())
+                continue;
+
+            var data = player.ExtendedData();
+            if (data == null || !data.IsEvenBetterUser)
+                continue;
+
+            int clientId = player.GetClientId();
+            if (clientId < 0)
+                continue;
+
+            RPC.SendCustomRpcPacked(CustomRPC.LobbyTimerSync, writer =>
+            {
+                writer.Write(Remaining);
+                writer.Write((byte)Source);
+            }, clientId);
+        }
+    }
+
+    /// <summary>
+    /// Handles the timer sent by the host.
+    /// </summary>
+    internal static void HandleSync(PlayerControl sender, MessageReader reader)
+    {
+        float remaining = reader.ReadSingle();
+        reader.ReadByte(); // How sure the host is, not needed for now
+
+        if (sender == null || !sender.IsHost() || GameState.IsHost || !GameState.IsLobby)
+            return;
+        // What the game told us itself is always better than what we are told
+        if (Source == LobbyTimerSource.Server)
+            return;
+        if (float.IsNaN(remaining) || remaining < 0f || remaining > 36000f)
+            return;
+
+        Set(remaining, LobbyTimerSource.Synced);
+    }
+
+    // ---------------------------------------------------------------------
+    //  What the game tells us about the lobby timer
+    // ---------------------------------------------------------------------
+
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.HandleLobbyTimerExtensionRequest))]
+    [HarmonyPrefix]
+    private static void LobbyBehaviour_HandleLobbyTimerExtensionRequest_Prefix(int timeRemainingSeconds, bool isExtensionAvailable, int hostId, int extensionId, int extendedTimeSeconds)
+    {
+        Log($"Game: HandleLobbyTimerExtensionRequest remaining={timeRemainingSeconds}s available={isExtensionAvailable} host={hostId} extensionId={extensionId} extendedTime={extendedTimeSeconds}s (was {Remaining:0}s, {Source})");
+        if (extendedTimeSeconds > 0)
+            _extensionSeconds = extendedTimeSeconds;
+        SetFromGame(timeRemainingSeconds);
+    }
+
+    [HarmonyPatch(typeof(HudManager), nameof(HudManager.ShowLobbyTimer))]
+    [HarmonyPrefix]
+    private static void HudManager_ShowLobbyTimer_Prefix(int timeRemainingSeconds)
+    {
+        Log($"Game: ShowLobbyTimer remaining={timeRemainingSeconds}s (was {Remaining:0}s, {Source})");
+        SetFromGame(timeRemainingSeconds);
+    }
+
+    [HarmonyPatch(typeof(HudManager), nameof(HudManager.ShowLobbyTimerPopup))]
+    [HarmonyPrefix]
+    private static void HudManager_ShowLobbyTimerPopup_Prefix(int timeRemainingSeconds, int timeGrantedSeconds)
+    {
+        Log($"Game: ShowLobbyTimerPopup remaining={timeRemainingSeconds}s granted={timeGrantedSeconds}s (was {Remaining:0}s, {Source})");
+        if (timeGrantedSeconds > 0)
+            _extensionSeconds = timeGrantedSeconds;
+        SetFromGame(timeRemainingSeconds);
+    }
+
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.LobbyTimerExtended))]
+    [HarmonyPostfix]
+    private static void LobbyBehaviour_LobbyTimerExtended_Postfix()
+    {
+        // The lobby was given more time. Use the amount the game told us about, 30 seconds if it never did.
+        float added = _extensionSeconds > 0 ? _extensionSeconds : 30f;
+        if (Source != LobbyTimerSource.None)
+            Set(Remaining + added, Source);
+        Log($"Game: LobbyTimerExtended +{added:0}s -> {Remaining:0}s ({Source})");
+    }
+
+    // ---------------------------------------------------------------------
+    //  Age of a lobby chosen from the public lobby list
+    // ---------------------------------------------------------------------
+
+    [HarmonyPatch(typeof(GameContainer), nameof(GameContainer.OnClick))]
+    [HarmonyPrefix]
+    private static void GameContainer_OnClick_Prefix(GameContainer __instance) => CaptureListing(__instance);
+
+    [HarmonyPatch(typeof(GameContainer), nameof(GameContainer.ClickMore))]
+    [HarmonyPrefix]
+    private static void GameContainer_ClickMore_Prefix(GameContainer __instance) => CaptureListing(__instance);
+
+    private static void CaptureListing(GameContainer container)
+    {
+        try
+        {
+            var listing = container.gameListing;
+            _pendingGameId = listing.GameId;
+            _pendingAge = listing.Age;
+            _pendingAt = Time.unscaledTime;
+            Log($"Lobby chosen from the list: id={_pendingGameId} age={_pendingAge:0}s");
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, Tag);
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    //  Text next to the Match Info button
+    // ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Shows, hides and updates the timer text. Called every frame by the HUD.
+    /// </summary>
+    internal static void UpdateUi(HudManager hud)
+    {
+        var button = hud.MatchInfoButton;
+        // The timer goes away together with the button (for example while the wardrobe is open)
+        bool show = button != null && GameState.IsLobby && GameState.IsOnlineGame && button.gameObject.activeInHierarchy;
+        if (!show)
+        {
+            if (_text != null && _text.gameObject.activeSelf)
+                _text.gameObject.SetActive(false);
+            return;
+        }
+
+        if (_text == null)
+            _text = CreateText(hud, button!);
+        if (_text == null)
+            return;
+
+        if (!_text.gameObject.activeSelf)
+            _text.gameObject.SetActive(true);
+
+        PlaceText(button!);
+        _text.text = BuildText();
+    }
+
+    private static TextMeshPro? CreateText(HudManager hud, PassiveButton button)
+    {
+        try
+        {
+            var go = new GameObject("BAU_LobbyTimer");
+            go.layer = button.gameObject.layer;
+            go.transform.SetParent(hud.transform, false);
+
+            var text = go.AddComponent<TextMeshPro>();
+            var reference = hud.GetComponentsInChildren<TextMeshPro>(true).FirstOrDefault(t => t != null && t.font != null && t != text);
+            if (reference != null)
+            {
+                text.font = reference.font;
+                text.fontSharedMaterial = reference.fontSharedMaterial;
+            }
+
+            text.fontSize = 2.4f;
+            text.fontStyle = FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.MidlineRight;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.richText = true;
+            text.outlineWidth = 0.2f;
+            text.outlineColor = Color.black;
+            text.sortingOrder = 500;
+            text.rectTransform.pivot = new Vector2(1f, 0.5f);
+            text.rectTransform.sizeDelta = new Vector2(4f, 0.6f);
+            return text;
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, Tag);
+            return null;
+        }
+    }
+
+    // Sits just to the left of the button, centred on it, wherever the button is
+    private static void PlaceText(PassiveButton button)
+    {
+        if (_text == null)
+            return;
+
+        Bounds bounds = default;
+        bool hasBounds = false;
+        foreach (var renderer in button.GetComponentsInChildren<SpriteRenderer>())
+        {
+            if (renderer == null || !renderer.enabled || renderer.sprite == null)
+                continue;
+
+            if (!hasBounds)
+            {
+                bounds = renderer.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+
+        var buttonPos = button.transform.position;
+        var anchor = hasBounds
+            ? new Vector3(bounds.min.x - 0.12f, bounds.center.y, buttonPos.z)
+            : new Vector3(buttonPos.x - 0.5f, buttonPos.y, buttonPos.z);
+
+        if (_text.transform.position != anchor)
+            _text.transform.position = anchor;
+    }
+
+    private static string BuildText()
+    {
+        string color = Source == LobbyTimerSource.None ? "#9AA4AD"
+            : Remaining < 60f ? "#FF5555"
+            : Remaining < 120f ? "#FF9933"
+            : Remaining < 300f ? "#FFD54A"
+            : "#FFFFFF";
+        string estimate = Source == LobbyTimerSource.Estimated ? "~" : "";
+
+        return $"<size=55%><color=#B8C4CE>LOBBY CLOSES IN</color></size> <color={color}>{estimate}{Display}</color>";
+    }
+}

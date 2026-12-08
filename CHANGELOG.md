@@ -10,6 +10,29 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.7.0] - 2026-12-07
+
+### Added
+
+- **Lobby timer.** A timer in the top right of the lobby, just left of the Match Info button, counts down how long the lobby has before it closes (`LOBBY CLOSES IN 09:42`). It turns yellow under 5 minutes, orange under 2 minutes and red under 1 minute, and it hides together with the button while the wardrobe is open. It is shown in online lobbies only. Where the time comes from:
+  - **You created the lobby:** it starts at 10:00 when the lobby opens (and starts again when the lobby comes back after a round).
+  - **You joined from the public lobby list:** it starts from the age of the lobby that the list reports and is shown with a `~` in front, because the list is a few seconds old.
+  - **You joined by code:** nothing is known yet, so it shows `--:--` until the host shares the time (Even BETTER Among Us hosts do this every 10 seconds, with a new RPC that other players ignore) or the game itself tells your client how long is left.
+  - **The game tells your client the time left** (it does this shortly before a lobby closes): the timer switches to that exact value and always trusts it over everything else.
+  - The values the game sends (and the time added when the host extends the lobby) are written to the log under `LobbyTimer`, so the numbers can be checked and tuned.
+- **Even BETTER Among Us title screen.** The title that shows after the Innersloth screen now says **Even BETTER Among Us** instead of Better Among Us.
+
+### Changed
+
+- **Match Info guide in the lobby only has the Game Summary tab.** Players, Settings and Roles had nothing to show in the lobby, so their tab buttons are hidden there and the Game Summary tab sits in the middle. During a round all four tabs are there as before.
+- **CustomRoleTimers 1.1.2.** Pressing `Esc` while typing a value in a timer, cooldown or crew vision box now only cancels the typing and puts the old value back. The menu stays open. Press `Esc` a second time to close the menu.
+- The old lobby timer of BetterAmongUs (always started at 10:00 for everyone and added a fixed 30 seconds on extension) now uses the same timer as above.
+
+### Fixed
+
+- **Outfit presets had no back arrow on the first page.** The arrow that has no page behind it was drawn so dark and see-through that it looked missing. It is now always clearly visible (a plain gray, with the usable arrow brighter).
+- **Errors in the log when opening the Match Info guide in the lobby.** The game was asked to switch to a tab that does not exist in the lobby (`ArgumentOutOfRangeException` from `SetActiveTab`). It is not asked any more.
+
 ## [1.6.0] - 2026-12-07
 
 ### Added
@@ -111,6 +134,7 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.0
 [1.6.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.6.0
 [1.5.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/commits/v1.5.0
