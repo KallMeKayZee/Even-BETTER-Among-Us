@@ -45,11 +45,29 @@ internal sealed class ExtendedPlayerInfo : MonoBehaviour, IMonoExtension<Network
     }
 
     private float timeAccumulator = 0f;
+
+    // Seconds after the player appeared at which we send our handshake again if they still aren't known as a Better user
+    private const float FirstHandshakeRetry = 8f;
+    private const float SecondHandshakeRetry = 25f;
+    private float _timeSinceAwake;
+    private int _handshakeRetryStage;
+
     internal void Update()
     {
         var time = Time.deltaTime;
 
         AntiCheatInfo.TimeSinceLastTask += time;
+
+        if (_handshakeRetryStage < 2)
+        {
+            _timeSinceAwake += time;
+            if (_timeSinceAwake >= (_handshakeRetryStage == 0 ? FirstHandshakeRetry : SecondHandshakeRetry))
+            {
+                _handshakeRetryStage++;
+                if (HandshakeHandler != null)
+                    HandshakeHandler.RetryIfNotIdentified();
+            }
+        }
 
         if (AntiCheatInfo.RPCSentPS > 0)
         {

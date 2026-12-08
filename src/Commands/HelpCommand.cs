@@ -17,6 +17,7 @@ internal sealed class HelpCommand : BaseCommand
                     "- Host Enhancements: Gain additional control as a host with improved options and settings.\n" +
                     "- Better Options: Customize your game with a range of new and improved settings.\n" +
                     "- Commands: Utilize a variety of commands to manage and enhance your gameplay.\n" +
+                    "- Lobby Scan: `/scan` checks the lobby for known cheaters, and the host can use `/scan kick` to remove them.\n" +
                     "- Client Improvements: Experience smoother and more efficient gameplay with our client-side enhancements.\n" +
                     "Stay tuned for more exciting features and improvements coming your way!");
     }

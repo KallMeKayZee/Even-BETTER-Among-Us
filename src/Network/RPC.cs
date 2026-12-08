@@ -1,8 +1,11 @@
-﻿using BetterAmongUs.Enums;
+﻿using BepInEx.Unity.IL2CPP.Utils;
+using BetterAmongUs.Enums;
 using BetterAmongUs.Managers;
 using BetterAmongUs.MonoScripts.Extended;
 using BetterAmongUs.Utilities;
 using Hazel;
+using System.Collections;
+using UnityEngine;
 
 namespace BetterAmongUs.Network;
 
@@ -43,39 +46,105 @@ internal static class RPC
     /// <param name="oldReader">The message reader containing the RPC data.</param>
     internal static bool HandleCustomRPCPacked(PlayerControl player, MessageReader oldReader)
     {
-        if (player == null || player.IsLocalPlayer() || player.Data == null)
+        if (player == null || player.IsLocalPlayer())
             return false;
 
         MessageReader reader = MessageReader.Get(oldReader);
 
-        if (IsPackedCustomRpc(reader))
+        if (!IsPackedCustomRpc(reader))
         {
+            reader.Recycle();
+            return false;
+        }
+
+        if (!IsReadyForCustomRpc(player))
+        {
+            // The player isn't fully set up on this client yet (their data or extension is still arriving,
+            // which is common right after joining a lobby). Hold on to the message and try again shortly,
+            // otherwise a Better Among Us user's handshake is lost and they never get their tag.
+            AmongUsClient.Instance.StartCoroutine(CoHandleCustomRpcLater(player, reader));
+            return true;
+        }
+
+        DispatchPackedCustomRpc(player, reader);
+        reader.Recycle();
+        return true;
+    }
+
+    private const int MaxDeferredAttempts = 40;
+    private const float DeferredAttemptDelay = 0.5f;
+
+    private static bool IsReadyForCustomRpc(PlayerControl player)
+    {
+        if (player == null || player.Data == null)
+            return false;
+
+        return player.ExtendedData() != null;
+    }
+
+    private static IEnumerator CoHandleCustomRpcLater(PlayerControl player, MessageReader reader)
+    {
+        try
+        {
+            for (int attempt = 0; attempt < MaxDeferredAttempts; attempt++)
+            {
+                yield return new WaitForSeconds(DeferredAttemptDelay);
+
+                if (player == null)
+                    yield break;
+
+                if (IsReadyForCustomRpc(player))
+                {
+                    DispatchPackedCustomRpc(player, reader);
+                    yield break;
+                }
+            }
+
+            BAUPlugin.Logger.Log("Dropped a custom RPC, the player never finished loading", "RPC", logConsole: false);
+        }
+        finally
+        {
+            reader.Recycle();
+        }
+    }
+
+    private static void DispatchPackedCustomRpc(PlayerControl player, MessageReader reader)
+    {
+        try
+        {
+            var extended = player.ExtendedData();
+            if (extended == null)
+                return;
+
             CustomRPC customRPC = (CustomRPC)reader.ReadByte();
             switch (customRPC)
             {
                 case CustomRPC.SendSecretToPlayer:
                     {
-                        player.ExtendedData().HandshakeHandler.HandleSecretFromSender(reader);
+                        BAUPlugin.Logger.Log($"Handshake received from {extended.RealName}", "RPC", logConsole: false);
+                        extended.HandshakeHandler?.HandleSecretFromSender(reader);
                     }
                     break;
                 case CustomRPC.CheckSecretHashFromPlayer:
                     {
-                        player.ExtendedData().HandshakeHandler.HandleSecretHashFromPlayer(reader);
+                        BAUPlugin.Logger.Log($"Handshake answer received from {extended.RealName}", "RPC", logConsole: false);
+                        extended.HandshakeHandler?.HandleSecretHashFromPlayer(reader);
                     }
                     break;
                 case CustomRPC.LobbyTimerSync:
                     {
+                        // Only Even BETTER Among Us sends this
+                        extended.IsBetterUser = true;
+                        extended.IsEvenBetterUser = true;
                         LobbyTimerManager.HandleSync(player, reader);
                     }
                     break;
             }
-
-            reader.Recycle();
-            return true;
         }
-
-        reader.Recycle();
-        return false;
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, "RPC");
+        }
     }
 
     /// <summary>
@@ -96,18 +165,36 @@ internal static class RPC
         {
             MessageReader reader = MessageReader.Get(oldReader);
 
-            switch (callId)
+            try
             {
-                case (byte)CustomRPC.SendSecretToPlayer:
+                // Older Better Among Us versions send the handshake as a plain RPC instead of a packed one
+                var extended = player.Data != null ? player.ExtendedData() : null;
+                if (extended != null)
+                {
+                    switch (callId)
                     {
-                        player.ExtendedData().HandshakeHandler.HandleSecretFromSender(reader);
+                        case (byte)CustomRPC.SendSecretToPlayer:
+                            {
+                                BAUPlugin.Logger.Log($"Handshake received from {extended.RealName} (legacy)", "RPC", logConsole: false);
+                                extended.HandshakeHandler?.HandleSecretFromSender(reader);
+                            }
+                            break;
+                        case (byte)CustomRPC.CheckSecretHashFromPlayer:
+                            {
+                                BAUPlugin.Logger.Log($"Handshake answer received from {extended.RealName} (legacy)", "RPC", logConsole: false);
+                                extended.HandshakeHandler?.HandleSecretHashFromPlayer(reader);
+                            }
+                            break;
                     }
-                    break;
-                case (byte)CustomRPC.CheckSecretHashFromPlayer:
-                    {
-                        player.ExtendedData().HandshakeHandler.HandleSecretHashFromPlayer(reader);
-                    }
-                    break;
+                }
+            }
+            catch (Exception ex)
+            {
+                BAUPlugin.Logger.Error(ex, "RPC");
+            }
+            finally
+            {
+                reader.Recycle();
             }
         }
     }
