@@ -66,6 +66,33 @@ internal sealed class HandshakeHandler
         WaitSendSecretToPlayer();
     }
 
+    private int _retryCount;
+
+    /// <summary>
+    /// Sends the secret again to a player that still isn't known as a Better Among Us user.
+    /// The handshake is only sent once when a player appears, so if it arrived while the other player
+    /// was still loading it would be lost. A Better Among Us client that receives it answers with its own
+    /// handshake, which is how both sides end up recognising each other.
+    /// </summary>
+    internal void RetryIfNotIdentified()
+    {
+        if (!BAUConfigs.SendBetterRpc.Value || _extendedData.IsBetterUser)
+            return;
+
+        if (!GameState.IsOnlineGame || !GameState.IsLobby || PlayerControl.LocalPlayer == null)
+            return;
+
+        var info = _extendedData.BaseMono;
+        var player = info != null ? info.Object : null;
+        if (player == null || player.IsLocalPlayer())
+            return;
+
+        _retryCount++;
+        HasSendSharedSecret = false;
+        SendSecretToPlayer();
+        BAUPlugin.Logger.Log($"No handshake from {_extendedData.RealName} yet, sent ours again ({_retryCount})", "HandshakeHandler", logConsole: false);
+    }
+
     /// <summary>
     /// Sends the local client's public key and temporary key to another player.
     /// </summary>
@@ -154,6 +181,10 @@ internal sealed class HandshakeHandler
     {
         int tempKey = reader.ReadInt32();
         int receivedHash = reader.ReadInt32();
+
+        // Only Better Among Us clients send this answer, so it already proves who the sender is,
+        // even if their own handshake never reached us
+        _extendedData.IsBetterUser = true;
 
         _pendingVerificationData = (tempKey, receivedHash);
         TryHandlePendingVerificationData();

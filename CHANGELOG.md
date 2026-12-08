@@ -10,6 +10,21 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.10.0] - 2026-12-08
+
+### Added
+
+- **`/scan` command.** Type `/scan` in the chat (in a lobby or a game) to check every other player against your saved cheater lists (Sicko, AUM, Kill Network, Mod Menu Crew and the players the anti-cheat flagged in earlier games) and against what the anti-cheat caught in this game. The result says how many players were checked, who is flagged, with the cheat client and the reason, and which players are Better Among Us users. A match on friend code or hashed PUID is a confirmed match. A match on the name alone is shown with `[same name only]`, because somebody else can use the same name. The scan only uses what is already known, so a clean scan does not prove that nobody cheats.
+- **`/scan kick` and `/scan ban` (host only).** Remove every confirmed flagged player in one go. Players that only matched by name and the host are skipped, and the result says how many were skipped. Players who are not the host get a message that only the host can remove players. `/scan` is also mentioned in `/help` and shows up in `/commands`.
+
+### Fixed
+
+- **The lobby timer did nothing in a lobby joined by code.** It stayed on `LOBBY CLOSES IN --:--` for the whole stay, because a joining player is not told how old the lobby is and the host was not running Even BETTER Among Us (the game only announces the time shortly before the lobby closes). Now such a lobby counts down from the 10 minute maximum and is marked `UP TO`, for example `LOBBY CLOSES IN UP TO 09:41`: the lobby can have less time left than that, never more. The warning colors are not used for it. The exact time replaces it as soon as the game announces it or an Even BETTER Among Us host shares it. If the guess runs out the timer goes back to `--:--`. Lobbies you host, lobbies picked from the public list and exact times from the game or the host work as before.
+- **Better Among Us users did not get the "Better User" label.** Reading the code found three ways a real handshake could be missed, and all three are handled now. A handshake that arrived while the other player was still loading was thrown away (and, with a missing extension, could even raise an error). It is now kept and handled as soon as the player is ready, for up to 20 seconds. The answer packet that only Better Among Us clients send now also marks the sender, even when their own handshake never arrived. And if a player is still unknown 8 seconds and 25 seconds after they appeared, your handshake is sent to them again, which makes a Better Among Us client send theirs back. The log now has a line for every handshake that arrives (`[RPC] Handshake received from <name>`) and for every resend, so a player that still has no label can be checked. This could not be tried here with a second Better Among Us player, so the log is the way to confirm it.
+
+### Changed
+
+- The game now shows `EvenBAU` version `1.10.0`. The plugins are otherwise unchanged from `1.9.1`.
 ## [1.9.1] - 2026-12-08
 
 ### Added
@@ -179,7 +194,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.10.0
 [1.9.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.9.1
 [1.9.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.9.0
 [1.8.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.8.0

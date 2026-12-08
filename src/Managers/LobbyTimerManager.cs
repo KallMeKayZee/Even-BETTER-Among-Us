@@ -16,16 +16,21 @@ namespace BetterAmongUs.Managers;
 /// </summary>
 internal enum LobbyTimerSource
 {
-    /// <summary>Nothing is known yet (joined by code, nobody told us).</summary>
+    /// <summary>Not in a lobby, so there is nothing to show.</summary>
     None = 0,
+    /// <summary>
+    /// Joined by code and nobody told us how old the lobby is. A lobby lasts 10 minutes at most, so
+    /// "10 minutes minus the time since we joined" is the most it can have left. The real time can only be lower.
+    /// </summary>
+    UpperBound = 1,
     /// <summary>Worked out from the age of the lobby in the public lobby list.</summary>
-    Estimated = 1,
+    Estimated = 2,
     /// <summary>Shared by the host, who runs Even BETTER Among Us.</summary>
-    Synced = 2,
+    Synced = 3,
     /// <summary>The local player created the lobby, so the start time is known.</summary>
-    Host = 3,
+    Host = 4,
     /// <summary>The game itself told us how long the lobby has left.</summary>
-    Server = 4,
+    Server = 5,
 }
 
 /// <summary>
@@ -47,8 +52,19 @@ internal static class LobbyTimerManager
     /// <summary>Where <see cref="Remaining"/> comes from.</summary>
     internal static LobbyTimerSource Source { get; private set; } = LobbyTimerSource.None;
 
-    /// <summary>The time as <c>MM:SS</c>.</summary>
-    internal static string Display => Source == LobbyTimerSource.None ? "--:--" : FormatTime(Remaining);
+    /// <summary>The time as <c>MM:SS</c>, or <c>--:--</c> when there is no usable time.</summary>
+    internal static string Display => HasTime ? FormatTime(Remaining) : "--:--";
+
+    /// <summary>
+    /// Whether there is a time worth showing. An upper bound that ran out says nothing anymore
+    /// (the lobby was extended, or the time differs from what we assumed).
+    /// </summary>
+    private static bool HasTime => Source switch
+    {
+        LobbyTimerSource.None => false,
+        LobbyTimerSource.UpperBound => Remaining > 0f,
+        _ => true,
+    };
 
     private static float _nextSync;
     private static float _lastServerAt = -1f;
@@ -108,7 +124,10 @@ internal static class LobbyTimerManager
         }
         else
         {
-            Set(0f, LobbyTimerSource.None);
+            // Joined by code: nobody can tell us how old the lobby is, so count down from the 10 minute
+            // maximum. This is replaced by the exact time as soon as the host (Even BETTER Among Us)
+            // or the game itself tells us.
+            Set(DefaultLobbySeconds, LobbyTimerSource.UpperBound);
         }
 
         Log($"Lobby entered: host={GameState.IsHost} remaining={Remaining:0}s source={Source}");
@@ -388,13 +407,18 @@ internal static class LobbyTimerManager
 
     private static string BuildText()
     {
-        string color = Source == LobbyTimerSource.None ? "#9AA4AD"
+        bool upperBound = Source == LobbyTimerSource.UpperBound && HasTime;
+
+        // The warning colours only mean something when the time is real, an upper bound stays calm
+        string color = !HasTime ? "#9AA4AD"
+            : upperBound ? "#CFD8DC"
             : Remaining < 60f ? "#FF5555"
             : Remaining < 120f ? "#FF9933"
             : Remaining < 300f ? "#FFD54A"
             : "#FFFFFF";
         string estimate = Source == LobbyTimerSource.Estimated ? "~" : "";
+        string prefix = upperBound ? "<size=55%><color=#B8C4CE>UP TO</color></size> " : "";
 
-        return $"<size=55%><color=#B8C4CE>LOBBY CLOSES IN</color></size> <color={color}>{estimate}{Display}</color>";
+        return $"<size=55%><color=#B8C4CE>LOBBY CLOSES IN</color></size> {prefix}<color={color}>{estimate}{Display}</color>";
     }
 }
