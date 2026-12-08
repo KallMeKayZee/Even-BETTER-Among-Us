@@ -49,6 +49,54 @@ internal sealed class OutfitData
     internal static OutfitData GetOutfitDataAt(int index) =>
         BetterDataManager.Files.BetterDataFile.OutfitData.ElementAt(index);
 
+    /// <summary>
+    /// The maximum number of outfit presets that can exist (including the default preset).
+    /// </summary>
+    internal const int MaxPresets = 60;
+
+    /// <summary>
+    /// Adds a new preset containing the outfit currently being worn and selects it.
+    /// </summary>
+    /// <returns>The index of the new preset, or -1 if the limit was reached.</returns>
+    internal static int AddCurrentOutfitAsPreset()
+    {
+        var file = BetterDataManager.Files.BetterDataFile;
+        if (file.OutfitData.Count >= MaxPresets)
+            return -1;
+
+        var data = new OutfitData();
+        data.UpdateFromCustomizationData();
+        file.OutfitData.Add(data);
+        file.SelectedOutfitPreset = file.OutfitData.Count - 1;
+        file.Save();
+        return file.SelectedOutfitPreset;
+    }
+
+    /// <summary>
+    /// Removes the preset at the given index. The default preset (index 0) can't be removed.
+    /// </summary>
+    /// <param name="index">The preset index to remove.</param>
+    /// <param name="removedSelected">True if the removed preset was the selected one.</param>
+    /// <returns>True if a preset was removed.</returns>
+    internal static bool RemovePresetAt(int index, out bool removedSelected)
+    {
+        removedSelected = false;
+        var file = BetterDataManager.Files.BetterDataFile;
+        if (index <= 0 || index >= file.OutfitData.Count)
+            return false;
+
+        removedSelected = file.SelectedOutfitPreset == index;
+        file.OutfitData.RemoveAt(index);
+
+        if (removedSelected)
+            file.SelectedOutfitPreset = 0;
+        else if (file.SelectedOutfitPreset > index)
+            file.SelectedOutfitPreset--;
+
+        file.Save();
+        return true;
+    }
+
     private static bool ignoreChange;
 
     /// <summary>

@@ -104,17 +104,19 @@ internal sealed class HandshakeHandler
 
         // Logger.Log($"Received public key ({sendersPublicKey.Length} bytes) from {_Data.PlayerName}");
 
+        // Only Better Among Us clients send this packet, so receiving it is enough to know the sender is a Better User.
+        // This is set before the secret is derived so the label still shows if the key exchange fails.
+        _extendedData.IsBetterUser = true;
+
         SharedSecret.UseFallback = !senderSupportsCrypto;
         SharedSecret.SetRemoteTempKey(tempKey);
 
         byte[] secret = SharedSecret.GenerateSharedSecret(sendersPublicKey);
         if (secret.Length == 0)
         {
-            // Logger.Error("Failed to generate shared secret!");
+            BAUPlugin.Logger.Warning("Better User detected but shared secret generation failed", "HandshakeHandler");
             return;
         }
-
-        _extendedData.IsBetterUser = true;
 
         TryHandlePendingVerificationData();
         SendSecretHashToSender(tempKey, _extendedData.BaseMono.ClientId);

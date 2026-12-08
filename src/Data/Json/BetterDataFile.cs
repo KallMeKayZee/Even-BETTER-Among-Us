@@ -24,7 +24,13 @@ internal sealed class BetterDataFile : AbstractJsonFile
         var success = base.Load();
         if (success)
         {
-            SelectedOutfitPreset = Math.Clamp(SelectedOutfitPreset, 0, 5);
+            // Outfit presets can now be added/removed, so make sure the list is never empty
+            // and the selected index always points at an existing preset
+            if (OutfitData == null)
+            OutfitData = [];
+            while (OutfitData.Count < 6)
+                OutfitData.Add(new OutfitData());
+            SelectedOutfitPreset = Math.Clamp(SelectedOutfitPreset, 0, OutfitData.Count - 1);
             AllCheatData = [.. CheatData, .. SickoData, .. AUMData, .. KNData, .. MMCData];
         }
         return success;
@@ -121,7 +127,7 @@ internal sealed class BetterDataFile : AbstractJsonFile
     /// Gets or sets the collection of outfit presets.
     /// </summary>
     [JsonPropertyName("outfitData")]
-    public HashSet<OutfitData> OutfitData { get; set; } = [new(), new(), new(), new(), new(), new()];
+    public List<OutfitData> OutfitData { get; set; } = [new(), new(), new(), new(), new(), new()];
 
     /// <summary>
     /// Gets or sets the collection of known cheat user data.

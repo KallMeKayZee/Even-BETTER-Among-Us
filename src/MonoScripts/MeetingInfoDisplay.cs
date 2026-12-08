@@ -92,14 +92,8 @@ internal sealed class MeetingInfoDisplay : PlayerInfoDisplay
 
         if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_CustomColorBlindText))
         {
-            if (BAUConfigs.BetterColorblindText.Value)
-            {
-                _pva.ColorBlindName.transform.localPosition = new Vector3(-0.91f, -0.19f, -0.05f);
-            }
-            else
-            {
-                _pva.ColorBlindName.transform.localPosition = _pva.NameText.transform.localPosition - new Vector3(0f, 0.19f, 0f);
-            }
+            // Colored text is kept when Better Colorblind Text is on, but always in the normal spot below the name
+            _pva.ColorBlindName.transform.localPosition = _pva.NameText.transform.localPosition - new Vector3(0f, 0.19f, 0f);
         }
 
         _lastUpdateFrame = Time.frameCount;

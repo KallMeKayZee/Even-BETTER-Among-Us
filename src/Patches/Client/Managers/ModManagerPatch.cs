@@ -36,10 +36,10 @@ internal static class ModManagerPatch
             }
         }
 
-        // Show the mod stamp only after the splash screen has fully loaded
-        if (SplashIntroPatch.IsReallyDoneLoading)
+        // Mod stamp hidden (user preference)
+        if (__instance.ModStamp != null && __instance.ModStamp.gameObject.activeSelf)
         {
-            __instance.ShowModStamp();
+            __instance.ModStamp.gameObject.SetActive(false);
         }
 
         // Check if the mod stamp is currently visible in the UI
@@ -54,7 +54,8 @@ internal static class ModManagerPatch
             {
                 // Replace the mod stamp sprite with BAU's custom version
                 // unless other mods have disabled custom mod stamps
-                if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_CustomModStamp))
+                // Custom BAU mod stamp disabled: keep the vanilla mod stamp
+                if (false && !BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_CustomModStamp))
                 {
                     modStamp.sprite = Utils.LoadSprite("BetterAmongUs.Resources.Images.BetterAmongUs-Mod.png", 250f);
                 }

@@ -14,6 +14,12 @@ namespace BetterAmongUs.Patches.Gameplay.Managers;
 [HarmonyPatch]
 internal static class GameSummaryPatch
 {
+    /// <summary>
+    /// Summary of the most recently finished round (win info + every player),
+    /// shown in the Match Info Guide's Game Summary tab. Null until a round ends.
+    /// </summary>
+    internal static string? LastSummary { get; private set; }
+
     [HarmonyPatch(typeof(EndGameManager), nameof(EndGameManager.SetEverythingUp))]
     [HarmonyPostfix]
     private static void EndGameManager_SetEverythingUp_Postfix(EndGameManager __instance)
@@ -25,11 +31,19 @@ internal static class GameSummaryPatch
         // Log game end to console
         LogGameEnd();
 
+        // Build the summary once; keep it for the Match Info Guide tab
+        var (winTeam, winTag, winColor) = GetWinInfo();
+        BAUPlugin.Logger.Log($"{winTeam}: {winTag}", "GameSummary");
+        var playerList = BuildPlayerList();
+        LastSummary = $"<size=110%><color={winColor}>{winTeam} {TranslationStrings.Game_Summary_Won}</color></size>" +
+                      $"\n<size=70%>{TranslationStrings.Game_Summary_By} {winTag}</size>\n\n<size=75%>{playerList.ToString().Replace("\r\n", "\n").Replace("\n\n", "\n").TrimEnd()}</size>";
+
         // Create visual summary unless disabled
         if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_EndGameSummary))
         {
-            CreateGameSummary(__instance);
+            CreateGameSummary(__instance, winTeam, winTag, winColor, playerList);
         }
+        BAUPlugin.Logger.LogHeader("Game Summary End", "GameSummary");
     }
 
     // Log game end info to console
@@ -40,7 +54,7 @@ internal static class GameSummaryPatch
     }
 
     // Creates the visual game summary on screen
-    private static void CreateGameSummary(EndGameManager endGameManager)
+    private static void CreateGameSummary(EndGameManager endGameManager, string winTeam, string winTag, string winColor, StringBuilder playerList)
     {
         var summaryObject = CreateSummaryObject(endGameManager);
         var summaryText = summaryObject.GetComponent<TextMeshPro>();
@@ -50,16 +64,9 @@ internal static class GameSummaryPatch
 
         ConfigureSummaryText(summaryText);
 
-        // Get win condition info
-        var (winTeam, winTag, winColor) = GetWinInfo();
-        BAUPlugin.Logger.Log($"{winTeam}: {winTag}", "GameSummary");
-
         // Build and display summary text
         var summaryHeader = BuildSummaryHeader(winTeam, winTag, winColor);
-        var playerList = BuildPlayerList();
-
         summaryText.text = $"{summaryHeader}\n\n<size=58%>{playerList}</size>";
-        BAUPlugin.Logger.LogHeader("Game Summary End", "GameSummary");
     }
 
     // Creates the text object for the summary
