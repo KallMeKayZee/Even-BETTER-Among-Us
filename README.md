@@ -4,7 +4,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.5.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.6.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -29,6 +29,9 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 - **Game Summary tab** in the Match Info Guide. It shows the summary of the previous round, and the Match Info button is available in the lobby too.
 - **Version warning popup removed.** The "Among Us version is above the supported versions" popup on the main menu is gone. The mismatch is only written to the log. (Set `ShowVersionWarning` to `true` in [`ClientPatch.cs`](src/Patches/Client/ClientPatch.cs) to bring it back.)
 - **Cleaner look.** The BAU logo, green UI theme, custom mod stamp and version watermark are turned off, so the game looks vanilla. The normal Among Us ping display at the bottom of the screen is used instead of the BAU ping tracker, and colorblind text stays in its normal spot below the name.
+- **Its own name everywhere.** The game shows **EvenBAU** and the Even BETTER Among Us version instead of BAU and the BAU version: the version text on the main menu, the Discord status, the console window (with an `EVEN BETTER AMONG US` banner), the log (`EvenBetterAmongUs[...]`) and the welcome notification and chat message.
+- **Even Better User tag.** Players using Even BETTER Among Us show **Even Better User** above their name, players on the original BetterAmongUs still show **Better User**. The mod adds a few extra bytes to BAU's handshake packet for this, and the original BAU ignores them, so both can still play together.
+- **Match Info button hides in the wardrobe.** The lobby Match Info button is hidden while the wardrobe is open, so it no longer covers the Cosmicube tab, and comes back when the wardrobe closes.
 
 Everything else in BetterAmongUs (anti-cheat, host tools, commands, options, and so on) works as in the original. See the [BAU README](https://github.com/D1GQ/BetterAmongUs#readme) for the full feature list and commands.
 
@@ -50,7 +53,7 @@ A separate plugin, so it also works without BAU. The host can set values the nor
 You need Among Us on PC (Steam, Epic or Microsoft Store) and the original BAU release, which provides the BepInEx loader.
 
 1. **Install BepInEx through the original BAU.** Download the `v1.3.4` zip for your platform from the [BetterAmongUs releases](https://github.com/D1GQ/BetterAmongUs/releases), extract it, and copy everything into your Among Us folder. Run Among Us once, then close it.
-2. **Download this mod.** Get `Even-BETTER-Among-Us-v1.5.0.zip` from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it.
+2. **Download this mod.** Get `Even-BETTER-Among-Us-v1.6.0.zip` from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it.
 3. **Run the installer.** Close Among Us, then right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**. It backs up your current `BetterAmongUs.dll`, then copies `BetterAmongUs.dll` and `CustomRoleTimers.dll` into `BepInEx/plugins`.
    - Or do it by hand: copy both DLLs from the zip into `<Among Us folder>/BepInEx/plugins` and overwrite the old `BetterAmongUs.dll`.
 4. **Launch the game.** Check `BepInEx/LogOutput.log`. It should list `BetterAmongUs` and `CustomRoleTimers` as loaded.
@@ -65,7 +68,7 @@ AUGL (Among Us Glitched Lobbies) is a third party server region. It is **not par
 
 ## Versions and updates
 
-Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.5.0`. Versions `1.0.0` to `1.4.0` were private builds, so only `1.5.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.6.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Building from source
 
@@ -92,6 +95,7 @@ The BAU project rejects some C# null operators (for example `??=`) because they 
 - The glitched lobby check is a lookup, not a server test. It compares the **last 4 letters** of the room code against the AUGL list. A check means the code matches a known glitched ending and does not prove the lobby is glitched right now (AUGL lists these codes as dormant when no lobby is using them). About 0.4% of ordinary codes match by chance.
 - The outfit preset UI has only been tried on the author's own setup. If a layout looks off for you, please open an issue with a screenshot.
 - The Better User label fix is a hardening of the detection code. If other players still don't show it, they may be on a BAU version that can't talk to this one.
+- The **Even Better User** tag depends on the extra bytes in the handshake packet. Reading the original BAU code shows it ignores them, but this has not been tried yet with a real BAU player in a lobby.
 - BAU's anti-cheat has not been tested against extreme CustomRoleTimers values.
 
 ## Credits and license

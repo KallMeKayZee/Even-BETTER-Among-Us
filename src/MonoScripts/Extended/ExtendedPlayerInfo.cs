@@ -133,6 +133,11 @@ internal sealed class ExtendedPlayerInfo : MonoBehaviour, IMonoExtension<Network
     internal bool IsVerifiedBetterUser { get; set; } = false;
 
     /// <summary>
+    /// Gets or sets whether this player uses Even BETTER Among Us (not just the original BetterAmongUs).
+    /// </summary>
+    internal bool IsEvenBetterUser { get; set; } = false;
+
+    /// <summary>
     /// Gets or sets whether disconnect message has been shown.
     /// </summary>
     internal bool HasShowDcMsg { get; set; } = false;
