@@ -10,6 +10,31 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.11.0] - 2026-12-08
+
+### Added
+
+- **Find GL button on the Create Game screen.** A new **Find GL** button sits between the REGION dropdown and the green CREATE GAME button. It automates the hunt for a glitched lobby on the AUGL Codes region. One press runs this loop:
+  1. If the last lobby on an official region is older than 4 minutes, it makes and leaves one (AUGL needs a fresh sign-in from an official region, North America by default).
+  2. It switches to **AUGL Codes** and creates a lobby. If the code does not end in one of the glitched endings (the 1,897 built-in ones, or your own list in the config) it leaves and tries again.
+  3. On a match it starts a solo game with the normal game ending switched off, lets it run 38 seconds (the 30 seconds the game needs before it counts, plus an 8 second margin) and ends it.
+  4. It reads the level from the end-of-game XP result, the same numbers the XP screen shows. A level of 1 there while your stored account level is higher means the lobby is **glitched**.
+  5. Normal: it leaves, waits a few seconds and tries again. Glitched: it stops right away, presses Play Again to return to that lobby, keeps the lobby open and shows a green **GLITCHED LOBBY FOUND: CODE** box with a notification and a log line.
+- **Status box and Stop.** While a search runs, a box in the bottom left corner of the screen (in the menu, the lobby and the game) shows what it is doing. **[ STOP ]** in the box (click it) or the **F8** key stops the search at any time. The search also stops by itself after the maximum number of attempts, or after 3 failed lobby creations in a row, and puts your region back. While it runs, the game keeps running when its window is not in focus.
+- **Settings** in `BepInEx/config/com.d1gq.betteramongus.cfg`, section `GlitchedLobbyFinder`: `Endings` (your own list of 4 letter endings instead of the built-in one), `DelaySeconds` (8, never below 3), `MinGameSeconds` (30), `MarginSeconds` (8), `MaxAttempts` (20), `SignInRefreshSeconds` (240) and `OfficialRegion` (North America).
+- **Practice mode.** `DryRun = true` runs the whole loop on the official region instead of AUGL Codes and ignores the code ending, to check that the automation works while AUGL has no glitched codes. `DryRunPretendGlitched = true` (together with `DryRun`) treats the first lobby as glitched, to see the found message and the return to the lobby. Both play real solo games on your account, so they earn some XP. Leave both off for a real search.
+- Every step is written to the BepInEx log with the tag `[GLFinder]`, including the matchmaker sign-in, the level shown in the lobby and the XP screen numbers.
+
+### Tested and not tested
+
+- Tested in the game: the button position, the official-region sign-in lobby, creating a lobby through the Create Game confirmation popup, the solo game with the ending switched off, ending it after 38 seconds, reading the XP result (a normal lobby was judged **Normal**: level 82 to 83 against stored level 81), leaving and retrying, the Stop button (click) and the F8 key, the status box, and the whole found flow with `DryRunPretendGlitched` (back in the lobby with the code shown).
+- **Not tested: a real glitched lobby.** On the day this was built AUGL listed 0 active glitched codes on all regions, and its Codes region refused every lobby with "You disconnected from the server" (AUGL says this region does not work without live codes). The search handled that refusal and stopped after 3 tries. So the code-ending check on AUGL codes and the level 1 verdict on a really glitched lobby are untested against a real one. A code that ends like a glitched one is not always glitched, which is why the level is read from the XP result.
+- This uses a third party server (AUGL) that Innersloth has not approved, and plays solo games on your account. Use an account you can afford to lose, as [`docs/AUGL.md`](docs/AUGL.md) says.
+
+### Changed
+
+- The game now shows `EvenBAU` version `1.11.0`. The plugins are otherwise unchanged from `1.10.0`.
+
 ## [1.10.0] - 2026-12-08
 
 ### Added
