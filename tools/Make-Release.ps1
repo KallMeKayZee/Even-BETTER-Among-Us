@@ -26,6 +26,11 @@ Set-Location $root
 $version = (Get-Content (Join-Path $root 'VERSION') -Raw).Trim()
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "VERSION must look like 1.2.3, found: '$version'" }
 
+$evenCs = Get-Content (Join-Path $root 'src\EvenBetter.cs') -Raw
+if ($evenCs -notmatch ('VERSION_NUMBER\s*=\s*"' + [regex]::Escape($version) + '"')) {
+    throw "src/EvenBetter.cs VERSION_NUMBER does not match VERSION ($version). Update it before releasing (see docs/RELEASING.md)."
+}
+
 $changelog = Get-Content (Join-Path $root 'CHANGELOG.md') -Raw
 if ($changelog -notmatch [regex]::Escape("## [$version]")) {
     throw "CHANGELOG.md has no '## [$version]' section. Add the changelog entry before releasing (see docs/RELEASING.md)."

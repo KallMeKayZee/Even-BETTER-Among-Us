@@ -382,7 +382,7 @@ internal class PlayerInfoDisplay : MonoBehaviour
             string verificationSymbol = betterData.IsVerifiedBetterUser || _player.IsLocalPlayer() ? "✓ " : "";
 
             ssbTag.AppendFormat("<color=#0dff00>{1}{0}</color>",
-                TranslationStrings.Player_BetterUser.LocalizedString, verificationSymbol);
+                EvenBetter.GetUserLabel(betterData, _player.IsLocalPlayer()), verificationSymbol);
         }
         ssbTag.Append($"<color=#b554ff>ID: {_player.PlayerId}</color>");
     }

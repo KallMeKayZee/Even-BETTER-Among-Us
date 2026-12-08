@@ -23,6 +23,7 @@ When a raise of the middle number happens, the last number goes back to `0`.
 3. **Choose the version** with the table above. Rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, then add a new empty `## [Unreleased]` above it. Add the link at the bottom of the file for the new version.
 4. **Update the numbers**:
    - the [`VERSION`](../VERSION) file
+   - `VERSION_NUMBER` in [`src/EvenBetter.cs`](../src/EvenBetter.cs), the version the game shows (`tools/Make-Release.ps1` stops if it does not match `VERSION`)
    - the `Status` line in [`README.md`](../README.md) and the current version in the "Versions and updates" section
    - `Version` in `CustomRoleTimers/CustomRoleTimers.csproj`, only if CustomRoleTimers changed
 5. **Build and package** with `tools/Make-Release.ps1`. It builds both plugins, checks that the changelog has the version, and writes `_release/Even-BETTER-Among-Us-vX.Y.Z.zip` and prints the SHA256 hashes. Use `-NoBuild` to package the DLLs that are already built.
@@ -39,6 +40,6 @@ When a raise of the middle number happens, the last number goes back to `0`.
 
 ## Notes
 
-- The `BetterAmongUs.dll` plugin inside still reports itself as BetterAmongUs `1.3.4`. The version of this fork is the number in `VERSION`, the tag and the zip name.
+- The game shows the version from `src/EvenBetter.cs` (EvenBAU v1.6.0). The network version that other BetterAmongUs players see stays `1.3.4` on purpose, so everyone can still play together.
 - `_release/` and the built DLLs are not committed. The DLLs and the zip live on the Releases page.
 - If the game updates and the mod has to be rebuilt, that is a `PATCH` release even if no feature changed. Say which game version it was built for in the changelog.

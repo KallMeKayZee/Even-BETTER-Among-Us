@@ -21,7 +21,7 @@ using UnityEngine.SceneManagement;
 
 namespace BetterAmongUs;
 
-[BepInPlugin(ModInfo.PLUGIN_GUID, ModInfo.PLUGIN_NAME, ModInfo.VERSION)]
+[BepInPlugin(ModInfo.PLUGIN_GUID, EvenBetter.PLUGIN_NAME, EvenBetter.VERSION_NUMBER)]
 [BepInProcess(ModInfo.AmongUs.PROCESS_NAME)]
 internal partial class BAUPlugin : BasePlugin
 {
@@ -130,10 +130,10 @@ internal partial class BAUPlugin : BasePlugin
         OutfitData.Initialize();
         SceneManager.add_sceneLoaded((Action<Scene, LoadSceneMode>)OnSceneLoaded);
 
-        Logger.Log("Better Among Us successfully loaded!");
+        Logger.Log($"{EvenBetter.PLUGIN_NAME} successfully loaded!");
 
         string SupportedVersions = string.Join(" ", ModInfo.SupportedAmongUsVersions);
-        Logger.Log($"BetterAmongUs {ModInfo.VERSION_STRING}-{ModInfo.BuildDate} - [{AppVersion} --> {SupportedVersions}] {Utils.GetPlatformName(PlatformData.Platform)}");
+        Logger.Log($"{EvenBetter.PLUGIN_NAME} {EvenBetter.VERSION_STRING}-{ModInfo.BuildDate} - [{AppVersion} --> {SupportedVersions}] {Utils.GetPlatformName(PlatformData.Platform)}");
     }
 
     /// <summary>
@@ -170,12 +170,12 @@ internal partial class BAUPlugin : BasePlugin
         ConsoleManager.ConfigPreventClose.Value = true;
         if (ConsoleManager.ConfigConsoleEnabled.Value) ConsoleManager.DetachConsole();
         ConsoleManager.ConfigConsoleEnabled.Value = false;
-        ConsoleManager.SetConsoleTitle("Among Us - BAU Console");
-        _manualLogSource = BepInEx.Logging.Logger.CreateLogSource(ModInfo.PLUGIN_GUID);
+        ConsoleManager.SetConsoleTitle($"Among Us - {EvenBetter.SHORT_NAME} Console");
+        _manualLogSource = BepInEx.Logging.Logger.CreateLogSource(EvenBetter.PLUGIN_NAME);
         Logger = new BAULogger(_manualLogSource);
         var customLogListener = new CustomLogListener(Logger);
         BepInEx.Logging.Logger.Listeners.Add(customLogListener);
         ConsoleManager.SetConsoleColor(ConsoleColor.Green);
-        ConsoleManager.ConsoleStream.WriteLine($".--------------------------------------------------------------------------------.\r\n|  ____       _   _                 _                                  _   _     |\r\n| | __ )  ___| |_| |_ ___ _ __     / \\   _ __ ___   ___  _ __   __ _  | | | |___ |\r\n| |  _ \\ / _ \\ __| __/ _ \\ '__|   / _ \\ | '_ ` _ \\ / _ \\| '_ \\ / _` | | | | / __||\r\n| | |_) |  __/ |_| ||  __/ |     / ___ \\| | | | | | (_) | | | | (_| | | |_| \\__ \\|\r\n| |____/ \\___|\\__|\\__\\___|_|    /_/   \\_\\_| |_| |_|\\___/|_| |_|\\__, |  \\___/|___/|\r\n|                                                              |___/             |\r\n'--------------------------------------------------------------------------------'");
+        ConsoleManager.ConsoleStream.WriteLine(EvenBetter.CONSOLE_BANNER);
     }
 }

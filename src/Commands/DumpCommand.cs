@@ -34,7 +34,7 @@ internal sealed class DumpCommand : BaseCommand
         if (!BAUPlugin.ModInfo.Starlight)
         {
             string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-            string logFolderPath = Path.Combine(desktopPath, "BAULogDumps");
+            string logFolderPath = Path.Combine(desktopPath, "EvenBAULogDumps");
 
             if (!Directory.Exists(logFolderPath))
             {
@@ -50,7 +50,7 @@ internal sealed class DumpCommand : BaseCommand
 
             string decryptedLog = BAULogger.DecryptLogs(log);
 
-            string logFileName = "log-" + BAUPlugin.ModInfo.VERSION_STRING + "-" + DateTime.Now.ToString("yyyy.MM.dd-HH.mm.ss") + "-bepinex" + ".log";
+            string logFileName = "log-" + EvenBetter.SHORT_NAME + "-" + EvenBetter.VERSION_STRING + "-" + DateTime.Now.ToString("yyyy.MM.dd-HH.mm.ss") + "-bepinex" + ".log";
             string logFilePath_New = Path.Combine(logFolderPath, logFileName);
             File.WriteAllText(logFilePath_New, decryptedLog);
 
@@ -66,7 +66,7 @@ internal sealed class DumpCommand : BaseCommand
         else
         {
             string dataPath = BetterDataManager.Folders.fileFolderPath;
-            string logFolderPath = Path.Combine(dataPath, "BAULogDumps");
+            string logFolderPath = Path.Combine(dataPath, "EvenBAULogDumps");
             if (!Directory.Exists(logFolderPath))
             {
                 Directory.CreateDirectory(logFolderPath);
@@ -81,7 +81,7 @@ internal sealed class DumpCommand : BaseCommand
 
             string decryptedLog = BAULogger.DecryptLogs(log);
 
-            string logFileName = "log-" + BAUPlugin.ModInfo.VERSION_STRING + "-" + DateTime.Now.ToString("yyyy.MM.dd-HH.mm.ss") + "-bepinex" + ".log";
+            string logFileName = "log-" + EvenBetter.SHORT_NAME + "-" + EvenBetter.VERSION_STRING + "-" + DateTime.Now.ToString("yyyy.MM.dd-HH.mm.ss") + "-bepinex" + ".log";
             string logFilePath_New = Path.Combine(logFolderPath, logFileName);
             File.WriteAllText(logFilePath_New, decryptedLog);
 

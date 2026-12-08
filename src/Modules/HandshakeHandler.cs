@@ -85,6 +85,8 @@ internal sealed class HandshakeHandler
             writer.Write(SharedSecret.CryptoAvailable);
             writer.WriteBytes(SharedSecret.GetPublicKey());
             writer.Write(SharedSecret.GetTempKey());
+            // Even BETTER Among Us marker, the original BetterAmongUs stops reading before it
+            writer.Write(EvenBetter.HANDSHAKE_MARKER + EvenBetter.VERSION_NUMBER);
         }, _extendedData.BaseMono.ClientId);
     }
 
@@ -102,6 +104,7 @@ internal sealed class HandshakeHandler
         byte[] sendersPublicKey = reader.ReadBytes();
         int tempKey = reader.ReadInt32();
 
+        ReadEvenMarker(reader);
         // Logger.Log($"Received public key ({sendersPublicKey.Length} bytes) from {_Data.PlayerName}");
 
         // Only Better Among Us clients send this packet, so receiving it is enough to know the sender is a Better User.
@@ -192,6 +195,28 @@ internal sealed class HandshakeHandler
         _pendingVerificationData = null;
     }
 
+    /// <summary>
+    /// Reads the optional Even BETTER Among Us marker at the end of the handshake packet.
+    /// Players on the original BetterAmongUs never send it, so they stay a plain Better User.
+    /// </summary>
+    private void ReadEvenMarker(MessageReader reader)
+    {
+        try
+        {
+            if (reader.BytesRemaining <= 0)
+                return;
+
+            string marker = reader.ReadString();
+            if (marker != null && marker.StartsWith(EvenBetter.HANDSHAKE_MARKER, StringComparison.Ordinal))
+            {
+                _extendedData.IsEvenBetterUser = true;
+            }
+        }
+        catch
+        {
+            // Not an Even BETTER Among Us packet
+        }
+    }
     private (int tempKey, int receivedHash)? _pendingVerificationData = null;
     private bool HasSendSharedSecret { get; set; }
 

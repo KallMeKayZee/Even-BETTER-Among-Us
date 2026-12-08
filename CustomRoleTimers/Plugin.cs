@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using BepInEx;
 using BepInEx.Configuration;
@@ -10,7 +10,7 @@ using AmongUs.GameOptions;
 
 namespace CustomRoleTimers;
 
-[BepInPlugin(Guid, "CustomRoleTimers", "1.1.0")]
+[BepInPlugin(Guid, "CustomRoleTimers", "1.1.1")]
 [BepInProcess("Among Us.exe")]
 public class Plugin : BasePlugin
 {

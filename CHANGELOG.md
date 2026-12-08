@@ -4,11 +4,34 @@ All notable changes to **Even BETTER Among Us** are listed here, newest first. T
 
 This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) `v1.3.4` by D1GQ. The version numbers here are this fork's own. The BetterAmongUs plugin inside still reports itself as `1.3.4`.
 
-> **About the early versions.** `1.0.0` to `1.4.0` were private builds that were never published one by one. This history was rebuilt from the build and file timestamps when the repository was created, so the dates are the day each change was made. Only `1.5.0` and later exist as GitHub releases. Every change from now on is added here under a new version, see [`docs/RELEASING.md`](docs/RELEASING.md).
+> **About the early versions.** `1.0.0` to `1.5.0` were private builds that were never published one by one. This history was rebuilt from the build and file timestamps when the repository was created, so the dates are the day each change was made. Only `1.6.0` and later exist as GitHub releases (`1.5.0` was online for a short time and was replaced by `1.6.0`). Every change from now on is added here under a new version, see [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## [Unreleased]
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
+
+## [1.6.0] - 2026-12-07
+
+### Added
+
+- **Its own name everywhere.** The game now shows **EvenBAU** and the Even BETTER Among Us version instead of BAU and the BAU version (the plugin inside still reports `1.3.4` to other BetterAmongUs players, so they can play together):
+  - the version text on the main menu, for example `EvenBAU v1.6.0 ~ Steam ...`
+  - the Discord status, for example `EvenBAU v1.6.0`, `EvenBAU - ABCDEF (NA)`
+  - the console window title (`Among Us - EvenBAU Console`) and a new `EVEN BETTER AMONG US` banner in the same ASCII style
+  - the log: `EvenBetterAmongUs[Log]: ...`, the "successfully loaded" line and the version line
+  - the plugin name in the BepInEx log (`EvenBetterAmongUs 1.6.0`)
+  - the welcome notification when you create or join a lobby and the welcome message in the chat: "Welcome To Even Better Among Us!" with the Even BETTER Among Us version
+  - the `/help` command text, the log dump folder and file names
+- **Even Better User tag.** Players using Even BETTER Among Us show **Even Better User** above their name (and in the chat tag), players on the original BetterAmongUs still show **Better User**. The mod adds a short marker at the end of BAU's handshake packet. The original BAU does not read it, so it is never confused by it.
+
+### Changed
+
+- **CustomRoleTimers 1.1.1.** The plugin ID is now `com.evenbetteramongus.customroletimers`, so its config file is now `BepInEx/config/com.evenbetteramongus.customroletimers.cfg`. The old config file is not read any more. Copy your values over if you changed the limits, then delete the old file.
+- The repository moved to the GitHub account `KallMeKayZee`.
+
+### Fixed
+
+- **Match Info button covered the Cosmicube tab.** The Match Info button in the lobby is hidden while the wardrobe is open and shows again when it closes.
 
 ## [1.5.0] - 2026-12-07
 
@@ -88,5 +111,6 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.5.0...HEAD
-[1.5.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.5.0
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.6.0
+[1.5.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/commits/v1.5.0
