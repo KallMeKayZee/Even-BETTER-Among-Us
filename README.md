@@ -4,7 +4,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.10.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.11.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -27,6 +27,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
   - Hover a preset and a **red circle with a minus** appears. Click it to delete that preset. The first preset (the default Among Us outfit) can't be removed. Deleting the preset you are wearing switches you back to the default.
   - Presets are stored in BAU's data file, so existing presets carry over.
 - **Glitched lobby check.** A **green check** or **red X** is drawn right after the room code in the lobby. The check means the code ends in one of the 1,897 glitched code endings from the AUGL code list (see [`GlitchedLobbyCodes.cs`](src/Modules/GlitchedLobbyCodes.cs)). It is hidden for freeplay, old 4 letter codes, and when streamer mode hides the code.
+- **Find GL button.** On the Create Game screen, between REGION and CREATE GAME, one press automates the search for a glitched lobby on the AUGL Codes region: it makes a lobby, checks that the code ends like a glitched one, plays a 38 second solo game, reads the level on the XP result (a level of 1 while your real level is higher means glitched), and either leaves and tries again or stops and keeps that lobby open with a green message. A status box (bottom left) shows what it is doing, and **[ STOP ]** (click it) or **F8** stops it. Settings are in the BepInEx config (section `GlitchedLobbyFinder`). It was tested on normal lobbies, but not on a real glitched one, because AUGL had no live glitched codes when it was built. See [`docs/AUGL.md`](docs/AUGL.md).
 - **Better User label fix.** A player is now marked as a Better User as soon as their BAU handshake packet arrives, even if the secret key exchange fails afterwards, and a warning is written to the log if it does. This is meant to bring back the "Better User" label above other BAU players' names. Since `1.10.0` a handshake that arrives before the other player has finished loading is kept and handled a moment later instead of being lost, the handshake answer also counts, and your handshake is sent again after 8 and 25 seconds to players that are still unknown. The log lists every handshake that arrives (`[RPC] Handshake received from ...`).
 - **Game Summary tab** in the Match Info Guide. It shows the summary of the previous round, and the Match Info button is available in the lobby too. In the lobby it is just the game summary, titled **Game Summary**, with no tab button or grey tab strip (players, settings and roles have nothing to show there). During a round it has all four tabs.
 - **Lobby timer.** A timer left of the Match Info button in the top right of the lobby counts down how long the lobby has before it closes. It works when you create a lobby and when you join one: if the game or the host tells your client the time left it is exact, a lobby picked from the public list starts from the age the list shows (shown with a ~), and a lobby joined by code counts down from 10:00 and is marked **UP TO**, because nobody can tell a joining player how old the lobby already is. It switches to the exact time as soon as the host (when also on Even BETTER Among Us) or the game tells your client. See the changelog for details.
@@ -84,7 +85,7 @@ AUGL (Among Us Glitched Lobbies) is a third party server region. It is **not par
 
 ## Versions and updates
 
-Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.10.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.11.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Building from source
 

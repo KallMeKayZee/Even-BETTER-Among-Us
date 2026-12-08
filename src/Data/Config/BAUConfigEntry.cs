@@ -15,9 +15,9 @@ internal sealed class BAUConfigEntry<T>
     /// <param name="category">The configuration category/section name.</param>
     /// <param name="name">The name of the configuration entry.</param>
     /// <param name="defaultValue">The default value for the configuration entry.</param>
-    internal BAUConfigEntry(string category, string name, T defaultValue)
+    internal BAUConfigEntry(string category, string name, T defaultValue, string description = "")
     {
-        _config = BAUPlugin.Instance.Config.Bind(category, name, defaultValue);
+        _config = BAUPlugin.Instance.Config.Bind(category, name, defaultValue, description);
     }
 
     private readonly ConfigEntry<T> _config;
