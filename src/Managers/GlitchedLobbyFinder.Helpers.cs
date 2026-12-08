@@ -1,4 +1,4 @@
-﻿using BetterAmongUs.Modules;
+using BetterAmongUs.Modules;
 using BetterAmongUs.Utilities;
 using InnerNet;
 using TMPro;
@@ -19,27 +19,48 @@ internal static partial class GlitchedLobbyFinder
 
         Status = text;
         if (log)
-            Log(text);
+            Log($"Attempt {_attempt}: {text}");
     }
 
     private static void ShowMessage(string text)
     {
         EnsureRunner();
+        Head = "";
         Status = text;
-        Detail = "";
-        _hideAt = Time.realtimeSinceStartup + 8f;
+        StatusVerdict = null;
+        _hideAt = Time.realtimeSinceStartup + 6f;
         Log(text);
     }
 
-    private static void TryNotify(string text)
+    /// <summary>
+    /// Tells you about the glitched lobby the same way the game tells you about anything else in a lobby:
+    /// a notification on the left and a system message in the chat.
+    /// </summary>
+    private static void SendFoundMessage(bool inLobby, string summary)
     {
         try
         {
-            BetterNotificationManager.Notify(text, 8f);
+            BetterNotificationManager.Notify($"<b><color=#3EE07A>Glitched lobby found: {FoundCode}</color></b>", 10f);
         }
-        catch
+        catch (Exception ex)
         {
-            // The toast needs the HUD camera, the overlay shows the message anyway
+            Log($"Could not show the notification: {ex.Message}");
+        }
+
+        if (!inLobby)
+            return;
+
+        try
+        {
+            Utils.AddChatPrivate(
+                $"<b><color=#3EE07A>Glitched lobby found</color></b>\n" +
+                $"Code <b>{FoundCode}</b>\n" +
+                $"<color=#BDBDBD>{summary}. The lobby stays open.</color>");
+            Log("Sent the glitched lobby message to the chat.");
+        }
+        catch (Exception ex)
+        {
+            Log($"Could not send the chat message: {ex.Message}");
         }
     }
 
@@ -62,23 +83,12 @@ internal static partial class GlitchedLobbyFinder
         }
     }
 
-    private static IRegionInfo? FindAuglRegion()
+    /// <summary>
+    /// The official region the lobbies are made on (North America unless the config says otherwise).
+    /// </summary>
+    private static IRegionInfo? FindTargetRegion()
     {
-        foreach (var region in ServerManager.Instance.AvailableRegions)
-        {
-            if (region == null)
-                continue;
-
-            if (RegionName(region).IndexOf("AUGL", StringComparison.OrdinalIgnoreCase) >= 0)
-                return region;
-        }
-
-        return null;
-    }
-
-    private static IRegionInfo? FindOfficialRegion()
-    {
-        string wanted = GlitchedLobbyFinderConfig.OfficialRegion.Trim();
+        string wanted = GlitchedLobbyFinderConfig.Region.Trim();
         var defaults = ServerManager.DefaultRegions;
 
         foreach (var region in defaults)
@@ -92,6 +102,9 @@ internal static partial class GlitchedLobbyFinder
 
     private static void SetRegion(IRegionInfo region)
     {
+        if (RegionName(ServerManager.Instance.CurrentRegion) == RegionName(region))
+            return;
+
         Log($"Switching region to {RegionName(region)}.");
         ServerManager.Instance.SetRegion(region);
     }
@@ -113,11 +126,6 @@ internal static partial class GlitchedLobbyFinder
         {
             Log($"Could not restore the region: {ex.Message}");
         }
-    }
-
-    private static bool NeedSignIn()
-    {
-        return _lastSignIn <= 0f || Time.realtimeSinceStartup - _lastSignIn > GlitchedLobbyFinderConfig.SignInRefreshSeconds;
     }
 
     private static bool MainMenuReady()
@@ -155,18 +163,6 @@ internal static partial class GlitchedLobbyFinder
         {
             return null;
         }
-    }
-
-    private static bool EndingMatches(string code)
-    {
-        if (code.Length != 6)
-            return false;
-
-        var custom = GlitchedLobbyFinderConfig.GetCustomEndings();
-        if (custom != null)
-            return custom.Contains(code.Substring(2).ToUpperInvariant());
-
-        return GlitchedLobbyCodes.IsGlitched(code) == true;
     }
 
     private static bool PopupShowing()
@@ -229,37 +225,13 @@ internal static partial class GlitchedLobbyFinder
         }
     }
 
-    private static void LogToken(string when)
-    {
-        try
-        {
-            var manager = HttpMatchmakerManager.Instance;
-            if (manager == null)
-                return;
-
-            var token = manager.token;
-            if (token == null)
-            {
-                Log($"Matchmaker token ({when}): none");
-                return;
-            }
-
-            string expires = token.Content != null ? token.Content.ExpiresAt.ToString() : "?";
-            Log($"Matchmaker token ({when}): valid={token.IsValid}, expires={expires}");
-        }
-        catch (Exception ex)
-        {
-            Log($"Could not read the matchmaker token: {ex.Message}");
-        }
-    }
-
     private static void LogLobbyLevel()
     {
         try
         {
             var me = PlayerControl.LocalPlayer;
             uint shown = me != null && me.Data != null ? me.Data.PlayerLevel : 0;
-            Log($"Level shown for you in this lobby: {shown} (stored account level {ReadAccountLevel()}, first level {ProgressionManager.FirstLevel}).");
+            Log($"Lobby {_code}: level shown for you {shown} (stored account level {ReadAccountLevel()}, first level {ProgressionManager.FirstLevel}).");
         }
         catch (Exception ex)
         {
@@ -275,7 +247,7 @@ internal static partial class GlitchedLobbyFinder
         }
         catch
         {
-            return level.ToString();
+            return (level + 1).ToString();
         }
     }
 
@@ -283,7 +255,7 @@ internal static partial class GlitchedLobbyFinder
     /// Reads the XP result of the finished game, the same numbers the post game XP screen shows.
     /// Level 1 on that screen while your stored level is higher means the lobby is glitched.
     /// </summary>
-    private static FinderVerdict Evaluate(out string detail)
+    private static FinderVerdict Evaluate(out string detail, out string summary)
     {
         var xp = _xp;
         if (xp == null)
@@ -292,6 +264,7 @@ internal static partial class GlitchedLobbyFinder
         if (xp == null)
         {
             detail = "the game sent no XP result";
+            summary = "no XP result from the game";
             return FinderVerdict.Inconclusive;
         }
 
@@ -301,11 +274,13 @@ internal static partial class GlitchedLobbyFinder
         int first = ProgressionManager.FirstLevel;
 
         detail = $"XP screen: level {VisualLevel(oldLevel)} -> {VisualLevel(newLevel)} (raw {oldLevel} -> {newLevel}, +{xp.GrantedXp} XP), " +
-                 $"stored account level {real}, first level {first}";
+                 $"stored account level {real} (shown as {VisualLevel(real)}), first level {first}, XP screen shown: {_xpScreenShown}";
+        summary = $"XP screen level {VisualLevel(oldLevel)}, yours is {VisualLevel(real)}";
 
         if (real <= (uint)(first + 1))
         {
             detail += ". Your level is too low to tell a reset from normal";
+            summary += " (too low to tell)";
             return FinderVerdict.Inconclusive;
         }
 
@@ -335,13 +310,75 @@ internal static partial class GlitchedLobbyFinder
         _gotEnd = true;
     }
 
+    private static bool ContinueButtonShowing()
+    {
+        try
+        {
+            var nav = UnityEngine.Object.FindObjectOfType<EndGameNavigation>();
+            return nav != null && nav.ContinueButton != null && nav.ContinueButton.activeInHierarchy;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     /// <summary>
-    /// Called when the game's own XP screen starts animating (diagnostics only).
+    /// True once the game's XP screen (level, XP bar and beans) is on screen.
     /// </summary>
-    internal static void LogXpScreen(ProgressionManager.XpGrantResult xp)
+    private static bool XpScreenShowing()
+    {
+        if (_xpScreenShown)
+            return true;
+
+        try
+        {
+            var nav = UnityEngine.Object.FindObjectOfType<EndGameNavigation>();
+            if (nav != null && nav.ProgressionScreen != null && nav.ProgressionScreen.gameObject.activeInHierarchy)
+            {
+                _xpScreenShown = true;
+                Log("XP screen is on screen.");
+            }
+        }
+        catch
+        {
+            // Not there yet
+        }
+
+        return _xpScreenShown;
+    }
+
+    /// <summary>
+    /// Does what the Continue button on the win/lose screen does: shows the XP screen.
+    /// </summary>
+    private static void PressContinue()
+    {
+        try
+        {
+            var nav = UnityEngine.Object.FindObjectOfType<EndGameNavigation>();
+            if (nav == null)
+                return;
+
+            Log("Pressing Continue to open the XP screen.");
+            nav.ShowProgression();
+        }
+        catch (Exception ex)
+        {
+            Log($"Continue failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Called when the game's own XP screen starts animating.
+    /// </summary>
+    internal static void OnXpScreen(ProgressionManager.XpGrantResult xp)
     {
         if (!Running || xp == null)
             return;
+
+        _xpScreenShown = true;
+        if (_xp == null)
+            _xp = xp;
 
         Log($"XP screen opened: old level {VisualLevel(xp.OldLevel)}, new level {VisualLevel(xp.NewLevel)}, +{xp.GrantedXp} XP.");
     }
@@ -428,7 +465,7 @@ internal static partial class GlitchedLobbyFinder
 
     #region Overlay state (drawn by GlitchedLobbyFinderOverlay)
 
-    /// <summary>True while the status box should be on screen.</summary>
+    /// <summary>True while the status panel should be on screen.</summary>
     internal static bool OverlayVisible => Running || ShowFoundBanner || Time.realtimeSinceStartup < _hideAt;
 
     #endregion

@@ -10,6 +10,33 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.12.0] - 2026-12-08
+
+### Changed
+
+- **Find GL uses North America.** Creating lobbies on the AUGL Codes region did not work, and the AUGL list of "glitched" code endings turned out to match ordinary North America codes as well, so it could not tell a glitched lobby from a normal one. Each attempt now simply creates a lobby on North America (setting `Region`). The sign-in refresh lobby and the code ending check are gone.
+- **The solo game runs 35 seconds** (setting `GameSeconds`, never below 31) before Find GL ends it, so the game counts it for XP.
+- **Find GL waits for the XP screen.** After the game ends it waits for the game's own XP screen, reads the level shown there and shows its verdict on top of it for 4 seconds (**Normal lobby** or **Glitched lobby!**, with the level on the XP screen and your own level) before it leaves.
+- **New status panel.** The black boxes in the bottom left corner are replaced by one small rounded panel at the top of the screen, in the style of the game's own panels: a dark fill, a light border and the game's menu font. The first line shows the attempt and the room code, the second line what is happening, and a red **STOP** button sits on the right (**F8** still works). When a glitched lobby is found the panel turns green with the code and an **OK** button.
+- **A found glitched lobby is announced in the lobby** with the game notification on the left and a system message in the lobby chat, as well as the log line.
+- **Settings.** The `GlitchedLobbyFinder` section now has `Region`, `GameSeconds`, `DelaySeconds`, `MaxAttempts` and `PretendGlitched`. `Endings`, `MinGameSeconds`, `MarginSeconds`, `SignInRefreshSeconds`, `OfficialRegion`, `DryRun` and `DryRunPretendGlitched` are no longer read.
+- `docs/AUGL.md` is now [`docs/GLITCHED-LOBBIES.md`](docs/GLITCHED-LOBBIES.md). The game shows `EvenBAU` version `1.12.0`.
+
+### Removed
+
+- **AUGL Codes region.** It is removed from the region list when the game starts, and the game saves the cleaned list to `regionInfo.json`. If it was the selected region, North America is selected instead.
+- **Room code check mark.** The green check or red X after the room code, and the built-in list of 1,897 code endings, are removed.
+
+### Fixed
+
+- **Online button that sometimes does nothing.** When the Epic sign-in finishes before the main menu has finished starting up, the game can leave its Online button switched off. Even BETTER Among Us now applies the game's own "online allowed" answer again once the menu is ready (only when the game said online is allowed, so accounts with parental limits are not affected). It writes `[OnlineButton]` lines to the log. This happened several times in a row while 1.12.0 was being tested, also with 1.11.0, but not on the launch where the fix was first in place, so the fix itself has not been seen acting yet.
+
+### Tested and not tested
+
+- Tested in the game on North America: the AUGL Codes region is removed from the list and from `regionInfo.json`, North America is selected, and no mark appears after the room code. Lobbies are created on North America, the solo game ends after 35 seconds, Continue is pressed, the XP screen shows (level 82, XP bar to 83), and the panel shows **Normal lobby · XP screen level 82, yours is 82** on it before the next lobby. The new panel renders in the game's Barlow font in the menu, the lobby, the game and on the XP screen. **STOP** (click) and **F8** both stop the search.
+- The found flow was tested with `PretendGlitched`: back in the same lobby through Play Again, green **GLITCHED LOBBY FOUND** panel with the code and **OK** (OK dismisses it), the "Glitched lobby found: CODE" notification, and the system message in the lobby chat.
+- **Not tested: a real glitched lobby.** None was found in the test runs, so the level 1 reading on a really glitched lobby is still untested.
+- The test runs played several solo games on the author's account and earned some XP.
 ## [1.11.0] - 2026-12-08
 
 ### Added

@@ -2,7 +2,6 @@ using BetterAmongUs.Modules;
 using BetterAmongUs.MonoScripts;
 using BetterAmongUs.Utilities;
 using InnerNet;
-using TMPro;
 using UnityEngine;
 
 namespace BetterAmongUs.Managers;
@@ -64,15 +63,18 @@ internal sealed class FinderWait
 }
 
 /// <summary>
-/// Automates the glitched lobby search: refresh the sign-in on an official region, create a lobby on the
-/// AUGL Codes region, check the code, play a solo game for 30+ seconds, read the XP result and either stop
-/// (glitched) or leave and try again (normal). Driven one step per frame by <see cref="GlitchedLobbyFinderRunner"/>.
+/// Automates the glitched lobby search: create a lobby on North America, play a solo game for 35 seconds,
+/// let the XP screen show, read the level it shows and either stop (glitched: level 1 while your real level
+/// is higher) or leave and try again (normal). Driven one step per frame by <see cref="GlitchedLobbyFinderRunner"/>.
 /// </summary>
 internal static partial class GlitchedLobbyFinder
 {
     internal const string FindButtonName = "BAU_FindGL";
     private const string Tag = "GLFinder";
     private const int MaxFailuresInARow = 3;
+
+    // How long the verdict stays on the XP screen before the next attempt
+    private const float VerdictSeconds = 4f;
 
     private static IEnumerator<FinderWait>? _routine;
     private static FinderWait? _wait;
@@ -82,12 +84,11 @@ internal static partial class GlitchedLobbyFinder
     private static int _maxAttempts;
     private static int _failStreak;
     private static int _inconclusiveStreak;
-    private static float _lastSignIn;
     private static bool _ok;
-    private static string _head = "";
     private static string? _code;
     private static uint _levelBefore;
     private static bool _gotEnd;
+    private static bool _xpScreenShown;
     private static ProgressionManager.XpGrantResult? _xp;
     private static IRegionInfo? _startRegion;
     private static bool _dumped;
@@ -103,9 +104,17 @@ internal static partial class GlitchedLobbyFinder
     /// <summary>True for the moment the finder ends its own solo game.</summary>
     internal static bool AllowEnd { get; private set; }
 
+    /// <summary>Short label of the current attempt ("Attempt 2 of 20 · ABCDEF").</summary>
+    internal static string Head { get; private set; } = "";
+
+    /// <summary>What the search is doing now, or its last message. May contain rich text.</summary>
     internal static string Status { get; private set; } = "";
-    internal static string Detail { get; private set; } = "";
+
+    /// <summary>The kind of message in <see cref="Status"/>, for its colour.</summary>
+    internal static FinderVerdict? StatusVerdict { get; private set; }
+
     internal static string? FoundCode { get; private set; }
+    internal static string FoundDetail { get; private set; } = "";
     internal static bool ShowFoundBanner { get; set; }
 
     #region Start / stop
@@ -120,13 +129,13 @@ internal static partial class GlitchedLobbyFinder
 
         if (AmongUsClient.Instance == null || !GameState.IsNotJoined)
         {
-            ShowMessage("Find GL: leave your current lobby first.");
+            ShowMessage("Leave your current lobby first.");
             return;
         }
 
-        if (!GlitchedLobbyFinderConfig.DryRun && FindAuglRegion() == null)
+        if (FindTargetRegion() == null)
         {
-            ShowMessage("Find GL: the \"AUGL Codes\" region is missing. Install the AUGL regionInfo.json first.");
+            ShowMessage($"The region \"{GlitchedLobbyFinderConfig.Region}\" was not found.");
             return;
         }
 
@@ -139,10 +148,12 @@ internal static partial class GlitchedLobbyFinder
         _code = null;
         _wait = null;
         FoundCode = null;
+        FoundDetail = "";
         ShowFoundBanner = false;
         BlockGameEnd = false;
         AllowEnd = false;
-        Detail = "";
+        Head = "";
+        StatusVerdict = null;
         Running = true;
         _runInBackground = Application.runInBackground;
         Application.runInBackground = true;
@@ -171,8 +182,10 @@ internal static partial class GlitchedLobbyFinder
         AllowEnd = false;
         _routine = null;
         _wait = null;
+        Head = "";
         Status = message;
-        _hideAt = Time.realtimeSinceStartup + 10f;
+        StatusVerdict = null;
+        _hideAt = Time.realtimeSinceStartup + 6f;
 
         if (restoreRegion)
             RestoreRegion();
@@ -181,7 +194,7 @@ internal static partial class GlitchedLobbyFinder
     private static void Fail(string message)
     {
         Log($"Gave up: {message}");
-        Finish($"Find GL stopped: {message}", restoreRegion: true);
+        Finish($"Stopped: {message}", restoreRegion: true);
     }
 
     internal static void EnsureRunner()
@@ -210,7 +223,7 @@ internal static partial class GlitchedLobbyFinder
             if (!_routine.MoveNext())
             {
                 if (Running)
-                    Finish("Find GL finished.", restoreRegion: true);
+                    Finish("Finished.", restoreRegion: true);
                 return;
             }
 
@@ -230,20 +243,15 @@ internal static partial class GlitchedLobbyFinder
     private static IEnumerator<FinderWait> Run()
     {
         _maxAttempts = GlitchedLobbyFinderConfig.MaxAttempts;
-        var customEndings = GlitchedLobbyFinderConfig.GetCustomEndings();
-        string endingsInfo = customEndings != null ? $"{customEndings.Count} from the config file" : $"{GlitchedLobbyCodes.Count} built in";
-        bool dry = GlitchedLobbyFinderConfig.DryRun;
-        Log($"Settings: maxAttempts={_maxAttempts}, delay={GlitchedLobbyFinderConfig.DelaySeconds}s, " +
-            $"minGame={GlitchedLobbyFinderConfig.MinGameSeconds}s + margin {GlitchedLobbyFinderConfig.MarginSeconds}s, " +
-            $"endings: {endingsInfo}, dryRun: {dry}");
-        if (dry)
-            Log("DRY RUN: using the official region instead of AUGL Codes and ignoring the code ending.");
+        Log($"Settings: region={GlitchedLobbyFinderConfig.Region}, maxAttempts={_maxAttempts}, " +
+            $"game={GlitchedLobbyFinderConfig.GameSeconds}s, delay={GlitchedLobbyFinderConfig.DelaySeconds}s, " +
+            $"pretendGlitched={GlitchedLobbyFinderConfig.PretendGlitched}");
 
         for (_attempt = 1; _attempt <= _maxAttempts; _attempt++)
         {
-            _head = $"Attempt {_attempt}/{_maxAttempts}";
             _code = null;
-            Detail = "";
+            SetHead();
+            StatusVerdict = null;
 
             foreach (var w in EnsureMenu()) yield return w;
             if (!_ok)
@@ -252,48 +260,20 @@ internal static partial class GlitchedLobbyFinder
                 yield break;
             }
 
-            // 1. Fresh sign-in from an official region (the AUGL region does not work without it)
-            if (!dry && NeedSignIn())
+            // 1. A new lobby on the region (North America by default)
+            var region = FindTargetRegion();
+            if (region == null)
             {
-                var official = FindOfficialRegion();
-                SetStatus($"{_head}: refreshing the sign-in on {RegionName(official)}");
-                foreach (var w in CreateLobby(official)) yield return w;
-
-                if (_ok)
-                {
-                    _lastSignIn = Time.realtimeSinceStartup;
-                    LogToken("after official lobby");
-                    foreach (var w in Leave()) yield return w;
-                }
-                else
-                {
-                    if (!CountFailure("could not create a lobby on the official region"))
-                        yield break;
-
-                    foreach (var w in Leave()) yield return w;
-                    foreach (var w in Pause()) yield return w;
-                    continue;
-                }
-            }
-
-            // 2. Lobby on the AUGL Codes region
-            var augl = dry ? FindOfficialRegion() : FindAuglRegion();
-            if (augl == null)
-            {
-                Fail(dry ? "no official region found" : "the AUGL Codes region disappeared");
+                Fail($"the region \"{GlitchedLobbyFinderConfig.Region}\" is gone");
                 yield break;
             }
 
-            string targetName = dry ? RegionName(augl) : "AUGL Codes";
-            SetStatus($"{_head}: creating a lobby on {targetName}");
-            foreach (var w in CreateLobby(augl)) yield return w;
+            SetStatus($"Creating a lobby on {RegionName(region)}");
+            foreach (var w in CreateLobby(region)) yield return w;
 
             if (!_ok)
             {
-                string reason = dry
-                    ? $"could not create a lobby on {targetName}"
-                    : "AUGL Codes refused the lobby, which usually means no glitched codes are live right now (see augl.net)";
-                if (!CountFailure(reason))
+                if (!CountFailure($"could not create a lobby on {RegionName(region)}"))
                     yield break;
 
                 foreach (var w in Leave()) yield return w;
@@ -303,21 +283,11 @@ internal static partial class GlitchedLobbyFinder
 
             _failStreak = 0;
             _code = GetCode() ?? "??????";
-            LogToken(dry ? "after the lobby" : "after AUGL lobby");
+            SetHead();
             LogLobbyLevel();
 
-            // 3. Does the code end like a glitched one?
-            bool matches = dry || EndingMatches(_code);
-            if (!matches)
-            {
-                SetStatus($"{_head}: code {_code} doesn't match a glitched ending");
-                foreach (var w in Leave()) yield return w;
-                foreach (var w in Pause()) yield return w;
-                continue;
-            }
-
-            // 4 + 5. Solo game for 30+ seconds, end it, read the XP result
-            SetStatus($"{_head}: code {_code} matches, starting a solo game");
+            // 2. Solo game, end it, wait for the XP screen
+            SetStatus("Starting a solo game");
             foreach (var w in PlaySolo()) yield return w;
 
             if (!_ok)
@@ -330,20 +300,21 @@ internal static partial class GlitchedLobbyFinder
                 continue;
             }
 
-            var verdict = Evaluate(out string detail);
-            if (GlitchedLobbyFinderConfig.DryRunPretendGlitched)
+            // 3. Judge the level the XP screen shows
+            var verdict = Evaluate(out string detail, out string summary);
+            if (GlitchedLobbyFinderConfig.PretendGlitched)
             {
-                Log("DRY RUN: pretending this lobby is glitched to practice the found flow.");
+                Log("PretendGlitched is on: treating this lobby as glitched.");
                 verdict = FinderVerdict.Glitched;
-                detail += " (practice: pretending glitched)";
+                summary += " (test)";
             }
 
-            Detail = detail;
-            Log($"{_head}: code {_code}: {verdict}. {detail}");
+            Log($"Code {_code}: {verdict}. {detail}");
+            ShowVerdict(verdict, summary);
 
             if (verdict == FinderVerdict.Glitched)
             {
-                foreach (var w in HandleGlitched()) yield return w;
+                foreach (var w in HandleGlitched(summary)) yield return w;
                 yield break;
             }
 
@@ -355,27 +326,48 @@ internal static partial class GlitchedLobbyFinder
                     Fail($"could not read the level twice in a row ({detail})");
                     yield break;
                 }
-
-                SetStatus($"{_head}: code {_code}: could not tell ({detail})");
             }
             else
             {
                 _inconclusiveStreak = 0;
-                SetStatus($"{_head}: code {_code}: NORMAL (level not reset)");
             }
+
+            // Leave the verdict on the XP screen for a moment
+            yield return FinderWait.Seconds(VerdictSeconds);
 
             foreach (var w in Leave()) yield return w;
             foreach (var w in Pause()) yield return w;
         }
 
-        Finish($"Find GL stopped: no glitched lobby in {_maxAttempts} attempts.", restoreRegion: true);
+        Finish($"No glitched lobby in {_maxAttempts} attempts.", restoreRegion: true);
         Log($"No glitched lobby after {_maxAttempts} attempts.");
+    }
+
+    private static void SetHead()
+    {
+        Head = _code == null
+            ? $"Attempt {_attempt} of {_maxAttempts}"
+            : $"Attempt {_attempt} of {_maxAttempts} · {_code}";
+    }
+
+    private static void ShowVerdict(FinderVerdict verdict, string summary)
+    {
+        string label = verdict switch
+        {
+            FinderVerdict.Glitched => "Glitched lobby!",
+            FinderVerdict.Normal => "Normal lobby",
+            _ => "Could not tell",
+        };
+
+        StatusVerdict = verdict;
+        Status = $"<b>{label}</b>  <color=#A8A8A8>{summary}</color>";
+        Log($"Verdict shown: {label} ({summary})");
     }
 
     private static bool CountFailure(string why)
     {
         _failStreak++;
-        Log($"{_head}: failed: {why} ({_failStreak}/{MaxFailuresInARow} in a row)");
+        Log($"Attempt {_attempt}: failed: {why} ({_failStreak}/{MaxFailuresInARow} in a row)");
         DismissPopup();
 
         if (_failStreak >= MaxFailuresInARow)
@@ -391,10 +383,11 @@ internal static partial class GlitchedLobbyFinder
     {
         float seconds = GlitchedLobbyFinderConfig.DelaySeconds;
         float until = Time.realtimeSinceStartup + seconds;
+        StatusVerdict = null;
         while (Time.realtimeSinceStartup < until)
         {
             int left = Mathf.CeilToInt(until - Time.realtimeSinceStartup);
-            SetStatus($"{_head}: waiting {left}s before the next attempt", false);
+            SetStatus($"Next lobby in {left}s", false);
             yield return FinderWait.Seconds(0.25f);
         }
     }
@@ -547,14 +540,15 @@ internal static partial class GlitchedLobbyFinder
     }
 
     /// <summary>
-    /// Starts a solo game with the game ending switched off, waits long enough for it to count, ends it and
-    /// waits for the end of game result (which carries the XP/level numbers shown on the XP screen).
+    /// Starts a solo game with the game ending switched off, lets it run long enough to count, ends it, then
+    /// waits for the end of game result and for the game's XP screen to come up.
     /// </summary>
     private static IEnumerable<FinderWait> PlaySolo()
     {
         _ok = false;
         _xp = null;
         _gotEnd = false;
+        _xpScreenShown = false;
         _levelBefore = ReadAccountLevel();
 
         var gsm = GameStartManager.Instance;
@@ -580,17 +574,17 @@ internal static partial class GlitchedLobbyFinder
         }
 
         float started = Time.realtimeSinceStartup;
-        float needed = GlitchedLobbyFinderConfig.MinGameSeconds + GlitchedLobbyFinderConfig.MarginSeconds;
-        Log($"Solo game running, waiting {needed}s.");
+        float needed = GlitchedLobbyFinderConfig.GameSeconds;
+        Log($"Solo game running, ending it after {needed}s.");
 
         while (Time.realtimeSinceStartup - started < needed)
         {
             int left = Mathf.CeilToInt(needed - (Time.realtimeSinceStartup - started));
-            SetStatus($"{_head}: code {_code}: solo game running, {left}s left", false);
+            SetStatus($"Solo game running · {left}s", false);
             yield return FinderWait.Seconds(0.25f);
         }
 
-        SetStatus($"{_head}: code {_code}: ending the game");
+        SetStatus("Ending the game");
         AllowEnd = true;
         try
         {
@@ -600,7 +594,7 @@ internal static partial class GlitchedLobbyFinder
                 impostor = me.Data.Role.IsImpostor;
 
             var reason = impostor ? GameOverReason.ImpostorsByKill : GameOverReason.CrewmatesByTask;
-            Log($"Ending the game with {reason}.");
+            Log($"Ending the game with {reason} after {Time.realtimeSinceStartup - started:0.0}s.");
             GameManager.Instance.RpcEndGame(reason, false);
         }
         catch (Exception ex)
@@ -623,24 +617,52 @@ internal static partial class GlitchedLobbyFinder
             yield break;
         }
 
-        // Give the game a moment to finish filling in the result
-        yield return FinderWait.Seconds(1.5f);
+        // The win/lose screen waits for its Continue button before it shows the XP screen
+        SetStatus("Opening the XP screen");
+        var continueWait = FinderWait.Until(ContinueButtonShowing, 20f);
+        yield return continueWait;
+
+        if (!continueWait.TimedOut)
+        {
+            yield return FinderWait.Seconds(1f);
+            PressContinue();
+        }
+        else
+        {
+            Log("The Continue button did not show within 20s.");
+        }
+
+        var xpWait = FinderWait.Until(XpScreenShowing, 15f);
+        yield return xpWait;
+
+        if (xpWait.TimedOut)
+        {
+            Log("The XP screen did not show within 15s, judging from the end of game result.");
+        }
+        else
+        {
+            // Let the XP bar and the level number animate before the verdict goes on top
+            SetStatus("Reading the XP screen");
+            yield return FinderWait.Seconds(3f);
+        }
+
         _ok = true;
     }
 
     /// <summary>
     /// A glitched lobby: go back to the lobby of the same code (Play Again) and keep it open.
     /// </summary>
-    private static IEnumerable<FinderWait> HandleGlitched()
+    private static IEnumerable<FinderWait> HandleGlitched(string summary)
     {
         FoundCode = _code;
-        SetStatus($"{_head}: code {_code}: GLITCHED! Going back to the lobby");
         Log($"GLITCHED lobby found: {_code}");
         BAUPlugin.Logger.Log($"GLITCHED LOBBY FOUND: {_code}", Tag, logConsole: true, color: ConsoleColor.Green);
 
+        // Keep the verdict on the XP screen for a moment, then go back to the lobby
+        yield return FinderWait.Seconds(VerdictSeconds);
+
         var navWait = FinderWait.Until(() => UnityEngine.Object.FindObjectOfType<EndGameNavigation>() != null, 20f);
         yield return navWait;
-        yield return FinderWait.Seconds(3f);
 
         bool back = LobbyReady();
         if (!back)
@@ -664,12 +686,21 @@ internal static partial class GlitchedLobbyFinder
             back = LobbyReady();
         }
 
+        string where = back ? "You are in the lobby" : "Could not get back into the lobby";
+        FoundDetail = where;
         ShowFoundBanner = true;
-        string where = back ? "The lobby is open, you are in it." : "Could not get back into the lobby (it may have closed).";
-        Finish($"GLITCHED LOBBY FOUND: {FoundCode}", restoreRegion: false);
-        Detail = where;
-        Log($"Done. {where}");
-        TryNotify($"Glitched lobby found: {FoundCode}");
+
+        if (back)
+        {
+            // Let the lobby HUD finish loading before sending the notification
+            yield return FinderWait.Seconds(2f);
+        }
+
+        SendFoundMessage(back, summary);
+
+        // Finish last: it ends this routine
+        Finish($"Glitched lobby found: {FoundCode}", restoreRegion: false);
+        Log($"Done. {where}.");
     }
 
     #endregion
