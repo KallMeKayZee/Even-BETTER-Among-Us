@@ -4,7 +4,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.9.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.9.1` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -13,6 +13,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 | **Even BETTER Among Us** | The modified BetterAmongUs plugin (`BetterAmongUs.dll`) | [`src/`](src) |
 | **CustomRoleTimers** | A separate small plugin for custom timers and crew vision | [`CustomRoleTimers/`](CustomRoleTimers) |
 | **Installer** | A PowerShell script that installs everything into your game folder safely | [`tools/Install-EvenBetter.ps1`](tools/Install-EvenBetter.ps1) |
+| **Install guides** | Step by step guides for Steam, Epic Games and the Microsoft Store (Xbox app) | [`docs/install/`](docs/install) |
 | **Original BAU release** | The unchanged BetterAmongUs v1.3.4 zip (BepInEx loader, .NET runtime, original files) that is bundled into every release | [`vendor/`](vendor) |
 | **AUGL notes** | How to pair the mod with the AUGL glitched lobby region | [`docs/AUGL.md`](docs/AUGL.md) |
 
@@ -53,16 +54,25 @@ A separate plugin, so it also works without BAU. The host can set values the nor
 
 ## Installation
 
-You need Among Us on PC (Steam, Epic Games or Microsoft Store) on Windows. **Nothing else has to be downloaded.** The release zip already contains the BepInEx mod loader and the original BetterAmongUs `v1.3.4` files together with Even BETTER Among Us and CustomRoleTimers.
+Pick the guide for the store you play Among Us on (Windows). All of them use the same single zip, which already contains the BepInEx mod loader and the original BetterAmongUs `v1.3.4` files, so **nothing else has to be downloaded**.
 
-1. **Download the zip.** Get `Even-BETTER-Among-Us-vX.Y.Z.zip` (the newest version) from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it anywhere.
-2. **Run the installer.** Close Among Us, then right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**. It finds your Steam copy of the game (or asks for the folder), backs up your current `BetterAmongUs.dll` once, keeps your existing `BepInEx.cfg`, and copies everything in the `game-files` folder into the Among Us folder.
-   - Or do it by hand: copy everything inside the `game-files` folder into your Among Us folder (the one with `Among Us.exe`) and let it overwrite.
-3. **Launch the game.** The first start takes longer while BepInEx prepares itself. A console window with `EVEN BETTER AMONG US` opens, and the main menu shows `EvenBAU` with the version. `BepInEx/LogOutput.log` should list `EvenBetterAmongUs` and `CustomRoleTimers` as loaded.
+| Store | Guide | Status |
+| --- | --- | --- |
+| **Steam** | [Install on Steam](docs/install/steam.md) | Made and tested here |
+| **Epic Games** | [Install on Epic Games](docs/install/epic-games.md) | Not tested yet |
+| **Microsoft Store / Xbox app** | [Install on the Microsoft Store](docs/install/microsoft-store.md) | Not tested yet |
+
+The short version, the same for all three:
+
+1. **Download the zip.** Get `Even-BETTER-Among-Us-vX.Y.Z.zip` (the newest version) from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it anywhere except the game folder.
+2. **Close Among Us**, then right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**. It looks for Among Us on Steam, Epic Games and the Xbox app by itself (and asks you if it finds several copies or none), backs up your current `BetterAmongUs.dll` once, keeps your existing `BepInEx.cfg`, and copies everything in the `game-files` folder into the game folder.
+3. **Start the game from its launcher.** The first start takes longer while BepInEx prepares itself. A console window with `EVEN BETTER AMONG US` opens, and the main menu shows `EvenBAU` with the version.
+
+The guides also explain how to find the game folder and copy the files by hand, how to check that it works, how to update, and what to do when something goes wrong on that store. They are in the zip too, in the `install-guides` folder.
 
 Already have BepInEx or BetterAmongUs installed? You can also just copy the two loose files from the release page, `BetterAmongUs.dll` and `CustomRoleTimers.dll`, into `<Among Us folder>/BepInEx/plugins`.
 
-The bundled files are the unchanged [BetterAmongUs v1.3.4 release](https://github.com/D1GQ/BetterAmongUs/releases/tag/v1.3.4) for Steam, Epic Games and Microsoft Store (64 bit), see [`vendor/`](vendor) and `THIRD-PARTY-NOTICES.txt` in the zip. The Itch.io build of the original (32 bit) is not covered.
+The bundled files are the unchanged [BetterAmongUs v1.3.4 release](https://github.com/D1GQ/BetterAmongUs/releases/tag/v1.3.4) for Steam, Epic Games and Microsoft Store (64 bit), see [`vendor/`](vendor) and `THIRD-PARTY-NOTICES.txt` in the zip. The Itch.io build of the original (32 bit), Linux and Steam Deck are not covered.
 
 To go back to the original, put the original `BetterAmongUs.dll` back (the installer saves your old one as `BetterAmongUs.dll.backup`) and delete `CustomRoleTimers.dll`.
 > **Careful with BAU's in-game updater.** It still checks the original BetterAmongUs repository. If the original ever publishes a new version and the update button appears in the main menu, pressing it would replace this build with the original. Update from this repository's Releases page instead.
@@ -73,7 +83,7 @@ AUGL (Among Us Glitched Lobbies) is a third party server region. It is **not par
 
 ## Versions and updates
 
-Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.9.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.9.1`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Building from source
 
