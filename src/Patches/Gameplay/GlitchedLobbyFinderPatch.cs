@@ -51,11 +51,11 @@ internal static class GlitchedLobbyFinderPatch
         GlitchedLobbyFinder.OnGameEnd(endGameResult);
     }
 
-    // Diagnostics: logs what the real XP screen is about to show
+    // The finder waits for the real XP screen before it judges the lobby
     [HarmonyPatch(typeof(ProgressionScreen), nameof(ProgressionScreen.DoAnimations))]
     [HarmonyPrefix]
     private static void ProgressionScreen_DoAnimations_Prefix(ProgressionManager.XpGrantResult xpGainedResult)
     {
-        GlitchedLobbyFinder.LogXpScreen(xpGainedResult);
+        GlitchedLobbyFinder.OnXpScreen(xpGainedResult);
     }
 }

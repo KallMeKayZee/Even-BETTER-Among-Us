@@ -40,6 +40,6 @@ When a raise of the middle number happens, the last number goes back to `0`.
 
 ## Notes
 
-- The game shows the version from `src/EvenBetter.cs` (EvenBAU v1.11.0). The network version that other BetterAmongUs players see stays `1.3.4` on purpose, so everyone can still play together.
+- The game shows the version from `src/EvenBetter.cs` (EvenBAU v1.12.0). The network version that other BetterAmongUs players see stays `1.3.4` on purpose, so everyone can still play together.
 - `_release/` and the built DLLs are not committed. The DLLs and the zip live on the Releases page. The original BetterAmongUs zip that goes into every release is committed in [`vendor/`](../vendor), see [`vendor/README.md`](../vendor/README.md) for what to do when the original publishes a new version.
 - If the game updates and the mod has to be rebuilt, that is a `PATCH` release even if no feature changed. Say which game version it was built for in the changelog.

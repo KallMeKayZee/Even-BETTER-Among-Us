@@ -1,32 +1,59 @@
+using Il2CppInterop.Runtime;
 using TMPro;
 using UnityEngine;
 
 namespace BetterAmongUs.Managers;
 
 /// <summary>
-/// The status box of the Find GL search: what it is doing right now, the glitched code when it finds one,
-/// and a STOP button (click it, or press F8). It stays on screen in every scene.
+/// The Find GL status panel: a small rounded panel at the top of the screen, styled like the game's own
+/// panels (dark fill, light border, the game's menu font). It shows the attempt, what the search is doing,
+/// the verdict on the XP screen, and a STOP button (or press F8). When a glitched lobby is found it turns
+/// green and stays until you press OK.
 ///
-/// The game's build has no IMGUI, so this is made from the same text objects the game uses, drawn by its own
-/// small camera that only sees this box.
+/// The game's build has no IMGUI, so this is drawn with the game's own text and sprite objects, by a small
+/// camera of its own that only sees this panel.
 /// </summary>
 internal static class GlitchedLobbyFinderOverlay
 {
     private const int UiLayer = 5;
     private const float HalfHeight = 3f;
-    private const float Margin = 0.25f;
     private const float OffScreen = 30000f;
     private const KeyCode StopKey = KeyCode.F8;
 
+    // Layout, in camera units (the screen is 6 units tall)
+    private const float TopGap = 0.72f;
+    private const float PadX = 0.16f;
+    private const float PadY = 0.1f;
+    private const float HeaderLine = 0.17f;
+    private const float StatusLine = 0.22f;
+    private const float LineGap = 0.03f;
+    private const float Border = 0.022f;
+    private const float ButtonGap = 0.24f;
+    private const float ButtonPadX = 0.12f;
+    private const float ButtonHeight = 0.3f;
+
+    private static readonly Color Fill = new(0.14f, 0.14f, 0.15f, 0.96f);
+    private static readonly Color BorderGrey = new(0.80f, 0.80f, 0.82f, 1f);
+    private static readonly Color BorderGreen = new(0.24f, 0.88f, 0.48f, 1f);
+    private static readonly Color StopRed = new(0.86f, 0.22f, 0.24f, 1f);
+    private static readonly Color OkGrey = new(0.34f, 0.34f, 0.36f, 1f);
+
+    private const string Accent = "#2FE0B4";
+    private const string Muted = "#A8A8A8";
+    private const string Green = "#3EE07A";
+    private const string Amber = "#FFC44D";
+
     private static GameObject? _root;
     private static Camera? _camera;
-    private static TextMeshPro? _info;
-    private static TextMeshPro? _action;
-    private static SpriteRenderer? _infoBack;
-    private static SpriteRenderer? _actionBack;
-    private static Sprite? _backSprite;
-    private static bool _dirty;
+    private static TextMeshPro? _header;
+    private static TextMeshPro? _status;
+    private static TextMeshPro? _buttonText;
+    private static SpriteRenderer? _border;
+    private static SpriteRenderer? _fill;
+    private static SpriteRenderer? _button;
+    private static Sprite? _rounded;
     private static bool _failedOnce;
+    private static string _lastLayoutKey = "";
 
     /// <summary>
     /// Called every frame by the runner.
@@ -44,87 +71,17 @@ internal static class GlitchedLobbyFinderOverlay
             return;
 
         if (!_root!.activeSelf)
+        {
             _root.SetActive(true);
+            _lastLayoutKey = "";
+        }
 
-        Layout();
         SetTexts();
-        FitBackings();
+        Layout();
         HandleInput();
     }
 
-    // A dark box behind each text so it can be read on top of anything the game draws
-    private static void CreateBackings()
-    {
-        try
-        {
-            Material? material = null;
-            foreach (var renderer in UnityEngine.Object.FindObjectsOfType<SpriteRenderer>())
-            {
-                if (renderer != null && renderer.sprite != null && renderer.sharedMaterial != null)
-                {
-                    material = renderer.sharedMaterial;
-                    break;
-                }
-            }
-
-            if (material == null)
-                return;
-
-            var texture = Texture2D.whiteTexture;
-            _backSprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), texture.width);
-            _infoBack = CreateBacking("InfoBack", material);
-            _actionBack = CreateBacking("ActionBack", material);
-            BAUPlugin.Logger.Log($"Find GL status box backing uses material '{material.name}' (shader '{material.shader.name}').", "GLFinder", logConsole: false);
-        }
-        catch (Exception ex)
-        {
-            BAUPlugin.Logger.Log($"Find GL status box has no backing: {ex.Message}", "GLFinder", logConsole: false);
-            _infoBack = null;
-            _actionBack = null;
-        }
-    }
-
-    private static SpriteRenderer CreateBacking(string name, Material material)
-    {
-        var go = new GameObject(name);
-        go.layer = UiLayer;
-        go.transform.SetParent(_root!.transform, false);
-
-        var renderer = go.AddComponent<SpriteRenderer>();
-        renderer.sprite = _backSprite;
-        renderer.sharedMaterial = material;
-        renderer.color = new Color(0f, 0f, 0f, 0.8f);
-        renderer.sortingOrder = 900;
-        return renderer;
-    }
-
-    private static void FitBackings()
-    {
-        FitBacking(_info, _infoBack);
-        FitBacking(_action, _actionBack);
-        _dirty = false;
-    }
-
-    private static void FitBacking(TextMeshPro? text, SpriteRenderer? back)
-    {
-        if (text == null || back == null)
-            return;
-
-        bool has = !string.IsNullOrEmpty(text.text);
-        if (back.gameObject.activeSelf != has)
-            back.gameObject.SetActive(has);
-
-        if (!has)
-            return;
-
-        if (_dirty)
-            text.ForceMeshUpdate();
-
-        var bounds = text.textBounds;
-        var center = text.transform.TransformPoint(bounds.center);
-        back.transform.position = new Vector3(center.x, center.y, text.transform.position.z + 0.1f);
-        back.transform.localScale = new Vector3(bounds.size.x + 0.3f, bounds.size.y + 0.15f, 1f);
-    }
+    #region Building
 
     private static bool Create()
     {
@@ -146,8 +103,20 @@ internal static class GlitchedLobbyFinderOverlay
                 break;
             }
 
-            if (reference == null)
-                return false; // no text in this scene yet, try again next frame
+            Material? spriteMaterial = null;
+            foreach (var renderer in UnityEngine.Object.FindObjectsOfType<SpriteRenderer>())
+            {
+                if (renderer != null && renderer.sprite != null && renderer.sharedMaterial != null)
+                {
+                    spriteMaterial = renderer.sharedMaterial;
+                    break;
+                }
+            }
+
+            if (reference == null || spriteMaterial == null)
+                return false; // nothing in this scene yet, try again next frame
+
+            var font = PickFont(reference);
 
             _root = new GameObject("GlitchedLobbyFinderOverlay(BAU)");
             _root.transform.position = new Vector3(OffScreen, OffScreen, 0f);
@@ -165,11 +134,16 @@ internal static class GlitchedLobbyFinderOverlay
             _camera.nearClipPlane = 0.3f;
             _camera.farClipPlane = 50f;
 
-            _info = CreateText("Info", reference, 3.2f, TextAlignmentOptions.BottomLeft, new Vector2(9f, 2f));
-            _action = CreateText("Action", reference, 3.2f, TextAlignmentOptions.BottomLeft, new Vector2(9f, 0.6f));
-            CreateBackings();
+            _rounded = MakeRoundedSprite();
+            _border = CreateSprite("Border", spriteMaterial, 900);
+            _fill = CreateSprite("Fill", spriteMaterial, 901);
+            _button = CreateSprite("Button", spriteMaterial, 902);
 
-            BAUPlugin.Logger.Log("Find GL status box created.", "GLFinder", logConsole: false);
+            _header = CreateText("Header", font, reference, 1.55f, new Vector2(0f, 1f), TextAlignmentOptions.TopLeft);
+            _status = CreateText("Status", font, reference, 2.1f, new Vector2(0f, 1f), TextAlignmentOptions.TopLeft);
+            _buttonText = CreateText("ButtonText", font, reference, 1.8f, new Vector2(0.5f, 0.5f), TextAlignmentOptions.Center);
+
+            BAUPlugin.Logger.Log($"Find GL status panel created (font '{(font != null ? font.name : reference.font.name)}').", "GLFinder", logConsole: false);
             return true;
         }
         catch (Exception ex)
@@ -183,76 +157,217 @@ internal static class GlitchedLobbyFinderOverlay
         }
     }
 
-    private static TextMeshPro CreateText(string name, TextMeshPro reference, float size, TextAlignmentOptions alignment, Vector2 box)
+    // The game's clean menu font (the one used in its settings panels), if it is loaded
+    private static TMP_FontAsset? PickFont(TextMeshPro reference)
+    {
+        try
+        {
+            var fonts = new List<TMP_FontAsset>();
+            var names = new List<string>();
+            foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<TMP_FontAsset>()))
+            {
+                var f = obj != null ? obj.TryCast<TMP_FontAsset>() : null;
+                if (f == null)
+                    continue;
+
+                fonts.Add(f);
+                names.Add(f.name);
+            }
+
+            BAUPlugin.Logger.Log($"Fonts loaded: {string.Join(", ", names)}", "GLFinder", logConsole: false);
+
+            // The "Masked" variants only draw inside a mask, so they would be invisible here
+            foreach (string wanted in new[] { "Barlow-SemiBold SDF", "Barlow-Bold SDF", "Barlow-Medium SDF", "Barlow-Regular SDF" })
+            {
+                foreach (var f in fonts)
+                {
+                    if (f != null && f.name.Equals(wanted, StringComparison.OrdinalIgnoreCase))
+                        return f;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Log($"Could not list fonts: {ex.Message}", "GLFinder", logConsole: false);
+        }
+
+        return null;
+    }
+
+    private static SpriteRenderer CreateSprite(string name, Material material, int order)
+    {
+        var go = new GameObject(name);
+        go.layer = UiLayer;
+        go.transform.SetParent(_root!.transform, false);
+
+        var renderer = go.AddComponent<SpriteRenderer>();
+        renderer.sprite = _rounded;
+        renderer.sharedMaterial = material;
+        renderer.drawMode = SpriteDrawMode.Sliced;
+        renderer.sortingOrder = order;
+        return renderer;
+    }
+
+    private static TextMeshPro CreateText(string name, TMP_FontAsset? font, TextMeshPro reference, float size, Vector2 pivot, TextAlignmentOptions alignment)
     {
         var go = new GameObject(name);
         go.layer = UiLayer;
         go.transform.SetParent(_root!.transform, false);
 
         var text = go.AddComponent<TextMeshPro>();
-        text.font = reference.font;
-        text.fontSharedMaterial = reference.fontSharedMaterial;
+        if (font != null)
+        {
+            text.font = font;
+            text.fontSharedMaterial = font.material;
+        }
+        else
+        {
+            text.font = reference.font;
+            text.fontSharedMaterial = reference.fontSharedMaterial;
+        }
+
         text.fontSize = size;
-        text.fontStyle = FontStyles.Bold;
         text.alignment = alignment;
-        text.enableWordWrapping = true;
+        text.enableWordWrapping = false;
         text.overflowMode = TextOverflowModes.Overflow;
         text.richText = true;
-        text.outlineWidth = 0.1f;
-        text.outlineColor = Color.black;
+        text.color = Color.white;
         text.sortingOrder = 1000;
-        text.rectTransform.pivot = new Vector2(0f, 0f);
-        text.rectTransform.sizeDelta = box;
+        text.rectTransform.pivot = pivot;
+        text.rectTransform.sizeDelta = new Vector2(12f, 1f);
         return text;
     }
 
-    // Bottom left corner, the same place whatever the window size
-    private static void Layout()
+    // A white rounded square, drawn 9-sliced so the corners keep their shape at any panel size
+    private static Sprite MakeRoundedSprite()
     {
-        if (_camera == null || _info == null || _action == null)
-            return;
+        const int size = 48;
+        const float radius = 14f;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
 
-        float halfWidth = HalfHeight * Mathf.Max(0.5f, (float)Screen.width / Mathf.Max(1, Screen.height));
-        float left = -halfWidth + Margin;
-        float bottom = -HalfHeight + Margin;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float px = x + 0.5f;
+                float py = y + 0.5f;
+                float dx = Mathf.Max(radius - px, 0f, px - (size - radius));
+                float dy = Mathf.Max(radius - py, 0f, py - (size - radius));
+                float distance = Mathf.Sqrt(dx * dx + dy * dy) - radius;
+                float alpha = Mathf.Clamp01(0.5f - distance);
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+            }
+        }
 
-        _action.transform.localPosition = new Vector3(left, bottom, 0f);
-        _info.transform.localPosition = new Vector3(left, bottom + 0.65f, 0f);
+        texture.filterMode = FilterMode.Bilinear;
+        texture.wrapMode = TextureWrapMode.Clamp;
+        texture.Apply();
+        texture.hideFlags |= HideFlags.HideAndDontSave;
+
+        var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 280f, 0,
+            SpriteMeshType.FullRect, new Vector4(radius + 2, radius + 2, radius + 2, radius + 2));
+        sprite.hideFlags |= HideFlags.HideAndDontSave;
+        return sprite;
     }
+
+    #endregion
+
+    #region Content
+
+    private static bool Found => GlitchedLobbyFinder.ShowFoundBanner && !string.IsNullOrEmpty(GlitchedLobbyFinder.FoundCode);
 
     private static void SetTexts()
     {
-        if (_info == null || _action == null)
+        if (_header == null || _status == null || _buttonText == null)
             return;
 
-        bool found = GlitchedLobbyFinder.ShowFoundBanner && !string.IsNullOrEmpty(GlitchedLobbyFinder.FoundCode);
+        string header;
+        string status;
+        string button;
 
-        string title = found
-            ? $"<size=140%><color=#B8FFC0>GLITCHED LOBBY FOUND: {GlitchedLobbyFinder.FoundCode}</color></size>"
-            : GlitchedLobbyFinder.Status;
-        string detail = GlitchedLobbyFinder.Detail;
-
-        string text = title;
-        if (!string.IsNullOrEmpty(detail))
-            text += $"\n<size=65%><color=#E6E6E6>{detail}</color></size>";
-
-        if (_info.text != text)
+        if (Found)
         {
-            _info.text = text;
-            _dirty = true;
+            header = $"<color={Green}><b>GLITCHED LOBBY FOUND</b></color>";
+            status = $"Code <b>{GlitchedLobbyFinder.FoundCode}</b>  <color={Muted}>{GlitchedLobbyFinder.FoundDetail}</color>";
+            button = "<b>OK</b>";
+        }
+        else
+        {
+            string head = GlitchedLobbyFinder.Head;
+            header = $"<color={Accent}><b>FIND GL</b></color>" + (string.IsNullOrEmpty(head) ? "" : $"  <color={Muted}>{head}</color>");
+
+            status = GlitchedLobbyFinder.Status;
+            var verdict = GlitchedLobbyFinder.StatusVerdict;
+            if (verdict == FinderVerdict.Glitched)
+                status = $"<color={Green}>{status}</color>";
+            else if (verdict == FinderVerdict.Inconclusive)
+                status = $"<color={Amber}>{status}</color>";
+
+            button = GlitchedLobbyFinder.Running ? $"<b>STOP</b> <size=75%><alpha=#B4>{StopKey}</size>" : "";
         }
 
-        if (_infoBack != null)
-            _infoBack.color = found ? new Color(0.04f, 0.36f, 0.12f, 0.92f) : new Color(0f, 0f, 0f, 0.8f);
+        if (_header.text != header)
+            _header.text = header;
+        if (_status.text != status)
+            _status.text = status;
+        if (_buttonText.text != button)
+            _buttonText.text = button;
+    }
 
-        string action = GlitchedLobbyFinder.Running
-            ? $"<color=#FF6666>[ STOP ]</color> <size=60%><color=#D0D0D0>click here or press {StopKey}</color></size>"
-            : found ? "<color=#FFD54A>[ DISMISS ]</color>" : "";
+    #endregion
 
-        if (_action.text != action)
+    #region Layout and input
+
+    private static float Width(TextMeshPro text)
+    {
+        if (string.IsNullOrEmpty(text.text))
+            return 0f;
+
+        text.ForceMeshUpdate();
+        return Mathf.Max(0f, text.textBounds.size.x);
+    }
+
+    private static void Layout()
+    {
+        if (_header == null || _status == null || _buttonText == null || _border == null || _fill == null || _button == null)
+            return;
+
+        string key = _header.text + "|" + _status.text + "|" + _buttonText.text + "|" + Screen.width + "x" + Screen.height;
+        if (key == _lastLayoutKey)
+            return;
+        _lastLayoutKey = key;
+
+        float textWidth = Mathf.Max(Width(_header), Width(_status));
+        bool hasButton = !string.IsNullOrEmpty(_buttonText.text);
+        float buttonWidth = hasButton ? Width(_buttonText) + ButtonPadX * 2f : 0f;
+
+        float width = PadX + textWidth + (hasButton ? ButtonGap + buttonWidth : 0f) + PadX;
+        float height = PadY + HeaderLine + LineGap + StatusLine + PadY;
+
+        float top = HalfHeight - TopGap;
+        float centerY = top - height / 2f;
+        float left = -width / 2f;
+
+        _border.transform.localPosition = new Vector3(0f, centerY, 0.3f);
+        _border.size = new Vector2(width, height);
+        _border.color = Found ? BorderGreen : BorderGrey;
+
+        _fill.transform.localPosition = new Vector3(0f, centerY, 0.2f);
+        _fill.size = new Vector2(width - Border * 2f, height - Border * 2f);
+        _fill.color = Fill;
+
+        _header.transform.localPosition = new Vector3(left + PadX, top - PadY + 0.02f, 0f);
+        _status.transform.localPosition = new Vector3(left + PadX, top - PadY - HeaderLine - LineGap + 0.02f, 0f);
+
+        _button.gameObject.SetActive(hasButton);
+        _buttonText.gameObject.SetActive(hasButton);
+        if (hasButton)
         {
-            _action.text = action;
-            _dirty = true;
+            float buttonX = width / 2f - PadX - buttonWidth / 2f;
+            _button.transform.localPosition = new Vector3(buttonX, centerY, 0.1f);
+            _button.size = new Vector2(buttonWidth, ButtonHeight);
+            _button.color = Found ? OkGrey : StopRed;
+            _buttonText.transform.localPosition = new Vector3(buttonX, centerY, 0f);
         }
     }
 
@@ -264,23 +379,21 @@ internal static class GlitchedLobbyFinderOverlay
             return;
         }
 
-        if (!Input.GetMouseButtonDown(0) || _camera == null || _action == null || string.IsNullOrEmpty(_action.text))
-            return;
-
-        var renderer = _action.GetComponent<Renderer>();
-        if (renderer == null)
+        if (!Input.GetMouseButtonDown(0) || _camera == null || _button == null || !_button.gameObject.activeSelf)
             return;
 
         var world = _camera.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 10f));
-        var bounds = renderer.bounds;
-        bounds.Expand(new Vector3(0.2f, 0.2f, 100f));
+        var bounds = _button.bounds;
+        bounds.Expand(new Vector3(0.08f, 0.08f, 100f));
 
         if (!bounds.Contains(new Vector3(world.x, world.y, bounds.center.z)))
             return;
 
-        if (GlitchedLobbyFinder.Running)
-            GlitchedLobbyFinder.Stop("Stopped by you.");
-        else
+        if (Found)
             GlitchedLobbyFinder.ShowFoundBanner = false;
+        else if (GlitchedLobbyFinder.Running)
+            GlitchedLobbyFinder.Stop("Stopped by you.");
     }
+
+    #endregion
 }
