@@ -10,6 +10,16 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.9.1] - 2026-12-08
+
+### Added
+
+- **Separate installation guides for Steam, Epic Games and the Microsoft Store (Xbox app).** Each store has its own page in [`docs/install/`](docs/install): [Steam](docs/install/steam.md), [Epic Games](docs/install/epic-games.md) and [Microsoft Store](docs/install/microsoft-store.md). Every guide says what you need, how to find the game folder in that store's launcher, how to install with the installer or by hand, how to check that it works, how to update, how to turn the mod off or go back to the original, and what to do about the problems that store tends to have (for example `Access is denied` in `Program Files`, or the locked `WindowsApps` folder of the Microsoft Store). The Epic Games and Microsoft Store guides say plainly that the mod has not been tested on those stores yet. The guides are also in the release zip, in the `install-guides` folder.
+
+### Changed
+
+- **The installer finds the game on all three stores.** `Install-EvenBetter.ps1` now looks for Among Us in every Steam library (not only the default one), in the Epic Games Launcher's list of installed games and its default folder, and in the `XboxGames\Among Us\Content` folder of every drive. If it finds one copy it uses it, if it finds several it asks which one, and if it finds none it asks for the folder as before.
+- **The README installation section points to the three guides** and keeps a short version of the steps. The game now shows `EvenBAU` version `1.9.1`. The plugins themselves are otherwise unchanged from `1.9.0`.
 ## [1.9.0] - 2026-12-08
 
 ### Added
@@ -169,7 +179,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.9.1
 [1.9.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.9.0
 [1.8.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.8.0
 [1.7.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.1

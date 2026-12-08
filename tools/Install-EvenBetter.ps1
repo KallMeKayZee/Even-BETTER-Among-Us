@@ -16,11 +16,12 @@
     freshly built plugin DLLs into an existing BepInEx\plugins folder.
 
 .PARAMETER GameDir
-    The Among Us folder. If left out, the default Steam location is used, then the script asks.
+    The Among Us folder. If left out, the script looks for Among Us on Steam (including other Steam libraries), Epic Games and the Xbox app (Microsoft Store). It asks which one if it finds several, and asks for the folder if it finds none.
 
 .EXAMPLE
     .\Install-EvenBetter.ps1
     .\Install-EvenBetter.ps1 -GameDir "D:\Games\Among Us"
+    .\Install-EvenBetter.ps1 -GameDir "C:\XboxGames\Among Us\Content"
 #>
 param(
     [string]$GameDir = ""
@@ -31,12 +32,77 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $payload = Join-Path $here 'game-files'
 $fullInstall = Test-Path (Join-Path $payload 'BepInEx\plugins\BetterAmongUs.dll')
 
+# Looks for Among Us in the places the Steam, Epic Games and Xbox app (Microsoft Store) installs use.
+function Find-AmongUsFolders {
+    $found = New-Object System.Collections.Generic.List[object]
+    $add = {
+        param([string]$store, [string]$dir)
+        if ($dir -and (Test-Path -LiteralPath (Join-Path $dir 'Among Us.exe'))) {
+            $full = (Resolve-Path -LiteralPath $dir).Path.TrimEnd('\')
+            if (-not ($found | Where-Object { $_.Path -ieq $full })) {
+                $found.Add([pscustomobject]@{ Store = $store; Path = $full })
+            }
+        }
+    }
+
+    # Steam: the default library, plus every library listed in libraryfolders.vdf
+    $steamRoots = @('C:\Program Files (x86)\Steam')
+    try {
+        $reg = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction Stop).SteamPath
+        if ($reg) { $steamRoots += ($reg -replace '/', '\') }
+    } catch { }
+    foreach ($root in ($steamRoots | Select-Object -Unique)) {
+        & $add 'Steam' (Join-Path $root 'steamapps\common\Among Us')
+        $vdf = Join-Path $root 'steamapps\libraryfolders.vdf'
+        if (Test-Path -LiteralPath $vdf) {
+            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) {
+                $lib = $m.Groups[1].Value -replace '\\\\', '\'
+                & $add 'Steam' (Join-Path $lib 'steamapps\common\Among Us')
+            }
+        }
+    }
+
+    # Epic Games: the launcher keeps a manifest for every installed game, plus the default folder
+    $manifests = 'C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests'
+    if (Test-Path -LiteralPath $manifests) {
+        foreach ($item in (Get-ChildItem -LiteralPath $manifests -Filter *.item -ErrorAction SilentlyContinue)) {
+            try {
+                $j = Get-Content -LiteralPath $item.FullName -Raw | ConvertFrom-Json
+                if ($j.DisplayName -eq 'Among Us') { & $add 'Epic Games' $j.InstallLocation }
+            } catch { }
+        }
+    }
+    & $add 'Epic Games' 'C:\Program Files\Epic Games\AmongUs'
+
+    # Xbox app / Microsoft Store: games are installed in <drive>:\XboxGames\<name>\Content
+    foreach ($drive in (Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) {
+        & $add 'Microsoft Store (Xbox app)' (Join-Path $drive.Root 'XboxGames\Among Us\Content')
+    }
+
+    return $found
+}
+
 # Find the game folder
 if (-not $GameDir) {
-    $default = 'C:\Program Files (x86)\Steam\steamapps\common\Among Us'
-    if (Test-Path (Join-Path $default 'Among Us.exe')) {
-        $GameDir = $default
+    $candidates = @(Find-AmongUsFolders)
+    if ($candidates.Count -eq 1) {
+        $GameDir = $candidates[0].Path
+        Write-Host "Found Among Us ($($candidates[0].Store)): $GameDir"
+    } elseif ($candidates.Count -gt 1) {
+        Write-Host 'Found more than one copy of Among Us:'
+        for ($i = 0; $i -lt $candidates.Count; $i++) {
+            Write-Host ("  {0}. {1}  -  {2}" -f ($i + 1), $candidates[$i].Store, $candidates[$i].Path)
+        }
+        $pick = Read-Host 'Which one do you want to install into? Type its number'
+        $n = 0
+        if ([int]::TryParse($pick, [ref]$n) -and $n -ge 1 -and $n -le $candidates.Count) {
+            $GameDir = $candidates[$n - 1].Path
+        } else {
+            Write-Host 'That is not one of the numbers above.' -ForegroundColor Red
+            exit 1
+        }
     } else {
+        Write-Host 'Could not find Among Us automatically.' -ForegroundColor Yellow
         $GameDir = Read-Host 'Path to your Among Us folder (the one with Among Us.exe)'
     }
 }

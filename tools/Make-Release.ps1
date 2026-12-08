@@ -102,6 +102,7 @@ Copy-Item $crt (Join-Path $plugins 'CustomRoleTimers.dll') -Force
 Copy-Item (Join-Path $root 'tools\Install-EvenBetter.ps1') $pkg
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $pkg 'LICENSE')
 Copy-Item (Join-Path $root 'vendor\THIRD-PARTY-NOTICES.txt') $pkg
+Copy-Item (Join-Path $root 'docs\install') (Join-Path $pkg 'install-guides') -Recurse
 
 $readme = @"
 Even BETTER Among Us v$version
@@ -116,12 +117,16 @@ Made for Among Us v19.0.0 / 2026.9.29, played on v19.1.0 / 2026.12.1 (Steam, Win
 Install (Steam, Epic Games or Microsoft Store, Windows)
   1. Extract this zip anywhere and close Among Us.
   2. Right-click Install-EvenBetter.ps1 and choose "Run with PowerShell".
-     It finds your Steam copy of Among Us (or asks for the folder), keeps a backup of your current
+     It finds your copy of Among Us (Steam, Epic Games or Xbox app / Microsoft Store; it asks if it finds
+     several or none), keeps a backup of your current
      BetterAmongUs.dll, and copies everything in "game-files" into the game folder.
      Or do it by hand: copy everything inside the "game-files" folder into your Among Us folder
      (the one with Among Us.exe) and let it overwrite.
   3. Start the game. The first start takes longer than usual while BepInEx prepares itself.
      A console window with EVEN BETTER AMONG US appears, and the main menu shows EvenBAU v$version.
+
+Step-by-step guides for Steam, Epic Games and the Microsoft Store (Xbox app) are in the install-guides
+folder of this zip: steam.md, epic-games.md and microsoft-store.md.
 
 Already have BepInEx / BetterAmongUs? The same release page has BetterAmongUs.dll and CustomRoleTimers.dll
 as separate files. Copy both into <Among Us folder>\BepInEx\plugins.
@@ -131,6 +136,7 @@ Contents
   game-files\BepInEx\plugins\BetterAmongUs.dll      Even BETTER Among Us (the modified plugin)
   game-files\BepInEx\plugins\CustomRoleTimers.dll   custom timers and crew vision for the host
   Install-EvenBetter.ps1                            installer
+  install-guides\                                   step by step guides for each store
   BetterAmongUs-original-changelog.txt              changelog of the original BetterAmongUs v$upstreamVersion
   LICENSE                                           GPL-3.0
   THIRD-PARTY-NOTICES.txt                           what else is in the zip and under which license
