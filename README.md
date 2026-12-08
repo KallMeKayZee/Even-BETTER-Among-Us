@@ -4,7 +4,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.7.1` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.8.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -55,7 +55,7 @@ A separate plugin, so it also works without BAU. The host can set values the nor
 You need Among Us on PC (Steam, Epic or Microsoft Store) and the original BAU release, which provides the BepInEx loader.
 
 1. **Install BepInEx through the original BAU.** Download the `v1.3.4` zip for your platform from the [BetterAmongUs releases](https://github.com/D1GQ/BetterAmongUs/releases), extract it, and copy everything into your Among Us folder. Run Among Us once, then close it.
-2. **Download this mod.** Get `Even-BETTER-Among-Us-v1.7.1.zip` from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it.
+2. **Download this mod.** Get `Even-BETTER-Among-Us-v1.8.0.zip` from the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page and extract it.
 3. **Run the installer.** Close Among Us, then right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**. It backs up your current `BetterAmongUs.dll`, then copies `BetterAmongUs.dll` and `CustomRoleTimers.dll` into `BepInEx/plugins`.
    - Or do it by hand: copy both DLLs from the zip into `<Among Us folder>/BepInEx/plugins` and overwrite the old `BetterAmongUs.dll`.
 4. **Launch the game.** Check `BepInEx/LogOutput.log`. It should list `BetterAmongUs` and `CustomRoleTimers` as loaded.
@@ -70,7 +70,7 @@ AUGL (Among Us Glitched Lobbies) is a third party server region. It is **not par
 
 ## Versions and updates
 
-Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.7.1`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.8.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Building from source
 
