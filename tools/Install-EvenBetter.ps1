@@ -1,11 +1,19 @@
-<#
+﻿<#
 .SYNOPSIS
-    Installs Even BETTER Among Us (BetterAmongUs.dll) and CustomRoleTimers (CustomRoleTimers.dll).
+    Installs Even BETTER Among Us (with BepInEx and CustomRoleTimers) into your Among Us folder.
 
 .DESCRIPTION
-    Copies both plugins into <Among Us folder>\BepInEx\plugins.
-    Your existing BetterAmongUs.dll is saved as BetterAmongUs.dll.backup first (only once, the first backup is kept).
-    BepInEx must already be installed: install the original BetterAmongUs v1.3.4 release first and start the game once.
+    From the release zip: copies everything in the "game-files" folder into your Among Us folder
+    (BepInEx loader, .NET runtime, Doorstop, BetterAmongUs.dll and CustomRoleTimers.dll).
+    Nothing else has to be installed first.
+
+    - Your current BepInEx\plugins\BetterAmongUs.dll is saved as BetterAmongUs.dll.backup first
+      (only once, the first backup is kept).
+    - An existing BepInEx\config\BepInEx.cfg is kept as it is, so your settings survive.
+    - Other BepInEx plugins and configs that are already in the game folder are left alone.
+
+    From a repository checkout (no "game-files" folder next to the script): copies only the two
+    freshly built plugin DLLs into an existing BepInEx\plugins folder.
 
 .PARAMETER GameDir
     The Among Us folder. If left out, the default Steam location is used, then the script asks.
@@ -19,25 +27,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-
-function Find-Dll([string]$name, [string[]]$candidates) {
-    foreach ($c in $candidates) {
-        $p = Join-Path $c $name
-        if (Test-Path $p) { return $p }
-    }
-    return $null
-}
-
-# Where the DLLs are: next to this script (release zip), or the build output folders (repository)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$bau = Find-Dll 'BetterAmongUs.dll' @($here, (Join-Path $here '..\src\bin\Release\net6.0'))
-$crt = Find-Dll 'CustomRoleTimers.dll' @($here, (Join-Path $here '..\CustomRoleTimers\bin\Release\net6.0'))
-
-if (-not $bau -or -not $crt) {
-    Write-Host 'Could not find BetterAmongUs.dll and CustomRoleTimers.dll next to this script.' -ForegroundColor Red
-    Write-Host 'Use the zip from the Releases page, or build the projects first (see README.md).'
-    exit 1
-}
+$payload = Join-Path $here 'game-files'
+$fullInstall = Test-Path (Join-Path $payload 'BepInEx\plugins\BetterAmongUs.dll')
 
 # Find the game folder
 if (-not $GameDir) {
@@ -55,30 +47,70 @@ if (-not (Test-Path (Join-Path $GameDir 'Among Us.exe'))) {
     exit 1
 }
 
-$plugins = Join-Path $GameDir 'BepInEx\plugins'
-if (-not (Test-Path $plugins)) {
-    Write-Host 'BepInEx is not installed in that folder.' -ForegroundColor Red
-    Write-Host 'Install the original BetterAmongUs v1.3.4 release first and start the game once, then run this again.'
-    exit 1
-}
-
 if (Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue) {
     Write-Host 'Among Us is running. Close it first, then run this again.' -ForegroundColor Yellow
     exit 1
 }
 
+$plugins = Join-Path $GameDir 'BepInEx\plugins'
 $target = Join-Path $plugins 'BetterAmongUs.dll'
 $backup = "$target.backup"
+
+if ($fullInstall) {
+    # Back up the plugin that is there now (keeps the very first backup)
+    if ((Test-Path $target) -and -not (Test-Path $backup)) {
+        Copy-Item $target $backup
+        Write-Host "Saved your current BetterAmongUs.dll as $backup"
+    }
+
+    $copied = 0
+    $kept = 0
+    $payloadFull = (Resolve-Path $payload).Path.TrimEnd('\')
+    Get-ChildItem $payloadFull -Recurse -File -Force | ForEach-Object {
+        $rel = $_.FullName.Substring($payloadFull.Length + 1)
+        $dest = Join-Path $GameDir $rel
+        # Keep the player's own BepInEx settings
+        if ($rel -ieq 'BepInEx\config\BepInEx.cfg' -and (Test-Path $dest)) { $kept++; return }
+        New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
+        Copy-Item $_.FullName $dest -Force
+        $copied++
+    }
+
+    Write-Host ''
+    Write-Host "Installed Even BETTER Among Us ($copied files copied, $kept setting file kept)." -ForegroundColor Green
+    Write-Host "  $GameDir"
+    Write-Host 'Start Among Us. The first start takes longer while BepInEx prepares itself.'
+    Write-Host 'If something does not show up, check BepInEx\LogOutput.log.'
+    exit 0
+}
+
+# Repository checkout: plugin DLLs only
+function Find-Dll([string]$name, [string[]]$candidates) {
+    foreach ($c in $candidates) {
+        $p = Join-Path $c $name
+        if (Test-Path $p) { return $p }
+    }
+    return $null
+}
+$bau = Find-Dll 'BetterAmongUs.dll' @($here, (Join-Path $here '..\src\bin\Release\net6.0'))
+$crt = Find-Dll 'CustomRoleTimers.dll' @($here, (Join-Path $here '..\CustomRoleTimers\bin\Release\net6.0'))
+if (-not $bau -or -not $crt) {
+    Write-Host 'Could not find the "game-files" folder or the plugin DLLs next to this script.' -ForegroundColor Red
+    Write-Host 'Use the zip from the Releases page, or build the projects first (see README.md).'
+    exit 1
+}
+if (-not (Test-Path $plugins)) {
+    Write-Host 'BepInEx is not installed in that folder, so only the plugins cannot be installed.' -ForegroundColor Red
+    Write-Host 'Use the full zip from the Releases page, it includes BepInEx.'
+    exit 1
+}
 if ((Test-Path $target) -and -not (Test-Path $backup)) {
     Copy-Item $target $backup
     Write-Host "Saved your current BetterAmongUs.dll as $backup"
 }
-
 Copy-Item $bau $target -Force
 Copy-Item $crt (Join-Path $plugins 'CustomRoleTimers.dll') -Force
-
 Write-Host ''
-Write-Host 'Installed:' -ForegroundColor Green
+Write-Host 'Installed (plugins only):' -ForegroundColor Green
 Write-Host "  $target"
 Write-Host "  $(Join-Path $plugins 'CustomRoleTimers.dll')"
-Write-Host 'Start Among Us and check BepInEx\LogOutput.log if something does not show up.'

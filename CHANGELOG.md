@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to **Even BETTER Among Us** are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version numbers follow [Semantic Versioning](https://semver.org/): a new feature raises the middle number, a bug fix raises the last number.
 
@@ -10,6 +10,17 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.9.0] - 2026-12-08
+
+### Added
+
+- **One download, everything included.** The release zip now contains the BepInEx mod loader, the .NET runtime and the original BetterAmongUs `v1.3.4` files together with Even BETTER Among Us and CustomRoleTimers. Players no longer install the original BetterAmongUs first: extract the zip, run `Install-EvenBetter.ps1` (or copy the `game-files` folder into the Among Us folder by hand) and start the game. The unchanged original release zip is kept in the new [`vendor/`](vendor) folder of the repository, with its license notices, and `tools/Make-Release.ps1` builds the zip from it and checks its SHA256 first. The two DLLs are still attached to the release for players who already have BepInEx.
+- **"By Seanneverleft" in the console.** The console window that opens with the game now ends its `EVEN BETTER AMONG US` banner with a centered `By Seanneverleft` line, in the same green as the rest of the banner.
+
+### Changed
+
+- **The installer installs everything.** `Install-EvenBetter.ps1` now copies the whole `game-files` folder (BepInEx, runtime, both plugins) into the game folder. It still keeps a backup of your previous `BetterAmongUs.dll` (once) and now also keeps your existing `BepInEx.cfg`, so your settings survive. Run from a repository checkout, it still installs just the two built plugin DLLs.
+- **The installation guide no longer sends players to the original BetterAmongUs releases page.** The README describes the single-zip install.
 ## [1.8.0] - 2026-12-08
 
 ### Added
@@ -158,7 +169,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.9.0
 [1.8.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.8.0
 [1.7.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.1
 [1.7.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.0

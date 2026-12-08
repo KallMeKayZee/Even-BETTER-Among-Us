@@ -26,7 +26,7 @@ When a raise of the middle number happens, the last number goes back to `0`.
    - `VERSION_NUMBER` in [`src/EvenBetter.cs`](../src/EvenBetter.cs), the version the game shows (`tools/Make-Release.ps1` stops if it does not match `VERSION`)
    - the `Status` line in [`README.md`](../README.md) and the current version in the "Versions and updates" section
    - `Version` in `CustomRoleTimers/CustomRoleTimers.csproj`, only if CustomRoleTimers changed
-5. **Build and package** with `tools/Make-Release.ps1`. It builds both plugins, checks that the changelog has the version, and writes `_release/Even-BETTER-Among-Us-vX.Y.Z.zip` and prints the SHA256 hashes. Use `-NoBuild` to package the DLLs that are already built.
+5. **Build and package** with `tools/Make-Release.ps1`. It builds both plugins, checks that the changelog has the version and that the bundled original release in [`vendor/`](../vendor) is the expected file, and writes the all-in-one `_release/Even-BETTER-Among-Us-vX.Y.Z.zip` (BepInEx, the original BetterAmongUs files, our two plugins, the installer, the license and the notices). It prints the SHA256 hashes. Use `-NoBuild` to package the DLLs that are already built.
 6. **Commit, tag and push**:
 
    ```powershell
@@ -36,10 +36,10 @@ When a raise of the middle number happens, the last number goes back to `0`.
    git push origin main --tags
    ```
 
-7. **Publish the release** on GitHub: open the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page, create a release from the tag `vX.Y.Z`, paste that version's changelog section as the notes, and attach the zip and the two DLLs.
+7. **Publish the release** on GitHub: open the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page, create a release from the tag `vX.Y.Z`, paste that version's changelog section as the notes, and attach the zip and the two DLLs (the DLLs are for players who already have BepInEx).
 
 ## Notes
 
-- The game shows the version from `src/EvenBetter.cs` (EvenBAU v1.8.0). The network version that other BetterAmongUs players see stays `1.3.4` on purpose, so everyone can still play together.
-- `_release/` and the built DLLs are not committed. The DLLs and the zip live on the Releases page.
+- The game shows the version from `src/EvenBetter.cs` (EvenBAU v1.9.0). The network version that other BetterAmongUs players see stays `1.3.4` on purpose, so everyone can still play together.
+- `_release/` and the built DLLs are not committed. The DLLs and the zip live on the Releases page. The original BetterAmongUs zip that goes into every release is committed in [`vendor/`](../vendor), see [`vendor/README.md`](../vendor/README.md) for what to do when the original publishes a new version.
 - If the game updates and the mod has to be rebuilt, that is a `PATCH` release even if no feature changed. Say which game version it was built for in the changelog.
