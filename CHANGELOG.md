@@ -10,6 +10,16 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.7.1] - 2026-12-07
+
+### Changed
+
+- **The lobby's Game Summary is a plain page now.** Opening the Match Info button in the lobby shows just the game summary: the **Game Summary** tab button and the grey strip behind the tab buttons (and the controller glyphs next to it) are gone, and the title at the top says **Game Summary** instead of Match Info Guide. During a round the guide is unchanged: all four tabs and the Match Info Guide title.
+
+### Fixed
+
+- **Esc while typing a timer or cooldown left the yellow underscore on the box (CustomRoleTimers 1.1.3).** The old number was restored internally, but the game only redraws a box when its value changes, so the box kept showing `_s`. The number is now written back onto the box right away, so one `Esc` shows the original value again. Clicking the same box or another box afterwards starts a new edit as usual. The key press is also kept away from the menu when the key is released, not only when it goes down. The plugin now writes a line to the log when an edit starts and when `Esc` cancels one, to make any leftover problem easy to trace.
+
 ## [1.7.0] - 2026-12-07
 
 ### Added
@@ -134,7 +144,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.1
 [1.7.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.0
 [1.6.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.6.0
 [1.5.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/commits/v1.5.0

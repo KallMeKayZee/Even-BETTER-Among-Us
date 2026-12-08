@@ -31,6 +31,13 @@ internal static class MatchInfoGuidePatch
     private static Vector3 summaryLobbyPosition;
     private static Vector3 summaryLobbyScale = Vector3.one;
     private static readonly List<GameObject> hiddenTabButtons = [];
+    // Parts of the guide that only make sense with several tabs: the grey strip behind the tab buttons
+    // and the controller glyphs next to them. The title text says "Game Summary" in the lobby.
+    private const string LobbyTitle = "GAME SUMMARY";
+    private static readonly List<GameObject> lobbyHideObjects = [];
+    private static readonly List<GameObject> lobbyHidden = [];
+    private static TextMeshPro? guideTitle;
+    private static string? originalTitle;
     private static bool loggedHierarchy;
     private static bool loggedOpen;
     private static bool openedInLobby;
@@ -142,6 +149,9 @@ internal static class MatchInfoGuidePatch
 
         openedInLobby = true;
         parent.SetActive(true); // TransitionOpen plays the open animation on enable
+
+        // Enabling the guide may bring back the game's own title text, so set the lobby look again right away
+        ApplyLobbyLook(true);
     }
 
     private static void CloseInLobby(MatchInfoGuide instance)
@@ -200,8 +210,82 @@ internal static class MatchInfoGuidePatch
                 tab.localScale = targetScale;
         }
 
-        if (summaryButton != null && !summaryButton.gameObject.activeSelf)
-            summaryButton.gameObject.SetActive(true);
+        // The lobby only has the summary, so its tab button is not needed there either
+        if (summaryButton != null && summaryButton.gameObject.activeSelf == lobby)
+            summaryButton.gameObject.SetActive(!lobby);
+
+        ApplyLobbyLook(lobby);
+    }
+
+    /// <summary>
+    /// In the lobby the guide is just the game summary: no grey tab strip, no controller glyphs
+    /// and the title says "Game Summary". During a round everything is back as the game made it.
+    /// </summary>
+    private static void ApplyLobbyLook(bool lobby)
+    {
+        foreach (var go in lobbyHideObjects)
+        {
+            if (go == null)
+                continue;
+
+            if (lobby)
+            {
+                if (go.activeSelf)
+                {
+                    go.SetActive(false);
+                    lobbyHidden.Add(go);
+                }
+            }
+            else if (lobbyHidden.Contains(go))
+            {
+                // Only what was hidden here is shown again, the game decides about everything else
+                go.SetActive(true);
+                lobbyHidden.Remove(go);
+            }
+        }
+
+        if (guideTitle == null)
+            return;
+
+        string current = guideTitle.text;
+        if (lobby)
+        {
+            if (current != LobbyTitle)
+            {
+                // Keep the game's own title to put it back during a round
+                if (!string.IsNullOrEmpty(current))
+                    originalTitle = current;
+                guideTitle.text = LobbyTitle;
+            }
+        }
+        else if (current == LobbyTitle && !string.IsNullOrEmpty(originalTitle))
+        {
+            guideTitle.text = originalTitle;
+        }
+    }
+
+    private static void FindLobbyLookObjects(MatchInfoGuide instance)
+    {
+        lobbyHideObjects.Clear();
+        lobbyHidden.Clear();
+        guideTitle = null;
+        originalTitle = null;
+
+        var root = instance.MatchInfoParent != null ? instance.MatchInfoParent.transform : instance.transform;
+        foreach (var name in new[] { "Header", "LeftInputDisplayGlyph", "RightInputDisplayGlyph" })
+        {
+            var child = root.Find(name);
+            if (child != null)
+                lobbyHideObjects.Add(child.gameObject);
+            else
+                BAUPlugin.Logger.Warning($"Match Info guide object '{name}' not found", "MatchInfoGuidePatch");
+        }
+
+        var title = root.Find("Text_Title");
+        if (title != null)
+            guideTitle = title.GetComponent<TextMeshPro>();
+        if (guideTitle == null)
+            BAUPlugin.Logger.Warning("Match Info guide title not found", "MatchInfoGuidePatch");
     }
 
     private static void CreateSummaryTab(MatchInfoGuide instance)
@@ -223,6 +307,7 @@ internal static class MatchInfoGuidePatch
         hiddenByUs.Clear();
         tabLayout.Clear();
         hiddenTabButtons.Clear();
+        FindLobbyLookObjects(instance);
 
         // --- Tab button: clone the last tab and fit all tabs in the original row width ---
         summaryButton = UnityEngine.Object.Instantiate(last, last.transform.parent);

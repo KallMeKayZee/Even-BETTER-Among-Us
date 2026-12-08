@@ -10,7 +10,7 @@ using AmongUs.GameOptions;
 
 namespace CustomRoleTimers;
 
-[BepInPlugin(Guid, "CustomRoleTimers", "1.1.2")]
+[BepInPlugin(Guid, "CustomRoleTimers", "1.1.3")]
 [BepInProcess("Among Us.exe")]
 public class Plugin : BasePlugin
 {
@@ -100,24 +100,47 @@ public class TimerInput : MonoBehaviour
     private static TimerInput instance;
     // Frame in which an Esc press was used up by cancelling an edit, so nothing else reacts to that press
     private static int escapeUsedFrame = -1;
+    // The Esc key that cancelled an edit has not been released yet / the frame it was released in
+    private static bool releasePending;
+    private static int escapeReleaseFrame = -1;
 
     private NumberOption editing;
     private string buffer = "";
 
     public void Awake() { instance = this; }
 
-    // True when this Esc press belongs to the value edit (it cancels the edit and must not close the menu)
+    // True when this Esc press belongs to the value edit (it cancels the edit and must not close the menu).
+    // The game may react to the key going down or to it coming back up, so both halves of the press are
+    // kept away from the game together.
     public static bool TryConsumeEscape()
     {
-        if (!Input.GetKeyDown(KeyCode.Escape)) return false;
-        var self = instance;
-        if (self != null && self.editing != null)
+        int frame = Time.frameCount;
+
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
-            self.Cancel();
-            escapeUsedFrame = Time.frameCount;
-            return true;
+            var self = instance;
+            if (self != null && self.editing != null)
+            {
+                Plugin.L.LogInfo("Esc: edit cancelled, old value restored, menu stays open");
+                self.Cancel();
+                escapeUsedFrame = frame;
+                releasePending = true;
+                return true;
+            }
+            return escapeUsedFrame == frame;
         }
-        return escapeUsedFrame == Time.frameCount;
+
+        if (Input.GetKeyUp(KeyCode.Escape))
+        {
+            if (releasePending)
+            {
+                releasePending = false;
+                escapeReleaseFrame = frame;
+            }
+            return escapeReleaseFrame == frame;
+        }
+
+        return false;
     }
 
     private static bool IsHost() => AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost;
@@ -139,9 +162,22 @@ public class TimerInput : MonoBehaviour
         return null;
     }
 
+    // Puts the number back on the box. The value itself never changes while typing (only the text does),
+    // and the game only redraws the text of a box when its value changed, so the text is written directly.
+    private static void RestoreText(NumberOption o)
+    {
+        try
+        {
+            if (o == null || o.WasCollected || o.ValueText == null) return;
+            o.ValueText.text = o.GetValueString(o.Value);
+            o.oldValue = o.Value;
+        }
+        catch (Exception e) { Plugin.L.LogWarning($"Could not restore the value text: {e.Message}"); }
+    }
+
     private void Cancel()
     {
-        try { if (editing != null) editing.Value = editing.Value - editing.Increment; editing?.Increase(); } catch { }
+        RestoreText(editing);
         editing = null; buffer = "";
     }
 
@@ -164,7 +200,7 @@ public class TimerInput : MonoBehaviour
             {
                 var hit = UnderMouse();
                 if (editing != null && hit != editing) Cancel();
-                if (hit != null && editing == null) { editing = hit; buffer = ""; }
+                if (hit != null && editing == null) { editing = hit; buffer = ""; Plugin.L.LogInfo($"Editing {hit.name}"); }
             }
             if (editing == null) return;
 
