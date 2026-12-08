@@ -1,6 +1,7 @@
 ﻿using BepInEx.Unity.IL2CPP.Utils;
 using BetterAmongUs.Enums;
 using BetterAmongUs.Generated;
+using BetterAmongUs.Managers;
 using BetterAmongUs.Modules;
 using BetterAmongUs.Patches.Gameplay.UI.Chat;
 using BetterAmongUs.Utilities.Extension;
@@ -175,6 +176,10 @@ internal static class Utils
             }
 
             chat.SetChatBubbleName(pooledBubble, data, false, false, PlayerNameColor.Get(data), null);
+            // A message with the credit logo needs the logo's sprite asset on the text
+            if (text.Contains("<sprite="))
+                CreditBadge.Attach(pooledBubble.TextArea);
+
             pooledBubble.SetText(text);
             pooledBubble.AlignChildren();
             chat.AlignAllBubbles();

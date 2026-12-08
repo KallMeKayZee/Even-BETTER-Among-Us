@@ -274,8 +274,9 @@ internal static class LobbyTimerManager
     internal static void UpdateUi(HudManager hud)
     {
         var button = hud.MatchInfoButton;
-        // The timer goes away together with the button (for example while the wardrobe is open)
-        bool show = button != null && GameState.IsLobby && GameState.IsOnlineGame && button.gameObject.activeInHierarchy;
+        // The timer goes away together with the button (for example while the wardrobe is open),
+        // and while a settings menu is open it is out of the way, so it can't be drawn over the menu's tabs
+        bool show = button != null && GameState.IsLobby && GameState.IsOnlineGame && button.gameObject.activeInHierarchy && !IsSettingsMenuOpen();
         if (!show)
         {
             if (_text != null && _text.gameObject.activeSelf)
@@ -293,6 +294,27 @@ internal static class LobbyTimerManager
 
         PlaceText(button!);
         _text.text = BuildText();
+    }
+
+    private static float _nextMenuCheck;
+    private static bool _settingsMenuOpen;
+
+    /// <summary>
+    /// Whether the settings menu (or the game settings menu) is open. It is only checked a few times per second.
+    /// </summary>
+    private static bool IsSettingsMenuOpen()
+    {
+        if (Time.unscaledTime >= _nextMenuCheck)
+        {
+            _nextMenuCheck = Time.unscaledTime + 0.1f;
+
+            var options = UnityEngine.Object.FindObjectOfType<OptionsMenuBehaviour>();
+            var gameSettings = UnityEngine.Object.FindObjectOfType<GameSettingMenu>();
+            _settingsMenuOpen = (options != null && options.gameObject.activeInHierarchy)
+                || (gameSettings != null && gameSettings.gameObject.activeInHierarchy);
+        }
+
+        return _settingsMenuOpen;
     }
 
     private static TextMeshPro? CreateText(HudManager hud, PassiveButton button)

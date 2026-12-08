@@ -10,6 +10,20 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.8.0] - 2026-12-08
+
+### Added
+
+- **"By Seanneverleft" with a small Discord logo.** The version line at the bottom of the main menu (and of the Local host screen) now ends with `By Seanneverleft` in the same green as the mod name, followed by a small Discord logo. It is part of the same line of text, so it is the same size as the version number and fits next to it. The logo is the Discord logo the game already contains (the one on its own Discord button), copied once into a small text sprite, so no image file is added to the mod. If the game's logo can't be found, the credit is shown without it. In the lobby's welcome message in the chat the same credit sits on its own line under **Welcome To Even Better Among Us**.
+
+### Changed
+
+- **The lobby timer is hidden while a settings menu is open.** It used to be drawn over the tabs of the Settings menu (the gear). While the Settings menu or the Game Settings editor (Edit / View in the lobby) is open the timer is now hidden, and it comes back when the menu closes. It is hidden instead of drawn behind the menu, because the timer text is always drawn on top of everything.
+
+### Fixed
+
+- **Outfit presets: the back arrow never showed.** The back arrow was there (and clickable) but was drawn behind the game's "Bottom Gradient" square across the bottom left of the inventory screen, because it was too far from the camera. Both page arrows are now drawn in front of it. The back arrow is now hidden only on the first page and the forward arrow only on the last page. The back arrow is also its own mirrored picture now, instead of the forward arrow flipped by the renderer.
+
 ## [1.7.1] - 2026-12-07
 
 ### Changed
@@ -144,7 +158,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.8.0
 [1.7.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.1
 [1.7.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.7.0
 [1.6.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.6.0

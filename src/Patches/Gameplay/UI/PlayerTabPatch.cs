@@ -42,7 +42,8 @@ internal static class PlayerTabPatch
     private static float removeCooldown = 0f; // Remove click cooldown
 
     private static Sprite? _removeSprite;
-    private static Sprite? _arrowSprite;
+    private static Sprite? _arrowSpriteRight;
+    private static Sprite? _arrowSpriteLeft;
 
     private static int PresetCount => BetterDataManager.Files.BetterDataFile.OutfitData.Count;
     private static int PageCount => Math.Max(1, (PresetCount + PerPage - 1) / PerPage);
@@ -134,9 +135,10 @@ internal static class PlayerTabPatch
         }
 
         // Page arrows and page number below the presets
+        // The arrows sit closer to the camera than the game's "Bottom Gradient" square, which otherwise covers the back arrow on the left
         float arrowY = 1.55f - PerPage * 0.45f - 0.5f;
-        _prevButton = CreateArrowButton(playerTab, "BAU_PrevPage", new Vector3(2.5f - 0.55f, arrowY, -3f), true, () => _page > 0, () => ChangePage(-1), out _prevArrow);
-        _nextButton = CreateArrowButton(playerTab, "BAU_NextPage", new Vector3(2.5f + 0.55f, arrowY, -3f), false, () => _page < PageCount - 1, () => ChangePage(1), out _nextArrow);
+        _prevButton = CreateArrowButton(playerTab, "BAU_PrevPage", new Vector3(2.5f - 0.55f, arrowY, -20f), true, () => _page > 0, () => ChangePage(-1), out _prevArrow);
+        _nextButton = CreateArrowButton(playerTab, "BAU_NextPage", new Vector3(2.5f + 0.55f, arrowY, -20f), false, () => _page < PageCount - 1, () => ChangePage(1), out _nextArrow);
         _pageText = CreatePageText(playerTab, new Vector3(2.5f, arrowY, -3f));
 
         // Add outfit button below the arrows (placed closer to the camera than the shading behind the tab)
@@ -208,7 +210,7 @@ internal static class PlayerTabPatch
         }
 
         _pageText?.SetText($"{_page + 1}");
-        // Both arrows are always visible. The one without a page to go to is dimmed and does nothing when clicked.
+        // The back arrow is hidden on the first page, the forward arrow on the last page
         UpdateArrowColors();
         _addButton?.gameObject.SetActive(PresetCount < OutfitData.MaxPresets);
     }
@@ -525,8 +527,8 @@ internal static class PlayerTabPatch
     {
         // The click always goes through so the button plays its normal click sound, but it only changes the page when there is one to go to
         var button = CreateHitButton(tab, name, localPos, new Vector2(0.45f, 0.45f), callback);
-        var arrow = AddSpriteChild(button.transform, "Arrow", GetArrowSprite(), Vector3.zero, 0.45f);
-        arrow.flipX = pointLeft;
+        // The left arrow has its own mirrored picture, it is not the right arrow flipped by the renderer
+        var arrow = AddSpriteChild(button.transform, "Arrow", GetArrowSprite(pointLeft), Vector3.zero, 0.45f);
 
         Action over = () => { if (pointLeft) _hoverPrev = true; else _hoverNext = true; UpdateArrowColors(); };
         Action out_ = () => { if (pointLeft) _hoverPrev = false; else _hoverNext = false; UpdateArrowColors(); };
@@ -537,22 +539,33 @@ internal static class PlayerTabPatch
         return button;
     }
 
-    // Normal arrows are light gray (white when hovered), an arrow without a page behind it is dim
+    // The back arrow is only there when there is an earlier page, the forward arrow only when there is a later page.
+    // Arrows are light gray (white when hovered).
     private static void UpdateArrowColors()
     {
+        bool hasPrev = _page > 0;
+        bool hasNext = _page < PageCount - 1;
+
+        if (!hasPrev) _hoverPrev = false;
+        if (!hasNext) _hoverNext = false;
+
+        SetArrowShown(_prevButton, hasPrev);
+        SetArrowShown(_nextButton, hasNext);
+
         if (_prevArrow != null)
-            _prevArrow.color = ArrowColor(_page > 0, _hoverPrev);
+            _prevArrow.color = ArrowColor(_hoverPrev);
         if (_nextArrow != null)
-            _nextArrow.color = ArrowColor(_page < PageCount - 1, _hoverNext);
+            _nextArrow.color = ArrowColor(_hoverNext);
     }
 
-    private static Color ArrowColor(bool enabled, bool hover)
+    private static void SetArrowShown(PassiveButton? button, bool shown)
     {
-        // The arrow without a page behind it stays clearly visible (opaque mid gray), otherwise the
-        // back arrow on the first page looked like it was missing.
-        if (!enabled)
-            return new Color(0.55f, 0.55f, 0.55f, 1f);
+        if (button != null && button.gameObject.activeSelf != shown)
+            button.gameObject.SetActive(shown);
+    }
 
+    private static Color ArrowColor(bool hover)
+    {
         return hover ? Color.white : new Color(0.92f, 0.92f, 0.92f, 1f);
     }
 
@@ -625,19 +638,27 @@ internal static class PlayerTabPatch
         return _removeSprite = MakeSprite(texture);
     }
 
-    // White triangle pointing right (flipped for the left arrow)
-    private static Sprite GetArrowSprite()
+    // White triangle pointing right, or its mirror image pointing left
+    private static Sprite GetArrowSprite(bool pointLeft)
     {
-        if (_arrowSprite != null)
-            return _arrowSprite;
+        if (pointLeft && _arrowSpriteLeft != null)
+            return _arrowSpriteLeft;
+        if (!pointLeft && _arrowSpriteRight != null)
+            return _arrowSpriteRight;
 
         const int size = 64;
         var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
 
-        // Triangle corners
+        // Triangle corners (the left one is the right one mirrored around the middle of the picture)
         var a = new Vector2(20f, 8f);
         var b = new Vector2(20f, 56f);
         var c = new Vector2(52f, 32f);
+        if (pointLeft)
+        {
+            a.x = size - a.x;
+            b.x = size - b.x;
+            c.x = size - c.x;
+        }
 
         for (int y = 0; y < size; y++)
         {
@@ -659,7 +680,12 @@ internal static class PlayerTabPatch
         }
 
         texture.Apply();
-        return _arrowSprite = MakeSprite(texture);
+        var sprite = MakeSprite(texture);
+        if (pointLeft)
+            _arrowSpriteLeft = sprite;
+        else
+            _arrowSpriteRight = sprite;
+        return sprite;
     }
 
     private static bool InsideTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
