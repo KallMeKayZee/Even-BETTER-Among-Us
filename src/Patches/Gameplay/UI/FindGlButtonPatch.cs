@@ -18,6 +18,25 @@ internal static class FindGlButtonPatch
     // The button goes this much above the Create Game button, as a multiple of that button's own height
     private const float GapFactor = 1.15f;
 
+    private static PassiveButton? _button;
+    private static bool _shownRunning;
+
+    /// <summary>
+    /// Keeps the button text in step with the search ("Stop searching" while it runs). Called every frame.
+    /// </summary>
+    internal static void RefreshLabel()
+    {
+        if (_button == null || !_button.gameObject.activeInHierarchy)
+            return;
+
+        bool running = GlitchedLobbyFinder.Running;
+        if (running == _shownRunning)
+            return;
+
+        _shownRunning = running;
+        UpdateLabel(_button.gameObject);
+    }
+
     [HarmonyPatch(typeof(CreateGameOptions), nameof(CreateGameOptions.Show))]
     [HarmonyPostfix]
     private static void CreateGameOptions_Show_Postfix(CreateGameOptions __instance)
@@ -50,6 +69,7 @@ internal static class FindGlButtonPatch
             var existing = parent.Find(GlitchedLobbyFinder.FindButtonName);
             if (existing != null)
             {
+                _button = existing.GetComponent<PassiveButton>();
                 UpdateLabel(existing.gameObject);
                 return;
             }
@@ -66,6 +86,7 @@ internal static class FindGlButtonPatch
             clone.OnClick = new();
             clone.OnClick.AddListener(() => OnFindClicked());
 
+            _button = clone;
             UpdateLabel(clone.gameObject);
             BAUPlugin.Logger.Log($"Find GL button added (cloned '{create.name}', height {height:0.00}).", Tag, logConsole: false);
         }
@@ -88,6 +109,7 @@ internal static class FindGlButtonPatch
 
     private static void UpdateLabel(GameObject button)
     {
+        _shownRunning = GlitchedLobbyFinder.Running;
         foreach (var text in button.GetComponentsInChildren<TMP_Text>(true))
         {
             if (text != null)

@@ -10,6 +10,39 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.13.0] - 2026-12-08
+
+### Added
+
+- **Custom game and role presets.** Three preset buttons under the game's own CORE SETTINGS and ROLES GALORE presets on the Game Presets tab, made from the game's own buttons and popups.
+  - **Left-click** applies a preset after the game's own WARNING popup ("Apply Preset 1? This replaces your current game settings."). An empty preset says so instead.
+  - **Right-click** opens a small menu in the game's style: **Apply**, **Save game settings**, **Save role settings**, **Rename**, **Reset**. Right-clicking never applies the preset. Clicking outside the menu or pressing Esc closes it without closing the settings window.
+  - Game settings and role settings are saved separately, so one preset can hold either or both. Applying one never changes the lobby's capacity, chat language or game mode. Saving over settings that are already there asks first.
+  - **Rename:** type the new name on the button, **Enter** saves, **Esc** cancels (the settings window stays open), clicking elsewhere cancels, Ctrl+V pastes. Up to 16 characters; letters, digits, spaces and `- _ ' . ! ? & # + ( )` only, so nothing breaks the game's text. An empty name is refused and you stay in rename mode. Long names shrink to fit the button.
+  - **Reset** asks first, then puts the preset back to its original state: its default name and nothing saved.
+  - Hovering a preset shows what it holds and when it was saved. The result of every action stays in the menu's description line for a few seconds.
+  - Presets are kept in `Better_Data/Settings/SettingsPresets.json` (written through a temporary file, so a crash can't leave half a file; a broken file is kept as `.broken` and the presets start empty). Only the host can use them, and only in Classic games.
+- **Found lobbies accept the server's extension offer** (`ExtendFoundLobby`, on by default): when the server offers the host more time for a lobby that Find GL found, it is accepted automatically, the same as pressing the game's own extend button. See "Not possible" below.
+- **Test mode for Find GL** (`SimulateForTesting`, `SimulateFoundAtAttempt`): runs the search loop without making lobbies or playing games, so the attempt counter, the waits and the found message can be checked without earning XP or using the servers.
+
+### Changed
+
+- **Find GL waits 2 seconds between attempts** (setting `SecondsBetweenAttempts`, never below 2), counted from when the previous attempt is fully finished and back on the main menu. The 35 second game and the XP screen check are unchanged.
+- **Find GL has no attempt limit.** It keeps searching until it finds a glitched lobby or you stop it (STOP or F8). `MaxAttempts` is gone. When something fails it waits longer before the next try, 5, 15, 30 and then 60 seconds, and it gives up after 6 failures in a row.
+- **Find GL status panel placement.** It sits where the game has no buttons or titles: in the middle of the top bar in the menus and on the win/lose and XP screens (it used to cover the top of "Victory" and "GAME COMPLETE"), and slightly lower in the lobby so it no longer touches the map button.
+- **The Find GL button says "Stop searching" while a search runs**, and "Find GL" again when it stops.
+- The game shows `EvenBAU` version `1.13.0`.
+
+### Not possible
+
+- **Keeping a found lobby open past 10 minutes.** The limit is enforced by Innersloth's server. The game's only supported way to get more time is the server's extension offer, which is now accepted automatically. In the test (a found lobby with only the host in it) the server never made that offer: at 1 minute left the game showed "Lobby will close in 58s" and at 0:00 the server closed it with "The server closed the room due to inactivity". Nothing on the client can change that, and the lobby timer is not faked. The 10 minutes do start again after a game is played in the lobby. See [`docs/GLITCHED-LOBBIES.md`](docs/GLITCHED-LOBBIES.md).
+
+### Tested and not tested
+
+- **Presets, tested in the game:** placement under the preset cards, right-click menu (also at the right edge of the window), saving game settings and role settings, applying them (# Impostors 3 back to 2; Scientist count 1 back to 3), the WARNING popup and Go Back, the game's own CORE SETTINGS popup still working, rename with a 20+ character name containing `<` and `>` (cut to 16, symbols dropped), an empty name refused, Esc cancelling a rename and closing the menu without closing the settings window, reset with confirmation, persistence after a game restart, and Esc closing the settings window normally afterwards. No errors in the log.
+- **Find GL, tested in the game:** a 25 attempt test run (`SimulateForTesting`): every wait between attempts measured 2.0 to 2.1 seconds, the run went past attempt 20, two failures in a row waited 5 and then 15 seconds, and the search ended at the found attempt with nothing after it. STOP and F8 stopped it while it was making a lobby and while it was waiting after a failure. One real attempt with `PretendGlitched`: XP screen, verdict, back into the same lobby, green panel, notification and chat message, no further attempts, and the lobby kept until the server closed it at 10 minutes.
+- **Not tested:** the presets as a non-host (the Game Presets tab is already locked for non-hosts by Better Among Us, and every preset action checks for host again), the presets in a Hide n Seek lobby (they are switched off there), other screen resolutions and aspect ratios (everything is placed from the game's own panels and cards, not fixed positions, but it was only seen at the author's resolution), the new panel position on the XP screen (it uses the same position that was checked on the Create Game screen), whether the server offers an extension when other players are in the lobby, and a real glitched lobby.
+
 ## [1.12.0] - 2026-12-08
 
 ### Changed
