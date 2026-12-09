@@ -15,7 +15,7 @@ internal static class EvenBetter
     /// The version of Even BETTER Among Us in MAJOR.MINOR.PATCH format.
     /// Keep this the same as the VERSION file in the repository (tools/Make-Release.ps1 checks it).
     /// </summary>
-    internal const string VERSION_NUMBER = "1.12.0";
+    internal const string VERSION_NUMBER = "1.13.0";
 
     /// <summary>The version with a v prefix, for example v1.10.0.</summary>
     internal const string VERSION_STRING = "v" + VERSION_NUMBER;

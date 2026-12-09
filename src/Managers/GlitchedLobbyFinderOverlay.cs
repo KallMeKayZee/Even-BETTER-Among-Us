@@ -21,7 +21,10 @@ internal static class GlitchedLobbyFinderOverlay
     private const KeyCode StopKey = KeyCode.F8;
 
     // Layout, in camera units (the screen is 6 units tall)
-    private const float TopGap = 0.72f;
+    // Distance from the top of the screen in the lobby and in a game (under the lobby timer)
+    private const float TopGap = 0.86f;
+    // In the menus the panel sits in the empty middle of the game's top bar
+    private const float MenuTopGap = 0.08f;
     private const float PadX = 0.16f;
     private const float PadY = 0.1f;
     private const float HeaderLine = 0.17f;
@@ -54,6 +57,34 @@ internal static class GlitchedLobbyFinderOverlay
     private static Sprite? _rounded;
     private static bool _failedOnce;
     private static string _lastLayoutKey = "";
+
+    private enum Anchor { Game, Menu, EndScreen }
+    private static Anchor _anchor = Anchor.Game;
+    private static float _nextAnchorCheck;
+
+    // Where the panel goes depends on the screen, so it never covers the game's own titles and buttons
+    private static Anchor CurrentAnchor()
+    {
+        if (Time.realtimeSinceStartup < _nextAnchorCheck)
+            return _anchor;
+
+        _nextAnchorCheck = Time.realtimeSinceStartup + 0.4f;
+        try
+        {
+            if (UnityEngine.Object.FindObjectOfType<EndGameManager>() != null)
+                _anchor = Anchor.EndScreen;
+            else if (UnityEngine.Object.FindObjectOfType<MainMenuManager>() != null)
+                _anchor = Anchor.Menu;
+            else
+                _anchor = Anchor.Game;
+        }
+        catch
+        {
+            _anchor = Anchor.Game;
+        }
+
+        return _anchor;
+    }
 
     /// <summary>
     /// Called every frame by the runner.
@@ -332,7 +363,8 @@ internal static class GlitchedLobbyFinderOverlay
         if (_header == null || _status == null || _buttonText == null || _border == null || _fill == null || _button == null)
             return;
 
-        string key = _header.text + "|" + _status.text + "|" + _buttonText.text + "|" + Screen.width + "x" + Screen.height;
+        var anchor = CurrentAnchor();
+        string key = _header.text + "|" + _status.text + "|" + _buttonText.text + "|" + Screen.width + "x" + Screen.height + "|" + anchor;
         if (key == _lastLayoutKey)
             return;
         _lastLayoutKey = key;
@@ -344,15 +376,33 @@ internal static class GlitchedLobbyFinderOverlay
         float width = PadX + textWidth + (hasButton ? ButtonGap + buttonWidth : 0f) + PadX;
         float height = PadY + HeaderLine + LineGap + StatusLine + PadY;
 
-        float top = HalfHeight - TopGap;
-        float centerY = top - height / 2f;
-        float left = -width / 2f;
+        float halfScreenWidth = HalfHeight * Mathf.Max(0.5f, (float)Screen.width / Mathf.Max(1, Screen.height));
+        float top;
+        float cx;
+        switch (anchor)
+        {
+            case Anchor.EndScreen:
+                top = HalfHeight - MenuTopGap;
+                cx = 0f;
+                break;
+            case Anchor.Menu:
+                top = HalfHeight - MenuTopGap;
+                cx = 0f;
+                break;
+            default:
+                top = HalfHeight - TopGap;
+                cx = 0f;
+                break;
+        }
 
-        _border.transform.localPosition = new Vector3(0f, centerY, 0.3f);
+        float centerY = top - height / 2f;
+        float left = cx - width / 2f;
+
+        _border.transform.localPosition = new Vector3(cx, centerY, 0.3f);
         _border.size = new Vector2(width, height);
         _border.color = Found ? BorderGreen : BorderGrey;
 
-        _fill.transform.localPosition = new Vector3(0f, centerY, 0.2f);
+        _fill.transform.localPosition = new Vector3(cx, centerY, 0.2f);
         _fill.size = new Vector2(width - Border * 2f, height - Border * 2f);
         _fill.color = Fill;
 
@@ -363,7 +413,7 @@ internal static class GlitchedLobbyFinderOverlay
         _buttonText.gameObject.SetActive(hasButton);
         if (hasButton)
         {
-            float buttonX = width / 2f - PadX - buttonWidth / 2f;
+            float buttonX = cx + width / 2f - PadX - buttonWidth / 2f;
             _button.transform.localPosition = new Vector3(buttonX, centerY, 0.1f);
             _button.size = new Vector2(buttonWidth, ButtonHeight);
             _button.color = Found ? OkGrey : StopRed;

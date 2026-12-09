@@ -71,7 +71,11 @@ internal static partial class GlitchedLobbyFinder
 {
     internal const string FindButtonName = "BAU_FindGL";
     private const string Tag = "GLFinder";
-    private const int MaxFailuresInARow = 3;
+    // Failed lobby creations or games in a row before the search gives up (the servers are probably down)
+    private const int MaxFailuresInARow = 6;
+
+    // Seconds to wait after the 1st, 2nd, 3rd... failure in a row before trying again
+    private static readonly float[] FailureBackoff = { 5f, 15f, 30f, 60f, 60f };
 
     // How long the verdict stays on the XP screen before the next attempt
     private const float VerdictSeconds = 4f;
@@ -81,7 +85,6 @@ internal static partial class GlitchedLobbyFinder
     private static GameObject? _runnerObject;
 
     private static int _attempt;
-    private static int _maxAttempts;
     private static int _failStreak;
     private static int _inconclusiveStreak;
     private static bool _ok;
@@ -157,7 +160,7 @@ internal static partial class GlitchedLobbyFinder
         Running = true;
         _runInBackground = Application.runInBackground;
         Application.runInBackground = true;
-        _routine = Run();
+        _routine = GlitchedLobbyFinderConfig.SimulateForTesting ? RunSimulation() : Run();
 
         Log("Started from the Create Game screen.");
     }
@@ -242,12 +245,12 @@ internal static partial class GlitchedLobbyFinder
 
     private static IEnumerator<FinderWait> Run()
     {
-        _maxAttempts = GlitchedLobbyFinderConfig.MaxAttempts;
-        Log($"Settings: region={GlitchedLobbyFinderConfig.Region}, maxAttempts={_maxAttempts}, " +
-            $"game={GlitchedLobbyFinderConfig.GameSeconds}s, delay={GlitchedLobbyFinderConfig.DelaySeconds}s, " +
-            $"pretendGlitched={GlitchedLobbyFinderConfig.PretendGlitched}");
+        Log($"Settings: region={GlitchedLobbyFinderConfig.Region}, no attempt limit, " +
+            $"game={GlitchedLobbyFinderConfig.GameSeconds}s, between attempts={GlitchedLobbyFinderConfig.SecondsBetweenAttempts}s, " +
+            $"extendFoundLobby={GlitchedLobbyFinderConfig.ExtendFoundLobby}, pretendGlitched={GlitchedLobbyFinderConfig.PretendGlitched}");
 
-        for (_attempt = 1; _attempt <= _maxAttempts; _attempt++)
+        // No attempt limit: it runs until a glitched lobby is found, you stop it, or something keeps failing
+        for (_attempt = 1; ; _attempt++)
         {
             _code = null;
             SetHead();
@@ -277,7 +280,7 @@ internal static partial class GlitchedLobbyFinder
                     yield break;
 
                 foreach (var w in Leave()) yield return w;
-                foreach (var w in Pause()) yield return w;
+                foreach (var w in Backoff()) yield return w;
                 continue;
             }
 
@@ -296,7 +299,7 @@ internal static partial class GlitchedLobbyFinder
                     yield break;
 
                 foreach (var w in Leave()) yield return w;
-                foreach (var w in Pause()) yield return w;
+                foreach (var w in Backoff()) yield return w;
                 continue;
             }
 
@@ -321,9 +324,9 @@ internal static partial class GlitchedLobbyFinder
             if (verdict == FinderVerdict.Inconclusive)
             {
                 _inconclusiveStreak++;
-                if (_inconclusiveStreak >= 2)
+                if (_inconclusiveStreak >= 3)
                 {
-                    Fail($"could not read the level twice in a row ({detail})");
+                    Fail($"could not read the level 3 times in a row ({detail})");
                     yield break;
                 }
             }
@@ -338,16 +341,13 @@ internal static partial class GlitchedLobbyFinder
             foreach (var w in Leave()) yield return w;
             foreach (var w in Pause()) yield return w;
         }
-
-        Finish($"No glitched lobby in {_maxAttempts} attempts.", restoreRegion: true);
-        Log($"No glitched lobby after {_maxAttempts} attempts.");
     }
 
     private static void SetHead()
     {
         Head = _code == null
-            ? $"Attempt {_attempt} of {_maxAttempts}"
-            : $"Attempt {_attempt} of {_maxAttempts} · {_code}";
+            ? $"Attempt {_attempt}"
+            : $"Attempt {_attempt} · {_code}";
     }
 
     private static void ShowVerdict(FinderVerdict verdict, string summary)
@@ -379,16 +379,35 @@ internal static partial class GlitchedLobbyFinder
         return true;
     }
 
+    /// <summary>
+    /// The short wait between two finished attempts.
+    /// </summary>
     private static IEnumerable<FinderWait> Pause()
     {
-        float seconds = GlitchedLobbyFinderConfig.DelaySeconds;
+        foreach (var w in Countdown(GlitchedLobbyFinderConfig.SecondsBetweenAttempts, "Next lobby in")) yield return w;
+    }
+
+    /// <summary>
+    /// A longer wait after a failure, growing with every failure in a row, so a server problem is not hammered.
+    /// </summary>
+    private static IEnumerable<FinderWait> Backoff()
+    {
+        int index = Mathf.Clamp(_failStreak - 1, 0, FailureBackoff.Length - 1);
+        float seconds = Math.Max(FailureBackoff[index], GlitchedLobbyFinderConfig.SecondsBetweenAttempts);
+        Log($"Waiting {seconds}s after {_failStreak} failure(s) in a row.");
+        foreach (var w in Countdown(seconds, "Something failed, retrying in")) yield return w;
+    }
+
+    private static IEnumerable<FinderWait> Countdown(float seconds, string label)
+    {
         float until = Time.realtimeSinceStartup + seconds;
         StatusVerdict = null;
+        Log($"Attempt {_attempt}: {label} {seconds:0.#}s (t={Time.realtimeSinceStartup:0.00}s).");
         while (Time.realtimeSinceStartup < until)
         {
             int left = Mathf.CeilToInt(until - Time.realtimeSinceStartup);
-            SetStatus($"Next lobby in {left}s", false);
-            yield return FinderWait.Seconds(0.25f);
+            SetStatus($"{label} {left}s", false);
+            yield return FinderWait.Seconds(0.1f);
         }
     }
 

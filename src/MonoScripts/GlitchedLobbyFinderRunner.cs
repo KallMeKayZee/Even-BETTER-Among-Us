@@ -15,5 +15,6 @@ internal sealed class GlitchedLobbyFinderRunner : MonoBehaviour
     {
         GlitchedLobbyFinder.Tick();
         GlitchedLobbyFinderOverlay.Update();
+        BetterAmongUs.Patches.Gameplay.UI.FindGlButtonPatch.RefreshLabel();
     }
 }
