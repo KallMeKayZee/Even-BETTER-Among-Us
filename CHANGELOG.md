@@ -10,6 +10,33 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.14.0] - 2026-12-09
+
+### Added
+
+- **Auto Farm.** A button on the Create Game screen, just above CREATE GAME (where Find GL was), that levels you up in private solo lobbies one match after another. See [`docs/AUTO-FARM.md`](docs/AUTO-FARM.md).
+  - **The menu.** Pressing Auto Farm opens a window made from the game's own look: the buttons, font and click and hover sounds of the game's Create Game button, its panel colours and its green hover highlight. It has a **Level Farm** tab (start, progress, results, the kill estimate, learning and loop settings, with check boxes, sliders and − / + numbers like the game's settings) and a **Settings** tab (custom server IP and port, DTLS, region). Drag its top bar to move it; it comes back where you left it. **Del** shows and hides it anywhere once Auto Farm has been pressed. Clicks on the menu never reach the game's buttons under it.
+  - **The loop.** START hides the menu and runs: a private lobby on the custom server, a solo game with the game ending switched off, self kills until the match's kill target is reached, an impostor win after at least 30 seconds (shorter matches earn no XP), the XP result, then the next lobby (or Play Again in the same lobby, if chosen). Failures are retried after 5, 15, 30 and 60 seconds; 6 in a row stop it.
+  - **The estimate learns.** The game's own "levelled up" flag decides: a level-up proves the kill count, and the next match tries 3% fewer; a miss goes back to the fewest count that worked. The starting values come from real matches (89,320 kills gave 103 XP and a level-up; 20,000 kills gave 28 XP). The game's "XP required" and "old XP" numbers are not used: in these lobbies they are wrong (the game reported 17,444 required right after a 100 XP level-up), so "XP to level up" is only ever set by you.
+  - **While it runs** a red **STOP** button sits in the bottom left with a line saying what the farm is doing, and in the game the task bar shows the farm instead of tasks ("AUTO FARM 62 / 100 XP"). STOP ends the farm, leaves the lobby or game and goes back to the main menu, and Del stays off until Auto Farm is pressed again.
+  - The custom server and region are only used while the farm runs; your normal lobbies and region are not changed. Settings are in the menu and in the BepInEx config, section `AutoFarm`.
+
+### Removed
+
+- **Find GL** (the glitched lobby search of 1.11.0 to 1.13.0), its status panel and its automatic lobby extension. The Auto Farm creates its lobbies on a server where they already behave that way. The `GlitchedLobbyFinder` config section is no longer read.
+
+### Changed
+
+- The glitched lobby page is replaced by [`docs/AUTO-FARM.md`](docs/AUTO-FARM.md) (the old page now points there). The game shows `EvenBAU` version `1.14.0`.
+
+### Tested and not tested
+
+- **Tested in the game (Steam, 1389×868 window):** the Auto Farm button above CREATE GAME, the menu opening with the game's button look, font and sounds, both tabs, dragging the top bar, Del hiding and showing the menu in the place it was moved to, and the settings (custom server 156.59.199.226:22223, region, steppers, sliders, check boxes) surviving a game restart.
+- **Two full matches with START:** the menu hid, a private lobby was made on the custom server (the log shows the official address swapped for 156.59.199.226:22223), the game started on its own, the farm ran, the task bar showed "AUTO FARM 10 / 100 XP" with a filling bar, the game ended as an impostor win after about 3 minutes, and the next lobby was made on the custom server. Match 1: 89,320 kills, +103 XP, level up, next match set to 86,640 (3% fewer). Match 2: 86,640 kills, +119 XP, no level up, so the farm went back to 89,320 and stopped trying fewer. No errors in the log.
+- **STOP during a running game** left the game, went back to the main menu, removed the STOP button, and Del no longer opened the menu.
+- **Fixed during testing:** text in the menu was drawn under its panels (labels, the title and the values of the steppers and text fields were unreadable), the menu covered almost the whole screen (now about 80% of the height), the task bar text replaced the task panel's "Tasks" tab instead of "TOTAL TASKS COMPLETED", the STOP button was dark grey instead of red, and the farm learned a wrong "XP to level up" (8,173) from the game's XP report. A stored value above 1,000 is now ignored and 100 is used.
+- **Not tested:** Play Again in the same lobby, Stop after matches, Force DTLS, the Europe and Asia regions, a failure streak reaching 6 (only single retries were seen in earlier Sicko testing), other screen resolutions and aspect ratios, and the menu in a lobby that has other players. The rest of Better Among Us was only checked in passing (menus, lobby, game HUD, log).
+
 ## [1.13.0] - 2026-12-08
 
 ### Added
@@ -279,7 +306,11 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.14.0
+[1.13.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.13.0
+[1.12.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.12.0
+[1.11.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.11.0
 [1.10.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.10.0
 [1.9.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.9.1
 [1.9.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.9.0
