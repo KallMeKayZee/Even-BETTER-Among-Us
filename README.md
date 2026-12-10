@@ -4,7 +4,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.14.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.15.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -76,12 +76,21 @@ Already have BepInEx or BetterAmongUs installed? You can also just copy the two 
 
 The bundled files are the unchanged [BetterAmongUs v1.3.4 release](https://github.com/D1GQ/BetterAmongUs/releases/tag/v1.3.4) for Steam, Epic Games and Microsoft Store (64 bit), see [`vendor/`](vendor) and `THIRD-PARTY-NOTICES.txt` in the zip. The Itch.io build of the original (32 bit), Linux and Steam Deck are not covered.
 
+### Turning EBAU off and on
+
+The installer puts an `EBAU Switch` folder in your Among Us folder. Close Among Us first, then:
+
+- **`EBAU OFF.bat`** moves every EBAU file (`BepInEx`, `dotnet`, `Better_Data`, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `changelog.txt`, `steam_appid.txt`) into `EBAU Isolated` inside the Among Us folder. The game then starts vanilla, and you can install and test another mod without EBAU in the way.
+- **`EBAU ON.bat`** moves them back, with your settings. If another mod left files with the same names (its own `BepInEx`, for example), they are moved to `Other Mods Isolated\<date and time>` first, never overwritten.
+
+Nothing is deleted, and if a file can't be moved (because the game is still open, for example) everything is put back as it was. From a terminal the same is `ebau.cmd on`, `ebau.cmd off` and `ebau.cmd status` in that folder. Install updates while EBAU is on: the installer stops and says so when it is off.
+
 To go back to the original, put the original `BetterAmongUs.dll` back (the installer saves your old one as `BetterAmongUs.dll.backup`) and delete `CustomRoleTimers.dll`.
 > **Careful with BAU's in-game updater.** It still checks the original BetterAmongUs repository. If the original ever publishes a new version and the update button appears in the main menu, pressing it would replace this build with the original. Update from this repository's Releases page instead.
 
 ## Versions and updates
 
-Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.14.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.15.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Building from source
 

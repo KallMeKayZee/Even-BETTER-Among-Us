@@ -98,6 +98,9 @@ $plugins = Join-Path $game 'BepInEx\plugins'
 Copy-Item $bau (Join-Path $plugins 'BetterAmongUs.dll') -Force
 Copy-Item $crt (Join-Path $plugins 'CustomRoleTimers.dll') -Force
 
+# The EBAU ON / OFF switch goes into the game folder too, in its own folder that it never moves
+Copy-Item (Join-Path $root 'tools\EBAU-Switch') (Join-Path $game 'EBAU Switch') -Recurse
+
 # 3. Installer, license, notices, readme
 Copy-Item (Join-Path $root 'tools\Install-EvenBetter.ps1') $pkg
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $pkg 'LICENSE')
@@ -128,6 +131,11 @@ Install (Steam, Epic Games or Microsoft Store, Windows)
 Step-by-step guides for Steam, Epic Games and the Microsoft Store (Xbox app) are in the install-guides
 folder of this zip: steam.md, epic-games.md and microsoft-store.md.
 
+Turning EBAU off and on
+  The installer also puts an "EBAU Switch" folder in your Among Us folder. Double-click "EBAU OFF.bat" to
+  move every EBAU file into "EBAU Isolated" (Among Us then starts vanilla, or you can test another mod),
+  and "EBAU ON.bat" to move them back. Nothing is deleted. Close Among Us first.
+
 Already have BepInEx / BetterAmongUs? The same release page has BetterAmongUs.dll and CustomRoleTimers.dll
 as separate files. Copy both into <Among Us folder>\BepInEx\plugins.
 
@@ -135,6 +143,7 @@ Contents
   game-files\                                       BepInEx, .NET runtime, Doorstop and the plugins
   game-files\BepInEx\plugins\BetterAmongUs.dll      Even BETTER Among Us (the modified plugin)
   game-files\BepInEx\plugins\CustomRoleTimers.dll   custom timers and crew vision for the host
+  game-files\EBAU Switch\                          EBAU ON.bat and EBAU OFF.bat (turn the mod off without uninstalling)
   Install-EvenBetter.ps1                            installer
   install-guides\                                   step by step guides for each store
   BetterAmongUs-original-changelog.txt              changelog of the original BetterAmongUs v$upstreamVersion
