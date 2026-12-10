@@ -1,10 +1,14 @@
 ﻿# Even BETTER Among Us
 
+[![Join the Discord](https://img.shields.io/badge/Discord-Join%20the%20EBAU%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/Kbn5WJqfwt)
+
+**💬 Join the community: [discord.gg/Kbn5WJqfwt](https://discord.gg/Kbn5WJqfwt)** for downloads, help, bug reports, suggestions, glitched lobbies and development updates. The first 100 members get the exclusive 🏅 First 100 role and priority on their suggestions.
+
 A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BAU) for Among Us on PC. It keeps everything BAU does and adds more outfit presets with pages, an Auto Farm that levels you up in private solo lobbies, a Game Summary tab, a cleaner main menu, and a companion mod (**CustomRoleTimers**) that lets the host type exact cooldowns, durations and crewmate vision values.
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.16.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.17.1` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -132,7 +136,7 @@ BetterAmongUs is licensed under the **GNU General Public License v3.0**, so this
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues). Include your Among Us version, a screenshot if it's a visual problem, and the relevant part of `BepInEx/LogOutput.log`.
+Bug reports and ideas are welcome in [Issues](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) or on the [Discord server](https://discord.gg/Kbn5WJqfwt), where the report buttons in #report-here make a tracked post (staff can turn it into a GitHub issue). Include your Among Us version, a screenshot if it's a visual problem, and the relevant part of `BepInEx/LogOutput.log`.
 
 ## Disclaimer
 
