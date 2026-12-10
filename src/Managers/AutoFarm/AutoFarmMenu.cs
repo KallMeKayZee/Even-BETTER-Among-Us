@@ -258,28 +258,31 @@ internal static class AutoFarmMenu
     private static void BuildSettingsTab(Transform t, float y0)
     {
         float lx = -W / 2f + 0.3f;
-        const float lw = 5.4f;
+        const float lw = 3.85f;
+        float rx = 0.25f;
+        const float rw = 3.8f;
         float y = y0;
         var w = _settingsWidgets;
 
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.75f, "CUSTOM SERVER", bold: true, color: FarmUi.Yellow));
         y -= Row;
-        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.55f,
-            "<color=#A8A8B4>The farm creates its lobbies on this server, so every new lobby lands on the same one.</color>"));
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.55f, "<color=#A8A8B4>The farm makes its lobbies on this server, so</color>"));
+        y -= Row * 0.75f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.55f, "<color=#A8A8B4>every new lobby lands on the same one.</color>"));
         y -= Row;
-        w.Add(new FarmToggle(t, new Vector2(lx, y), lw, "Use custom server for farm lobbies", () => AutoFarmConfig.UseCustomServer,
+        w.Add(new FarmToggle(t, new Vector2(lx, y), lw, "Use custom server", () => AutoFarmConfig.UseCustomServer,
             v => AutoFarmConfig.UseCustomServer = v));
         y -= Row + 0.04f;
-        w.Add(new FarmTextField(t, new Vector2(lx, y), lw, "Server IP", 2.6f, () => AutoFarmConfig.ServerIp, v => AutoFarmConfig.ServerIp = v,
+        w.Add(new FarmTextField(t, new Vector2(lx, y), lw, "Server IP", 2.3f, () => AutoFarmConfig.ServerIp, v => AutoFarmConfig.ServerIp = v,
             c => char.IsLetterOrDigit(c) || c == '.' || c == '-' || c == ':', 64));
         y -= Row + 0.04f;
-        w.Add(new FarmTextField(t, new Vector2(lx, y), lw, "Server port", 1.3f, () => AutoFarmConfig.ServerPort.ToString(),
+        w.Add(new FarmTextField(t, new Vector2(lx, y), lw, "Server port", 1.2f, () => AutoFarmConfig.ServerPort.ToString(),
             v => { if (int.TryParse(v, out int p)) AutoFarmConfig.ServerPort = p; }, char.IsDigit, 5));
         y -= Row + 0.04f;
         w.Add(new FarmToggle(t, new Vector2(lx, y), lw, "Force DTLS", () => AutoFarmConfig.ForceDtls, v => AutoFarmConfig.ForceDtls = v));
         y -= Row + 0.04f;
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.75f, "Region"));
-        var region = new FarmButton(t, new Vector2(lx + lw - 1.25f, y), new Vector2(2.5f, 0.38f), "", NextRegion, 1.75f, false)
+        var region = new FarmButton(t, new Vector2(lx + lw - 1.1f, y), new Vector2(2.2f, 0.38f), "", NextRegion, 1.75f, false)
         {
             LabelSource = () => AutoFarmConfig.Region
         };
@@ -287,11 +290,33 @@ internal static class AutoFarmMenu
         y -= Row + 0.12f;
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.75f, "MENU", bold: true, color: FarmUi.Yellow));
         y -= Row;
-        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "<b>Del</b> shows or hides this menu while the farm runs. Click a number to type it."));
-        y -= Row;
-        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "Starting the farm hides it. <b>STOP</b> (bottom left) ends the farm and"));
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.5f, "<b>Del</b> shows or hides it while the farm runs."));
         y -= Row * 0.75f;
-        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "goes back to the main menu. Press <b>Auto Farm</b> on Create Game to use it again."));
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.5f, "Click a number to type it. <b>STOP</b> ends the farm."));
+
+        // Right column: running unattended
+        y = y0;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.75f, "RELIABILITY", bold: true, color: FarmUi.Yellow));
+        y -= Row;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.55f, "<color=#A8A8B4>For running unattended, for example overnight.</color>"));
+        y -= Row;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Raise kills after a miss", () => AutoFarmConfig.RaiseAfterMiss,
+            v => AutoFarmConfig.RaiseAfterMiss = v));
+        y -= Row + 0.04f;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Never stop on errors", () => AutoFarmConfig.RetryForever,
+            v => AutoFarmConfig.RetryForever = v));
+        y -= Row + 0.04f;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Resume after a game restart", () => AutoFarmConfig.ResumeAfterRestart,
+            v => AutoFarmConfig.ResumeAfterRestart = v));
+        y -= Row + 0.04f;
+        w.Add(new FarmSlider(t, new Vector2(rx, y), rw, "Hold each match", 32f, 300f, 4f, () => AutoFarmConfig.MinMatchSeconds,
+            v => AutoFarmConfig.MinMatchSeconds = Mathf.RoundToInt(v), v => $"{v:0}s"));
+        y -= Row + 0.04f;
+        w.Add(new FarmStepper(t, new Vector2(rx, y), rw, "Most kills", () => $"{AutoFarmConfig.MaxKills:N0}",
+            d => AutoFarmConfig.MaxKills += d * 10000,
+            v => { if (long.TryParse(v, out long n)) AutoFarmConfig.MaxKills = (int)Math.Clamp(n, 10000, 1000000); }));
+        y -= Row + 0.04f;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.5f, "<color=#A8A8B4>Every match is saved in Better_Data/AutoFarm.</color>"));
     }
 
     private static void BuildPlatformTab(Transform t, float y0)
