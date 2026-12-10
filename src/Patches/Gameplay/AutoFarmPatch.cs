@@ -77,6 +77,36 @@ internal static class AutoFarmPatch
     }
 
     // While farming, the task bar at the top shows the farm instead of tasks
+    // Platform spoof (as in SickoMenu): the platform data the game sends when it connects
+    [HarmonyPatch(typeof(PlatformSpecificData), nameof(PlatformSpecificData.Serialize))]
+    [HarmonyPrefix]
+    private static void PlatformSpecificData_Serialize_Prefix(PlatformSpecificData __instance, out PlatformSpoof.Saved? __state)
+    {
+        __state = null;
+        try
+        {
+            __state = PlatformSpoof.Apply(__instance);
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, Tag);
+        }
+    }
+
+    [HarmonyPatch(typeof(PlatformSpecificData), nameof(PlatformSpecificData.Serialize))]
+    [HarmonyPostfix]
+    private static void PlatformSpecificData_Serialize_Postfix(PlatformSpecificData __instance, PlatformSpoof.Saved? __state)
+    {
+        try
+        {
+            PlatformSpoof.Restore(__instance, __state);
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, Tag);
+        }
+    }
+
     [HarmonyPatch(typeof(ProgressTracker), nameof(ProgressTracker.FixedUpdate))]
     [HarmonyPrefix]
     private static bool ProgressTracker_FixedUpdate_Prefix(ProgressTracker __instance)

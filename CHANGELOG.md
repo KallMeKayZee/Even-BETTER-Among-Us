@@ -10,6 +10,35 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.16.0] - 2026-12-10
+
+### Added
+
+- **Platform spoof in the Auto Farm menu.** A new **PLATFORM** tab next to Level Farm and Settings does what SickoMenu's *Spoof Platform* does: it replaces the platform the game tells the server when it connects. With **PlayStation**, your own lobbies behave as glitched lobbies. See the Platform tab section of [`docs/AUTO-FARM.md`](docs/AUTO-FARM.md).
+  - Platforms: Epic Games, Steam, Mac, MS Store, itch.io, iOS, Android, Switch, Xbox and **PlayStation** (the default), picked with the arrows or by clicking the name.
+  - By default only the Auto Farm's lobbies get the spoofed platform. **Also in lobbies you make or join** uses it for every lobby.
+  - **Console ID:** PlayStation sends a PSN ID, Xbox and MS Store an Xbox ID. It is `0` by default, which is what SickoMenu sends. **Random ID instead of 0** sends a saved random ID instead, and **NEW RANDOM ID** makes new ones.
+  - **Spoof platform name** also replaces the platform (console account) name.
+  - Only the message to the server changes. The game's own platform data is put back right after it is written, so the version text and everything else still show your real platform. Each spoofed connection is written to the log.
+  - Settings are in the `AutoFarm` section of the config: `SpoofPlatform`, `SpoofPlatformTo`, `SpoofOutsideFarm`, `RandomConsoleId`, `PsnId`, `XboxId`, `SpoofPlatformName`, `PlatformName`.
+- **Type the numbers in the Auto Farm menu.** Click the number between − and + (**Kills per match**, **Kills while unknown**, **XP to level up**, **Stop after matches**) and type a value: the first digit replaces the old number, **Enter** or a click elsewhere saves, **Esc** cancels, Ctrl+V pastes. Hovering the number shows a box around it. Values are kept in their limits (kills per match 0 to 1,000,000, where 0 is "auto").
+
+### Fixed
+
+- **BetterAmongUs no longer checks your own platform data.** Its platform spoofer check (a PlayStation or Xbox with a too short ID) could look at your own client too, which would now flag and report you for your own spoof. It only checks other players.
+
+### Changed
+
+- **Del only works while the farm runs.** It shows and hides the Auto Farm menu during a farm and does nothing at any other time, even after Auto Farm was pressed. Outside a farm the menu opens with the **Auto Farm** button and closes with its **X**. The help text in the title bar and on the Settings tab says so.
+- **Kills per match is used whether learning is on or off.** Before, a count was only used with "Learn from each match's XP" on, so a count you set yourself was ignored with learning off. With learning on, each match's result still changes it afterwards.
+- The game shows `EvenBAU` version `1.16.0`.
+
+### Tested and not tested
+
+- **Platform spoof, tested in the game by the author:** the PLATFORM tab and spoofing to PlayStation work as intended (own lobbies behave as glitched lobbies).
+- **Built and checked here:** everything compiles (0 errors), passes the IL2CPP restriction check, and the game starts with EvenBAU 1.16.0 and no errors in the log.
+- **Not tested in the game:** typing the numbers, and Del being off outside a farm (both are small changes to the menu code, made after the author's test), Random ID, the platform name spoof, the platforms other than PlayStation, and joining another BetterAmongUs host's lobby while spoofing.
+
 ## [1.15.0] - 2026-12-10
 
 ### Added
@@ -326,7 +355,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.16.0
 [1.15.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.15.0
 [1.14.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.14.0
 [1.13.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.13.0

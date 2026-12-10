@@ -84,7 +84,7 @@ internal static class AutoFarm
     private static ProgressionManager.XpGrantResult? _xp;
     private static float _matchStart;
 
-    /// <summary>True after the Auto Farm button was pressed: Del opens and closes the menu.</summary>
+    /// <summary>True after the Auto Farm button was pressed: the menu can be shown (Del works only while the farm runs).</summary>
     internal static bool Armed { get; private set; }
 
     /// <summary>True while the loop runs.</summary>
@@ -158,7 +158,7 @@ internal static class AutoFarm
 
     /// <summary>
     /// The Stop button: stops the farm, leaves whatever lobby or game is open and goes back to the main menu.
-    /// The menu stays closed (Del does nothing) until the Auto Farm button is pressed again.
+    /// The menu stays closed until the Auto Farm button is pressed again.
     /// </summary>
     internal static void StopByUser()
     {

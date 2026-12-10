@@ -23,6 +23,21 @@ internal static class AutoFarmConfig
     private static readonly BAUConfigEntry<string> _region = new(Section, "Region", "North America",
         "Region selected while the Auto Farm creates lobbies (North America, Europe or Asia). Your own region comes back when it stops.");
 
+    // ---- Platform spoof ----
+    private static readonly BAUConfigEntry<bool> _spoofPlatform = new(Section, "SpoofPlatform", false,
+        "Tell the server you play on another platform. The game sends its platform when it connects, so a change applies to the next lobby.");
+    private static readonly BAUConfigEntry<string> _spoofPlatformTo = new(Section, "SpoofPlatformTo", "Playstation",
+        "Platform to send: StandaloneEpicPC, StandaloneSteamPC, StandaloneMac, StandaloneWin10, StandaloneItch, IPhone, Android, Switch, Xbox or Playstation.");
+    private static readonly BAUConfigEntry<bool> _spoofOutsideFarm = new(Section, "SpoofOutsideFarm", false,
+        "Also send the spoofed platform when you create or join lobbies yourself. Off: only the Auto Farm's lobbies use it.");
+    private static readonly BAUConfigEntry<bool> _randomConsoleId = new(Section, "RandomConsoleId", false,
+        "Off: send console ID 0 (what SickoMenu sends). On: send the saved random PSN or Xbox ID below.");
+    private static readonly BAUConfigEntry<ulong> _psnId = new(Section, "PsnId", 0UL, "Random PSN ID sent for PlayStation when RandomConsoleId is on.");
+    private static readonly BAUConfigEntry<ulong> _xboxId = new(Section, "XboxId", 0UL, "Random Xbox ID sent for Xbox and MS Store when RandomConsoleId is on.");
+    private static readonly BAUConfigEntry<bool> _spoofPlatformName = new(Section, "SpoofPlatformName", false,
+        "Also replace the platform name (the console account name) with the one below.");
+    private static readonly BAUConfigEntry<string> _platformName = new(Section, "PlatformName", "", "Platform name sent when SpoofPlatformName is on.");
+
     // ---- Estimate ----
     private static readonly BAUConfigEntry<float> _xpPerKill = new(Section, "XpPerKill", 0.00115f,
         "XP the game gives per kill, measured from the last match (only used for the estimate shown).");
@@ -65,6 +80,19 @@ internal static class AutoFarmConfig
     internal static bool ForceDtls { get => _forceDtls.Value; set => _forceDtls.Value = value; }
     internal static string Region { get => _region.Value; set => _region.Value = value; }
 
+    internal static bool SpoofPlatform { get => _spoofPlatform.Value; set => _spoofPlatform.Value = value; }
+    internal static Platforms SpoofPlatformTo
+    {
+        get => Enum.TryParse(_spoofPlatformTo.Value, true, out Platforms p) && p != Platforms.Unknown && Enum.IsDefined(p) ? p : Platforms.Playstation;
+        set => _spoofPlatformTo.Value = value.ToString();
+    }
+    internal static bool SpoofOutsideFarm { get => _spoofOutsideFarm.Value; set => _spoofOutsideFarm.Value = value; }
+    internal static bool RandomConsoleId { get => _randomConsoleId.Value; set => _randomConsoleId.Value = value; }
+    internal static ulong PsnId { get => _psnId.Value; set => _psnId.Value = value; }
+    internal static ulong XboxId { get => _xboxId.Value; set => _xboxId.Value = value; }
+    internal static bool SpoofPlatformName { get => _spoofPlatformName.Value; set => _spoofPlatformName.Value = value; }
+    internal static string PlatformName { get => _platformName.Value; set => _platformName.Value = value; }
+
     internal static float XpPerKill { get => Math.Max(0f, _xpPerKill.Value); set => _xpPerKill.Value = Math.Max(0f, value); }
     // A level takes about 100 XP here; anything far above that came from a bad game report (1.14.0 test builds learned 8173)
     internal const int MaxXpNeeded = 1000;
@@ -91,12 +119,13 @@ internal static class AutoFarmConfig
     internal static float MenuY { get => _menuY.Value; set => _menuY.Value = value; }
 
     /// <summary>
-    /// Kills to farm in the next match: the learned count when there is one, otherwise the estimate
+    /// Kills to farm in the next match: the kills per match count when there is one (learned or typed in,
+    /// used whether learning is on or off), otherwise the estimate
     /// (XP needed / XP per kill, plus the margin), otherwise the "while unknown" count.
     /// </summary>
     internal static int TargetKills()
     {
-        if (Learn && KillsPerMatch > 0)
+        if (KillsPerMatch > 0)
             return KillsPerMatch;
 
         if (XpPerKill > 0f && XpNeeded > 0)
