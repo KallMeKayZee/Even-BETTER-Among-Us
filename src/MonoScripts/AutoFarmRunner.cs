@@ -13,7 +13,19 @@ internal sealed class AutoFarmRunner : MonoBehaviour
 {
     private void Update()
     {
+        BetterAmongUs.Modules.HitchLog.Tick();
         AutoFarm.Tick();
         AutoFarmMenu.Update();
+    }
+
+    private void LateUpdate()
+    {
+        BetterAmongUs.Modules.HitchLog.LateTick();
+    }
+
+    // A normal quit (not a crash): the farm should not resume on the next start
+    private void OnApplicationQuit()
+    {
+        AutoFarm.OnQuit();
     }
 }

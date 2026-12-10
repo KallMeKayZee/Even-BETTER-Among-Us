@@ -49,11 +49,9 @@ internal static class OnlineButtonRacePatch
     {
         try
         {
-            if (_lastAnswer != true || __instance.Pointer == _handledMenu || _tries >= 3)
+            if (_lastAnswer != true || Time.realtimeSinceStartup < _nextTry)
                 return;
-
-            if (Time.realtimeSinceStartup < _nextTry)
-                return;
+            _nextTry = Time.realtimeSinceStartup + 0.5f;
 
             var eos = EOSManager.Instance;
             var button = __instance.PlayOnlineButton;
@@ -61,36 +59,57 @@ internal static class OnlineButtonRacePatch
                 return;
 
             // The Online button only matters while the Play screen is open
-            if (!button.gameObject.activeInHierarchy && !button.transform.parent.gameObject.activeInHierarchy)
+            if (!button.gameObject.activeInHierarchy)
                 return;
 
-            if (button.isActiveAndEnabled && button.enabled)
+            if (button.enabled)
             {
-                _handledMenu = __instance.Pointer;
-                BAUPlugin.Logger.Log("The Online button is on.", Tag, logConsole: false);
+                if (_handledMenu != __instance.Pointer)
+                {
+                    _handledMenu = __instance.Pointer;
+                    BAUPlugin.Logger.Log("The Online button is on.", Tag, logConsole: false);
+                }
                 return;
             }
 
+            // Off although the game allowed online play. First repeat the game's own answer (up to 3 times),
+            // then switch the startup-disabled buttons on directly. Keeps watching: the game can switch it
+            // off again after the first check.
             _tries++;
-            _nextTry = Time.realtimeSinceStartup + 1f;
-            BAUPlugin.Logger.Log($"The Online button is off although the game allowed online play, applying the game's answer again (try {_tries}).", Tag, logConsole: false);
-
-            _reapplying = true;
-            try
+            if (_tries <= 3)
             {
-                eos.IsAllowedOnline(true);
+                BAUPlugin.Logger.Log($"The Online button is off although the game allowed online play, applying the game's answer again (try {_tries}).", Tag, logConsole: false);
+                _reapplying = true;
+                try
+                {
+                    eos.IsAllowedOnline(true);
+                }
+                finally
+                {
+                    _reapplying = false;
+                }
             }
-            finally
+            else if (_tries <= 8)
             {
-                _reapplying = false;
+                BAUPlugin.Logger.Log("The Online button is still off, switching it on directly.", Tag, logConsole: false);
             }
 
             if (!button.enabled)
                 button.enabled = true;
+
+            var startupOff = __instance.disableOnStartup;
+            if (startupOff != null)
+            {
+                foreach (var b in startupOff)
+                {
+                    if (b != null && !b.enabled)
+                        b.enabled = true;
+                }
+            }
         }
         catch (Exception ex)
         {
-            _tries = 3;
+            _lastAnswer = null;
             BAUPlugin.Logger.Error(ex, Tag);
         }
     }

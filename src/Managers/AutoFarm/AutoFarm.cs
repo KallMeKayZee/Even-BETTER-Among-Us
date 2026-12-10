@@ -66,10 +66,12 @@ internal static class AutoFarm
 {
     private const string Tag = "AutoFarm";
     private const int MaxFailuresInARow = 6;
-    private static readonly float[] FailureBackoff = { 5f, 15f, 30f, 60f, 60f };
+    private static readonly float[] FailureBackoff = { 5f, 15f, 30f, 60f, 120f, 300f };
 
-    // The game only counts a match for XP when it lasted longer than 30 seconds
-    private const float MinGameSeconds = 32f;
+    // Seconds without a single kill packet going out before the match counts as stuck
+    private const float StallSeconds = 20f;
+    // Seconds before a resumed farm starts, so STOP can cancel it
+    private const float ResumeCountdown = 10f;
     // Kill packets per second (the same rate as the SickoMenu level farm)
     private const float PacketsPerSecond = 15f;
 
@@ -83,6 +85,14 @@ internal static class AutoFarm
     private static bool _gotEnd;
     private static ProgressionManager.XpGrantResult? _xp;
     private static float _matchStart;
+    private static float _matchSeconds;
+    private static bool _forceNewLobby;
+    private static bool _resuming;
+    private static bool _resumeChecked;
+    private static int _lastMissKills;
+    private static uint _lastMissXp;
+    private static int _flatRaises;
+    private static int _normalLobbiesInARow;
 
     /// <summary>True after the Auto Farm button was pressed: the menu can be shown (Del works only while the farm runs).</summary>
     internal static bool Armed { get; private set; }
@@ -123,7 +133,9 @@ internal static class AutoFarm
         Log("Armed from the Create Game screen.");
     }
 
-    internal static void Start()
+    internal static void Start() => Start(false);
+
+    private static void Start(bool resumed)
     {
         if (Running)
             return;
@@ -146,13 +158,22 @@ internal static class AutoFarm
         TargetKills = AutoFarmConfig.TargetKills();
         LastResult = "";
         _wait = null;
+        _forceNewLobby = false;
+        _resuming = resumed;
+        _lastMissKills = 0;
+        _lastMissXp = 0;
+        _flatRaises = 0;
+        _normalLobbiesInARow = 0;
         Running = true;
+        AutoFarmConfig.ResumePending = true;
         _runInBackground = Application.runInBackground;
         Application.runInBackground = true;
         _routine = Run();
         AutoFarmMenu.Hide();
 
-        Log($"Started. Server {(AutoFarmConfig.UseCustomServer ? $"{AutoFarmConfig.ServerIp}:{AutoFarmConfig.ServerPort} dtls={AutoFarmConfig.ForceDtls}" : "region default")}, " +
+        Log($"{(resumed ? "Resumed after a game restart" : "Started")}. Kills per match {AutoFarmConfig.KillsPerMatch}, learning {AutoFarmConfig.Learn}, raise after a miss {AutoFarmConfig.RaiseAfterMiss}, " +
+            $"platform spoof {(AutoFarmConfig.SpoofPlatform ? PlatformSpoof.NameOf(AutoFarmConfig.SpoofPlatformTo) : "off")}, hold matches {AutoFarmConfig.MinMatchSeconds}s.");
+        Log($"Server {(AutoFarmConfig.UseCustomServer ? $"{AutoFarmConfig.ServerIp}:{AutoFarmConfig.ServerPort} dtls={AutoFarmConfig.ForceDtls}" : "region default")}, " +
             $"region {AutoFarmConfig.Region}, target {TargetKills} kills, play again {AutoFarmConfig.PlayAgain}.");
     }
 
@@ -163,6 +184,7 @@ internal static class AutoFarm
     internal static void StopByUser()
     {
         bool wasRunning = Running;
+        AutoFarmConfig.ResumePending = false;
         Finish("Stopped by you.");
         Armed = false;
         AutoFarmMenu.Hide();
@@ -203,10 +225,47 @@ internal static class AutoFarm
     /// <summary>Stops on its own (finished, or something keeps failing) and shows the menu with the reason.</summary>
     private static void Fail(string message)
     {
+        AutoFarmConfig.ResumePending = false;
         Finish($"Stopped: {message}");
         BetterNotificationManager.Notify($"<b>Auto Farm stopped</b>: {message}", 8f);
         if (Armed)
             AutoFarmMenu.Show();
+    }
+
+    /// <summary>
+    /// Called when the main menu has loaded. If the game closed or crashed while the farm ran (and you did not
+    /// press STOP), the farm starts again after a short countdown that STOP cancels.
+    /// </summary>
+    internal static void OnMainMenu()
+    {
+        if (_resumeChecked)
+            return;
+        _resumeChecked = true;
+
+        if (Running || !AutoFarmConfig.ResumePending)
+            return;
+
+        if (!AutoFarmConfig.ResumeAfterRestart)
+        {
+            AutoFarmConfig.ResumePending = false;
+            return;
+        }
+
+        Log("The game closed while the farm ran, resuming it.");
+        EnsureRunner();
+        Armed = true;
+        Start(true);
+        BetterNotificationManager.Notify("<b>Auto Farm</b> resumes in 10 seconds (STOP cancels)", 8f);
+    }
+
+    /// <summary>The game is closing normally (not a crash): don't resume next time.</summary>
+    internal static void OnQuit()
+    {
+        if (Running)
+        {
+            Log("The game is closing while the farm runs.");
+            AutoFarmConfig.ResumePending = false;
+        }
     }
 
     internal static void EnsureRunner()
@@ -252,11 +311,29 @@ internal static class AutoFarm
 
     private static IEnumerator<FarmWait> Run()
     {
+        if (_resuming)
+        {
+            // After a restart: give STOP a moment, and let the sign-in finish
+            float until = Time.realtimeSinceStartup + ResumeCountdown;
+            while (Time.realtimeSinceStartup < until)
+            {
+                SetStatus($"Resuming after a game restart in {Mathf.CeilToInt(until - Time.realtimeSinceStartup)}s · STOP cancels", false);
+                yield return FarmWait.Seconds(0.2f);
+            }
+
+            var signIn = FarmWait.Until(SignedIn, 120f);
+            yield return signIn;
+            if (signIn.TimedOut)
+                Log("The sign-in did not finish within 2 minutes, trying anyway.");
+            _resuming = false;
+        }
+
         while (Running)
         {
             // 1. A lobby we host (the current one when Play Again brought us back, otherwise a new one)
-            if (!LobbyReady())
+            if (_forceNewLobby || !LobbyReady())
             {
+                _forceNewLobby = false;
                 foreach (var w in Leave()) yield return w;
                 if (!_ok)
                 {
@@ -277,8 +354,10 @@ internal static class AutoFarm
 
             if (!GameState.IsHost)
             {
-                Fail("you are not the host of this lobby");
-                yield break;
+                _forceNewLobby = true;
+                if (!CountFailure("you are not the host of this lobby")) yield break;
+                foreach (var w in Backoff()) yield return w;
+                continue;
             }
 
             // 2. Start the game and farm
@@ -286,6 +365,7 @@ internal static class AutoFarm
             if (!Running) yield break;
             if (!_ok)
             {
+                _forceNewLobby = true;
                 if (!CountFailure("the match did not finish normally")) yield break;
                 foreach (var w in Backoff()) yield return w;
                 continue;
@@ -373,7 +453,7 @@ internal static class AutoFarm
         if (players != 1)
         {
             BlockGameEnd = false;
-            Fail($"the farm needs you alone in the game ({players} players are in it)");
+            Log($"The farm needs you alone in the game ({players} players are in it), making a new lobby.");
             yield break;
         }
 
@@ -392,6 +472,7 @@ internal static class AutoFarm
         TargetKills = AutoFarmConfig.TargetKills();
         Farming = true;
         Log($"Farming {TargetKills} kills in lobby {GetCode()}.");
+        float lastProgress = Time.realtimeSinceStartup;
         while (KillsThisMatch < TargetKills)
         {
             if (!Running)
@@ -408,17 +489,38 @@ internal static class AutoFarm
                 yield break;
             }
 
-            KillsThisMatch += SendKillPacket();
+            int sent = SendKillPacket();
+            if (sent > 0)
+            {
+                KillsThisMatch += sent;
+                lastProgress = Time.realtimeSinceStartup;
+            }
+            else if (Time.realtimeSinceStartup - lastProgress > StallSeconds)
+            {
+                Log($"No kill packet could be sent for {StallSeconds:0}s ({KillsThisMatch} kills so far), giving up on this match.");
+                Farming = false;
+                BlockGameEnd = false;
+                yield break;
+            }
+
             SetStatus($"Farming · {KillsThisMatch:N0} / {TargetKills:N0} kills", false);
             yield return FarmWait.Seconds(1f / PacketsPerSecond);
         }
 
         Farming = false;
 
-        // A match shorter than 30 seconds earns nothing
-        while (Time.realtimeSinceStartup - _matchStart < MinGameSeconds)
+        // A match shorter than 30 seconds earns nothing; the setting can hold it longer
+        int hold = AutoFarmConfig.MinMatchSeconds;
+        while (Time.realtimeSinceStartup - _matchStart < hold)
         {
-            SetStatus("Letting the match pass 30 seconds", false);
+            if (!GameState.IsInGame)
+            {
+                Log("The game went away while holding the match.");
+                BlockGameEnd = false;
+                yield break;
+            }
+
+            SetStatus($"Holding the match until {hold}s ({Time.realtimeSinceStartup - _matchStart:0}s)", false);
             yield return FarmWait.Seconds(0.25f);
         }
 
@@ -444,6 +546,7 @@ internal static class AutoFarm
 
         AllowEnd = false;
         BlockGameEnd = false;
+        _matchSeconds = Time.realtimeSinceStartup - _matchStart;
 
         if (!_gotEnd)
         {
@@ -458,9 +561,14 @@ internal static class AutoFarm
 
         var xp = CurrentXp();
         if (xp != null)
+        {
             Learn(xp, KillsThisMatch);
+        }
         else
+        {
             Log("No XP result arrived.");
+            FarmRecord.Write(NewRecord(KillsThisMatch, "no XP result"));
+        }
 
         // Give the end screen a moment before leaving
         yield return FarmWait.Seconds(3f);
@@ -535,16 +643,28 @@ internal static class AutoFarm
         }
     }
 
+    // Level-ups in a row before trying fewer kills, and how far above the highest failed count to stay
+    private const int TryFewerAfterLevelUps = 3;
+    private const double FloorMargin = 1.08;
+
     /// <summary>
-    /// Learns from the match: a level-up proves the kill count was enough (then it tries a few percent fewer),
-    /// no level-up goes back to the fewest count that worked, or farms 50% more when nothing has worked yet.
-    /// Only the game's own LevelledUp flag is trusted; in these lobbies the level numbers it reports are not real.
+    /// Learns from the match and picks the next kill count.
+    /// <para>No level-up in a glitched lobby: the next match gets more kills, in proportion to the XP that was
+    /// missing (at least 8% more, at most 60%), so the farm never repeats a count that falls short. This also
+    /// works with learning off. If more kills stop giving more XP, it stops raising.</para>
+    /// <para>Level-up (learning on): the count is kept. Only after 3 level-ups in a row does it try a few
+    /// percent fewer, and never closer than 8% above the highest count that ever fell short.</para>
+    /// <para>A lobby that is not glitched (a level-up there needs thousands of XP) teaches nothing.</para>
     /// </summary>
     private static void Learn(ProgressionManager.XpGrantResult xp, int kills)
     {
         uint granted = xp.GrantedXp;
         bool levelledUp = xp.LevelledUp;
-        Log($"XP result: +{granted} XP for {kills} kills, levelledUp={levelledUp}, required={xp.XpRequiredToLevelUp}, oldXp={xp.OldXpAmount}.");
+        long needed = xp.XpRequiredToLevelUp > xp.OldXpAmount ? (long)xp.XpRequiredToLevelUp - xp.OldXpAmount : 0;
+        bool normalLobby = !levelledUp && needed > AutoFarmConfig.MaxXpNeeded;
+
+        Log($"XP result: +{granted} XP for {kills} kills in {_matchSeconds:0}s, levelledUp={levelledUp}, required={xp.XpRequiredToLevelUp}, oldXp={xp.OldXpAmount}, " +
+            $"level {xp.OldLevel} -> {xp.NewLevel}{(normalLobby ? " (not a glitched lobby)" : "")}.");
 
         if (levelledUp)
             LevelUps++;
@@ -552,40 +672,136 @@ internal static class AutoFarm
         LastResult = $"+{granted} XP for {kills:N0} kills · {(levelledUp ? "<color=#3EE07A>level up</color>" : "<color=#FF6B6B>no level up</color>")}";
         BetterNotificationManager.Notify($"<b>Auto Farm</b> match {Matches + 1}: +{granted} XP{(levelledUp ? " · level up!" : "")}", 5f);
 
-        if (!AutoFarmConfig.Learn || kills <= 0)
-            return;
-
-        if (granted > 0)
-            AutoFarmConfig.XpPerKill = granted / (float)kills;
-
-        // XpRequiredToLevelUp and OldXpAmount are not learned from: in these lobbies the game reports
-        // numbers like 17444 / 9271 right after a 100 XP level-up. Only the LevelledUp flag is trusted.
-
-        if (levelledUp)
+        string note = "";
+        if (kills <= 0)
         {
-            if (AutoFarmConfig.FewestGoodKills == 0 || kills < AutoFarmConfig.FewestGoodKills)
-                AutoFarmConfig.FewestGoodKills = kills;
-
-            int next = kills;
-            if (AutoFarmConfig.TryFewer)
-                next = Math.Max(1000, kills * (100 - AutoFarmConfig.TryFewerPercent) / 100);
-            AutoFarmConfig.KillsPerMatch = next;
+            note = "no kills";
         }
-        else if (AutoFarmConfig.FewestGoodKills > 0)
+        else if (normalLobby)
         {
-            // Went too low: settle on the fewest count that worked
-            AutoFarmConfig.KillsPerMatch = AutoFarmConfig.FewestGoodKills;
-            AutoFarmConfig.TryFewer = false;
+            _normalLobbiesInARow++;
+            note = "not a glitched lobby, kill count unchanged";
+            Log($"This lobby was not glitched (a level-up needs {needed} XP here), the kill count stays {AutoFarmConfig.TargetKills()}.");
+            if (_normalLobbiesInARow == 3)
+                BetterNotificationManager.Notify("<b>Auto Farm</b>: 3 lobbies in a row were not glitched. Is the platform spoof on?", 10f);
         }
         else
         {
-            int byRate = AutoFarmConfig.XpPerKill > 0f
-                ? (int)Math.Ceiling(AutoFarmConfig.XpNeeded / (double)AutoFarmConfig.XpPerKill * 1.1)
-                : 0;
-            AutoFarmConfig.KillsPerMatch = Math.Clamp(Math.Max(kills * 3 / 2, byRate), 1000, 1000000);
+            _normalLobbiesInARow = 0;
+            if (granted > 0)
+                AutoFarmConfig.XpPerKill = granted / (float)kills;
+
+            if (levelledUp)
+                note = LearnFromLevelUp(kills);
+            else
+                note = LearnFromMiss(kills, granted, needed);
         }
 
-        Log($"Next match: {AutoFarmConfig.KillsPerMatch} kills (fewest that levelled up {AutoFarmConfig.FewestGoodKills}, try fewer {AutoFarmConfig.TryFewer}).");
+        int next = AutoFarmConfig.TargetKills();
+        Log($"Next match: {next} kills ({note}; highest count that missed {AutoFarmConfig.FailFloor}, level-ups in a row {AutoFarmConfig.LevelUpStreak}).");
+
+        var record = NewRecord(kills, note);
+        record.GrantedXp = granted.ToString();
+        record.OldXp = xp.OldXpAmount.ToString();
+        record.Required = xp.XpRequiredToLevelUp.ToString();
+        record.OldLevel = xp.OldLevel.ToString();
+        record.NewLevel = xp.NewLevel.ToString();
+        record.LevelledUp = levelledUp ? "yes" : "no";
+        record.NextKills = next;
+        FarmRecord.Write(record);
+    }
+
+    private static string LearnFromLevelUp(int kills)
+    {
+        if (AutoFarmConfig.FewestGoodKills == 0 || kills < AutoFarmConfig.FewestGoodKills)
+            AutoFarmConfig.FewestGoodKills = kills;
+
+        if (!AutoFarmConfig.Learn)
+            return "level up, learning off: count kept";
+
+        int streak = AutoFarmConfig.LevelUpStreak + 1;
+        // Keep the target, not the kills actually sent: the last packet overshoots it by up to ~40 kills,
+        // and saving that would make the count creep up a little after every level-up
+        if (AutoFarmConfig.KillsPerMatch <= 0)
+            AutoFarmConfig.KillsPerMatch = RoundUp(kills);
+
+        if (!AutoFarmConfig.TryFewer || streak < TryFewerAfterLevelUps)
+        {
+            AutoFarmConfig.LevelUpStreak = streak;
+            return $"level up {streak} in a row, count kept";
+        }
+
+        int candidate = RoundUp(kills * (100 - AutoFarmConfig.TryFewerPercent) / 100.0);
+        int floor = AutoFarmConfig.FailFloor > 0 ? RoundUp(AutoFarmConfig.FailFloor * FloorMargin) : 1000;
+        if (candidate < floor)
+        {
+            AutoFarmConfig.LevelUpStreak = streak;
+            return $"level up, already near the lowest safe count ({floor})";
+        }
+
+        AutoFarmConfig.KillsPerMatch = candidate;
+        AutoFarmConfig.LevelUpStreak = 0;
+        return $"{streak} level-ups in a row, trying {AutoFarmConfig.TryFewerPercent}% fewer";
+    }
+
+    private static string LearnFromMiss(int kills, uint granted, long needed)
+    {
+        AutoFarmConfig.LevelUpStreak = 0;
+        AutoFarmConfig.FailFloor = Math.Max(AutoFarmConfig.FailFloor, kills);
+
+        if (!AutoFarmConfig.Learn && !AutoFarmConfig.RaiseAfterMiss)
+            return "no level up, raising is off: count kept";
+
+        // More kills that brought no more XP: XP has stopped growing with kills
+        if (_lastMissKills > 0 && kills >= _lastMissKills * 1.05 && granted <= _lastMissXp)
+            _flatRaises++;
+        else if (granted > _lastMissXp)
+            _flatRaises = 0;
+        _lastMissKills = kills;
+        _lastMissXp = granted;
+
+        if (_flatRaises >= 2)
+        {
+            AutoFarmConfig.KillsPerMatch = kills;
+            if (_flatRaises == 2)
+                BetterNotificationManager.Notify($"<b>Auto Farm</b>: more kills no longer give more XP (about {granted} XP). Kept {kills:N0} kills.", 10f);
+            return $"more kills gave no more XP ({granted}), count kept";
+        }
+
+        double target = needed > 0 ? needed : AutoFarmConfig.XpNeeded;
+        double factor = granted > 0 ? target / granted * 1.06 : 1.5;
+        factor = Math.Clamp(factor, 1.08, 1.6);
+        int next = Math.Min(RoundUp(kills * factor), AutoFarmConfig.MaxKills);
+        AutoFarmConfig.KillsPerMatch = Math.Max(next, kills);
+        return next >= AutoFarmConfig.MaxKills
+            ? $"no level up ({granted}/{target:0} XP), at the most kills allowed ({AutoFarmConfig.MaxKills})"
+            : $"no level up ({granted}/{target:0} XP), {(factor - 1) * 100:0}% more kills";
+    }
+
+    private static int RoundUp(double kills) => (int)Math.Ceiling(kills / 1000.0) * 1000;
+
+    private static FarmRecord.Match NewRecord(int kills, string note) => new()
+    {
+        Number = Matches + 1,
+        Lobby = GetCode() is string code ? code : "-",
+        Server = AutoFarmConfig.UseCustomServer ? $"{AutoFarmConfig.ServerIp}:{AutoFarmConfig.ServerPort}" : RegionName(ServerManager.Instance != null ? ServerManager.Instance.CurrentRegion : null),
+        Platform = AutoFarmConfig.SpoofPlatform ? PlatformSpoof.NameOf(AutoFarmConfig.SpoofPlatformTo) : "real",
+        Kills = kills,
+        Seconds = _matchSeconds,
+        NextKills = AutoFarmConfig.TargetKills(),
+        Note = note,
+    };
+
+    private static bool SignedIn()
+    {
+        try
+        {
+            return EOSManager.Instance != null && EOSManager.Instance.loginFlowFinished && MainMenuReady();
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static bool CountFailure(string why)
@@ -594,10 +810,10 @@ internal static class AutoFarm
         Farming = false;
         BlockGameEnd = false;
         AllowEnd = false;
-        Log($"Failed: {why} ({_failStreak}/{MaxFailuresInARow} in a row)");
+        Log($"Failed: {why} ({_failStreak} in a row)");
         DismissPopup();
 
-        if (_failStreak >= MaxFailuresInARow)
+        if (!AutoFarmConfig.RetryForever && _failStreak >= MaxFailuresInARow)
         {
             Fail($"{why} ({MaxFailuresInARow} times in a row)");
             return false;
@@ -777,7 +993,11 @@ internal static class AutoFarm
 
     #region Helpers
 
-    private static void Log(string message) => BAUPlugin.Logger.Log(message, Tag, logConsole: false);
+    private static void Log(string message)
+    {
+        BAUPlugin.Logger.Log(message, Tag, logConsole: false);
+        FarmRecord.Line(message);
+    }
 
     private static void SetStatus(string text, bool log = true)
     {

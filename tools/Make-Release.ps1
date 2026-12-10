@@ -143,7 +143,9 @@ Contents
   game-files\                                       BepInEx, .NET runtime, Doorstop and the plugins
   game-files\BepInEx\plugins\BetterAmongUs.dll      Even BETTER Among Us (the modified plugin)
   game-files\BepInEx\plugins\CustomRoleTimers.dll   custom timers and crew vision for the host
-  game-files\EBAU Switch\                          EBAU ON.bat and EBAU OFF.bat (turn the mod off without uninstalling)
+  game-files\EBAU Switch\                          EBAU ON.bat and EBAU OFF.bat (turn the mod off without uninstalling),
+                                                    EBAU FARM WATCHDOG.bat (keeps the Auto Farm going overnight)
+                                                    and MOUSE LAG TEST.bat
   Install-EvenBetter.ps1                            installer
   install-guides\                                   step by step guides for each store
   BetterAmongUs-original-changelog.txt              changelog of the original BetterAmongUs v$upstreamVersion

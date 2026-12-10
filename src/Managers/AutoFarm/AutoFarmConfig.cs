@@ -70,6 +70,24 @@ internal static class AutoFarmConfig
     private static readonly BAUConfigEntry<int> _stopAfter = new(Section, "StopAfterMatches", 0,
         "Stop after this many matches (0 = keep going until you press Stop).");
 
+    // ---- Reliability (running unattended) ----
+    private static readonly BAUConfigEntry<bool> _raiseAfterMiss = new(Section, "RaiseKillsAfterMiss", true,
+        "When a match in a glitched lobby ends without a level-up, raise Kills per match for the next one (also with learning off).");
+    private static readonly BAUConfigEntry<int> _maxKills = new(Section, "MaxKillsPerMatch", 300000,
+        "Automatic raises never go above this many kills per match.");
+    private static readonly BAUConfigEntry<int> _minMatchSeconds = new(Section, "MinMatchSeconds", 32,
+        "Hold each match at least this many seconds before ending it (the game gives no XP under 30).");
+    private static readonly BAUConfigEntry<bool> _retryForever = new(Section, "RetryForever", true,
+        "Keep retrying after errors (waiting up to 5 minutes between tries) instead of stopping after 6 in a row.");
+    private static readonly BAUConfigEntry<bool> _resumeAfterRestart = new(Section, "ResumeAfterRestart", true,
+        "If the game closed or crashed while the farm ran, start it again when the game is back on the main menu.");
+    private static readonly BAUConfigEntry<bool> _resumePending = new(Section, "ResumePending", false,
+        "Set while the farm runs, cleared by STOP. The EBAU watchdog reads it to know whether to relaunch the game.");
+    private static readonly BAUConfigEntry<int> _failFloor = new(Section, "HighestKillsThatMissed", 0,
+        "The highest kill count that ended without a level-up in a glitched lobby (trying fewer stays 8% above it).");
+    private static readonly BAUConfigEntry<int> _levelUpStreak = new(Section, "LevelUpStreak", 0,
+        "Level-ups in a row at the current kill count.");
+
     // ---- Menu ----
     private static readonly BAUConfigEntry<float> _menuX = new(Section, "MenuX", 0f, "Where the Auto Farm menu was last left (screen units).");
     private static readonly BAUConfigEntry<float> _menuY = new(Section, "MenuY", 0f, "Where the Auto Farm menu was last left (screen units).");
@@ -107,6 +125,14 @@ internal static class AutoFarmConfig
     internal static int KillsPerMatch { get => Math.Max(0, _killsPerMatch.Value); set => _killsPerMatch.Value = Math.Max(0, value); }
     internal static int FewestGoodKills { get => Math.Max(0, _fewestGoodKills.Value); set => _fewestGoodKills.Value = Math.Max(0, value); }
     internal static bool TryFewer { get => _tryFewer.Value; set => _tryFewer.Value = value; }
+    internal static bool RaiseAfterMiss { get => _raiseAfterMiss.Value; set => _raiseAfterMiss.Value = value; }
+    internal static int MaxKills { get => Math.Clamp(_maxKills.Value, 10000, 1000000); set => _maxKills.Value = Math.Clamp(value, 10000, 1000000); }
+    internal static int MinMatchSeconds { get => Math.Clamp(_minMatchSeconds.Value, 32, 900); set => _minMatchSeconds.Value = Math.Clamp(value, 32, 900); }
+    internal static bool RetryForever { get => _retryForever.Value; set => _retryForever.Value = value; }
+    internal static bool ResumeAfterRestart { get => _resumeAfterRestart.Value; set => _resumeAfterRestart.Value = value; }
+    internal static bool ResumePending { get => _resumePending.Value; set { if (_resumePending.Value != value) _resumePending.Value = value; } }
+    internal static int FailFloor { get => Math.Max(0, _failFloor.Value); set => _failFloor.Value = Math.Max(0, value); }
+    internal static int LevelUpStreak { get => Math.Max(0, _levelUpStreak.Value); set => _levelUpStreak.Value = Math.Max(0, value); }
     internal static int TryFewerPercent { get => Math.Clamp(_tryFewerPercent.Value, 1, 50); set => _tryFewerPercent.Value = Math.Clamp(value, 1, 50); }
 
     internal static bool PlayAgain { get => _playAgain.Value; set => _playAgain.Value = value; }
@@ -139,6 +165,8 @@ internal static class AutoFarmConfig
     {
         KillsPerMatch = 0;
         FewestGoodKills = 0;
+        FailFloor = 0;
+        LevelUpStreak = 0;
         TryFewer = true;
     }
 }

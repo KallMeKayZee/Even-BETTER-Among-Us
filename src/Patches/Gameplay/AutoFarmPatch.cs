@@ -77,6 +77,21 @@ internal static class AutoFarmPatch
     }
 
     // While farming, the task bar at the top shows the farm instead of tasks
+    // Resume a farm that was running when the game closed or crashed
+    [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
+    [HarmonyPostfix]
+    private static void MainMenuManager_Start_Postfix()
+    {
+        try
+        {
+            AutoFarm.OnMainMenu();
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, Tag);
+        }
+    }
+
     // Platform spoof (as in SickoMenu): the platform data the game sends when it connects
     [HarmonyPatch(typeof(PlatformSpecificData), nameof(PlatformSpecificData.Serialize))]
     [HarmonyPrefix]

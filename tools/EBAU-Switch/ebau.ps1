@@ -10,6 +10,15 @@
                  folder (its own BepInEx, for example), those are moved to
                  "Other Mods Isolated\<date and time>" first, so nothing is overwritten or deleted.
     ebau status  Says whether EBAU is on or off and lists anything else that is in the game folder.
+    ebau watch   Auto Farm watchdog, for leaving the farm running overnight. Every 30 seconds it checks
+                 the game: if Among Us closed or crashed while the farm was running (you did not press
+                 STOP), it starts the game again, and the farm resumes by itself. If the game stops
+                 responding for 3 minutes, it closes it and starts it again. It does nothing while the
+                 farm is stopped. Close its window to end it. Its log is Better_Data\AutoFarm\watchdog.log.
+    ebau mousetest  Checks whether moving the mouse fast makes Windows stall (the "crewmates freeze when
+                 I move the mouse over the buttons" stutter). Opens a window, asks you to move the mouse
+                 in fast circles, and reports your mouse's reports per second, the stalls, and which
+                 running programs commonly hook the mouse. Among Us does not need to be open.
 
     Nothing is ever deleted: files are only moved (renamed) inside the Among Us folder, which is
     instant. If a move fails halfway, everything moved so far is put back. Close Among Us first.
@@ -24,7 +33,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('on', 'off', 'status')]
+    [ValidateSet('on', 'off', 'status', 'watch', 'mousetest')]
     [string]$Mode = 'status',
 
     [string]$GameDir
@@ -118,6 +127,148 @@ function Show-Extras([string]$game, [string]$when) {
     }
 }
 
+# Programs that commonly hook the mouse (overlays, macro and clip tools). Any of them can make each mouse report slow.
+$MouseHookers = [ordered]@{
+    'Medal'              = 'Medal (clip recorder)'
+    'Discord'            = 'Discord (overlay, push-to-talk)'
+    'RazerAppEngine'     = 'Razer Synapse'
+    'Razer Synapse'      = 'Razer Synapse'
+    'RzSynapse'          = 'Razer Synapse'
+    'lghub_agent'        = 'Logitech G HUB'
+    'lghub'              = 'Logitech G HUB'
+    'voicemeeter8x64'    = 'Voicemeeter (macro buttons)'
+    'voicemeeterpro'     = 'Voicemeeter'
+    'VoicemeeterMacroButtons' = 'Voicemeeter macro buttons'
+    'RBTray'             = 'RBTray (hooks every window)'
+    'AutoHotkey'         = 'AutoHotkey'
+    'AutoHotkey64'       = 'AutoHotkey'
+    'AutoHotkeyU64'      = 'AutoHotkey'
+    'Overwolf'           = 'Overwolf'
+    'obs64'              = 'OBS Studio'
+    'wallpaper64'        = 'Wallpaper Engine'
+    'wallpaper32'        = 'Wallpaper Engine'
+    'MSIAfterburner'     = 'MSI Afterburner'
+    'RTSS'               = 'RivaTuner Statistics Server'
+    'GameBar'            = 'Xbox Game Bar'
+    'PowerToys'          = 'PowerToys'
+}
+
+function Test-Mouse {
+    Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @"
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows.Forms;
+
+public class EbauMouseTest : Form
+{
+    [StructLayout(LayoutKind.Sequential)] struct RAWINPUTDEVICE { public ushort Page; public ushort Usage; public uint Flags; public IntPtr Target; }
+    [DllImport("user32.dll")] static extern bool RegisterRawInputDevices(RAWINPUTDEVICE[] d, uint n, uint size);
+    [StructLayout(LayoutKind.Sequential)] struct MSG { public IntPtr h; public uint m; public IntPtr w; public IntPtr l; public uint t; public int x; public int y; }
+    [DllImport("user32.dll")] static extern bool PeekMessage(out MSG msg, IntPtr h, uint a, uint b, uint r);
+    [DllImport("user32.dll")] static extern bool TranslateMessage(ref MSG msg);
+    [DllImport("user32.dll")] static extern IntPtr DispatchMessage(ref MSG msg);
+    [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint p);
+
+    readonly Stopwatch clock = Stopwatch.StartNew();
+    readonly List<double> reports = new List<double>();
+    readonly Label label;
+
+    public EbauMouseTest()
+    {
+        Text = "EBAU mouse lag test";
+        Width = 900; Height = 520; StartPosition = FormStartPosition.CenterScreen; TopMost = true;
+        BackColor = Color.FromArgb(20, 24, 32);
+        label = new Label { Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 16f), TextAlign = ContentAlignment.MiddleCenter,
+            Text = "Move your mouse in big, fast circles inside this window\nand keep going until it says done (about 8 seconds)." };
+        Controls.Add(label);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x00FF) reports.Add(clock.Elapsed.TotalSeconds);
+        base.WndProc(ref m);
+    }
+
+    void Pump()
+    {
+        MSG m;
+        while (PeekMessage(out m, IntPtr.Zero, 0, 0, 1)) { TranslateMessage(ref m); DispatchMessage(ref m); }
+    }
+
+    // Returns: reports per second, loops, stalls over 50 ms, worst stall ms, or -1 when the mouse never moved
+    public static double[] Run()
+    {
+        timeBeginPeriod(1);
+        var f = new EbauMouseTest();
+        f.Show(); f.Activate(); Application.DoEvents();
+        var dev = new RAWINPUTDEVICE[1];
+        dev[0].Page = 1; dev[0].Usage = 2; dev[0].Flags = 0x100; dev[0].Target = f.Handle;
+        RegisterRawInputDevices(dev, 1, (uint)Marshal.SizeOf(typeof(RAWINPUTDEVICE)));
+
+        double wait = f.clock.Elapsed.TotalSeconds + 30;
+        while (f.reports.Count < 50 && f.clock.Elapsed.TotalSeconds < wait && f.Visible) { f.Pump(); Thread.Sleep(5); }
+        if (f.reports.Count < 50 || !f.Visible) { f.Close(); return new double[] { -1, 0, 0, 0 }; }
+
+        double start = f.clock.Elapsed.TotalSeconds, end = start + 8, last = start, worst = 0;
+        int loops = 0, stalls = 0;
+        while (f.clock.Elapsed.TotalSeconds < end && f.Visible)
+        {
+            f.Pump();
+            Thread.Sleep(15);
+            double now = f.clock.Elapsed.TotalSeconds, gap = (now - last) * 1000;
+            last = now; loops++;
+            if (gap > 50) stalls++;
+            if (gap > worst) worst = gap;
+            f.label.Text = string.Format("Keep moving the mouse in fast circles...  {0:0}", Math.Max(0, end - now));
+        }
+
+        // Average report rate while the mouse moved (arrival times bunch up after a stall, so no peak)
+        int first = f.reports.FindIndex(t => t >= start);
+        double peak = 0;
+        if (first >= 0 && f.reports.Count - first > 1)
+            peak = (f.reports.Count - first - 1) / Math.Max(0.5, f.reports[f.reports.Count - 1] - f.reports[first]);
+        f.label.Text = "Done.";
+        Application.DoEvents();
+        f.Close();
+        return new double[] { peak, loops, stalls, worst };
+    }
+}
+"@
+    Say 'Mouse lag test' 'Cyan'
+    Say 'A window opens. Move the mouse in big, fast circles inside it until it says done.'
+    $r = [EbauMouseTest]::Run()
+    if ($r[0] -lt 0) { Say 'The mouse did not move (or the window was closed). Nothing measured.' 'Yellow'; return }
+
+    $rate = [int]$r[0]; $stalls = [int]$r[2]; $worst = [int]$r[3]
+    Say ''
+    Say ("Mouse reports per second: about {0}" -f $rate)
+    Say ("Stalls while moving: {0} of {1} frames took over 50 ms, the worst {2} ms" -f $stalls, [int]$r[1], $worst)
+    Say ''
+    $found = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $MouseHookers.Contains($_.ProcessName) } | ForEach-Object { $MouseHookers[$_.ProcessName] } | Sort-Object -Unique)
+
+    if ($stalls -le 2 -and $worst -lt 100) {
+        Say 'No stutter: Windows keeps up with your mouse. If Among Us still stutters, run this again while it is open.' 'Green'
+    }
+    else {
+        Say 'Windows stalls when your mouse moves fast. This happens outside Among Us and EBAU: every window on your PC' 'Yellow'
+        Say 'waits while a program that hooks the mouse handles each mouse report, and fast mice send hundreds a second.' 'Yellow'
+        Say ''
+        Say 'Try, then run this test again:'
+        Say '  1. Lower the polling rate (report rate) in your mouse software to 250 or 500 Hz. This alone usually fixes it.'
+        if ($found.Count -gt 0) {
+            Say '  2. Close these programs one at a time (they are running and commonly hook the mouse):'
+            foreach ($p in $found) { Say "       - $p" }
+        }
+        else {
+            Say '  2. Close overlay, macro and clip recording programs one at a time.'
+        }
+    }
+}
+
 function Test-GameRunning {
     if (Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue) {
         Say 'Among Us is running. Close it first, then run this again.' 'Yellow'
@@ -126,7 +277,74 @@ function Test-GameRunning {
     return $false
 }
 
+function Watch-Farm([string]$game) {
+    $cfg = Join-Path $game 'BepInEx\config\com.d1gq.betteramongus.cfg'
+    $logDir = Join-Path $game 'Better_Data\AutoFarm'
+    New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+    $log = Join-Path $logDir 'watchdog.log'
+    $steam = $game -like '*\steamapps\common\*'
+
+    function Note([string]$text, [string]$color = 'Gray') {
+        $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss')) $text"
+        Say $line $color
+        try { Add-Content -LiteralPath $log -Value $line } catch { }
+    }
+
+    function Farm-Wanted {
+        if (-not (Test-Path -LiteralPath $cfg)) { return $false }
+        return [bool](Select-String -LiteralPath $cfg -Pattern '^\s*ResumePending\s*=\s*true\s*$' -Quiet)
+    }
+
+    function Start-Game {
+        if ($steam) { Start-Process 'steam://rungameid/945360' }
+        else { Start-Process -FilePath (Join-Path $game 'Among Us.exe') -WorkingDirectory $game }
+    }
+
+    $host.UI.RawUI.WindowTitle = 'EBAU Auto Farm watchdog'
+    Note 'Watchdog started. It restarts Among Us if it closes, crashes or hangs while the Auto Farm runs. Close this window to end it.' 'Cyan'
+    $hung = 0
+    $launches = @()
+    while ($true) {
+        $p = Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue | Select-Object -First 1
+        $wanted = Farm-Wanted
+        if (-not $p) {
+            $hung = 0
+            if ($wanted) {
+                # At most 5 launches per hour, so a game that can't start doesn't loop forever
+                $launches = @($launches | Where-Object { $_ -gt (Get-Date).AddHours(-1) })
+                if ($launches.Count -ge 5) {
+                    Note 'The game was started 5 times in the last hour without staying up. Waiting 10 minutes.' 'Yellow'
+                    Start-Sleep -Seconds 600
+                    continue
+                }
+                Note 'Among Us is not running but the farm should be. Starting the game; the farm resumes on the main menu.' 'Yellow'
+                Start-Game
+                $launches += Get-Date
+                Start-Sleep -Seconds 90
+                continue
+            }
+        }
+        elseif ($wanted) {
+            $p.Refresh()
+            if (-not $p.Responding) { $hung++ } else { $hung = 0 }
+            if ($hung -ge 6) {
+                Note 'Among Us has not responded for 3 minutes. Closing it so it can be started again.' 'Yellow'
+                try { Stop-Process -Id $p.Id -Force } catch { Note "Could not close it: $($_.Exception.Message)" 'Red' }
+                $hung = 0
+                Start-Sleep -Seconds 10
+                continue
+            }
+        }
+        else {
+            $hung = 0
+        }
+        Start-Sleep -Seconds 30
+    }
+}
+
 try {
+    if ($Mode -eq 'mousetest') { Test-Mouse; exit 0 }
+
     $game = Find-GameDir
     $iso = Join-Path $game $IsolatedName
     $inGame = Get-Present $game
@@ -137,6 +355,11 @@ try {
     Say "Among Us folder: $game" 'DarkGray'
 
     switch ($Mode) {
+        'watch' {
+            Watch-Farm $game
+            exit 0
+        }
+
         'status' {
             if ($ebauInGame) {
                 Say 'EBAU is ON.' 'Green'

@@ -16,25 +16,26 @@ Every number with − and + buttons can also be typed: click the number, type (t
 
 ## What one match does
 
-1. Creates a private lobby on the custom server (or, with **Play Again in the same lobby** on, stays in the lobby the last match came back to).
+1. Creates a private lobby on the custom server (or, with **Play Again in the same lobby** on, stays in the lobby the last match came back to). It always makes a new lobby after a match that went wrong, and when it is not alone or not the host.
 2. Waits the **lobby wait** (2 seconds), starts the game with the normal game ending switched off (a one player game would otherwise end at once).
-3. Waits the **intro wait** (6 seconds), checks you are alone, turns you into an impostor ghost and sends self kills, about 40 per packet and 15 packets a second, until the match's kill target is reached.
-4. Lets the match pass 30 seconds (shorter matches earn no XP), ends it as an impostor win and waits for the XP result the server sends.
-5. Learns from the result (below), then leaves and starts the next match.
+3. Waits the **intro wait** (6 seconds), checks you are alone, turns you into an impostor ghost and sends self kills, about 40 per packet and 15 packets a second, until the match's kill target is reached. If no kill packet can go out for 20 seconds (the connection hangs), it gives up on that match and starts over.
+4. Keeps the match going for at least **Hold each match** (32 seconds; shorter matches earn no XP), ends it as an impostor win and waits for the XP result the server sends.
+5. Learns from the result (below), writes it to the match records, then leaves and starts the next match.
 
-When something fails (no lobby, the game did not start or end) it waits 5, 15, 30 and then 60 seconds before trying again, and stops after 6 failures in a row.
+When something fails (no lobby, the game did not start or end, no XP result) it waits 5, 15, 30, 60, 120 and then 300 seconds between tries, and keeps trying for as long as it takes (**Never stop on errors**, on by default). With that setting off it stops after 6 failures in a row, as before.
 
 ## How many kills
 
-The farm aims for one level-up per match with as few kills as possible:
+A level-up needs 100 XP, and the XP a match gives grows with its kills up to about 103. A count right at the edge (about 65,000 kills on the author's account) gives 98, 99 or 100 XP from one match to the next, so it levels up only some of the time. The farm keeps the count a safe step above that edge:
 
-- A match that **levelled up** proves its kill count is enough. With **Try fewer kills after a level-up** on, the next match tries a few percent fewer (3% by default).
-- A match that **did not level up** after a count had already worked goes back to the fewest count that worked and stops trying fewer.
-- Before anything has worked, a match without a level-up raises the count by half.
+- **A match that did not level up raises the count** for the next match, by as much as the missing XP suggests plus 6%, at least 8% and at most 60% (98 XP for 65,000 kills → 71,000 kills). This works with learning off too (**Raise kills after a miss**, on by default), and never goes above **Most kills** (300,000).
+- **A match that levelled up keeps its count.** With **Try fewer kills after a level-up** on, it only tries a few percent fewer after 3 level-ups in a row, and never comes closer than 8% above the highest count that ever missed.
+- **More kills that bring no more XP** (two raises in a row with the same or less XP) means the XP has stopped growing: the count is kept and a notification says so.
+- **A lobby that is not glitched** (a level-up there needs thousands of XP, for example when the platform spoof is off) teaches nothing and leaves the count alone. After 3 of those in a row, a notification asks whether the platform spoof is on.
 
-Only the game's own "levelled up" flag is trusted. In these lobbies the level numbers the server sends back always say 1 to 2 and do not mean anything.
+Only the game's own "levelled up" flag is trusted. In these lobbies the level numbers the server sends back always say 0 to 1 or 1 to 2 and do not mean anything.
 
-Measured with the SickoMenu farm on the author's account (December 2026): 20,000 kills gave 28 XP (no level-up), 89,320 kills gave 103 XP (level-up), 108,400 kills also gave 103 XP. A match seems to give at most about 103 XP, and a level-up needs 100, so the farm starts at 89,320 kills and works down from there.
+Measured on the author's account (December 2026): 20,000 kills gave 28 XP, 64,000 to 65,000 kills gave 97 to 100 XP, 89,320 and 108,400 kills both gave 103 XP. The kills a level-up needs can be different for other accounts, which is what the learning is for.
 
 ## Settings
 
@@ -45,7 +46,7 @@ Everything is in the menu, and also in `BepInEx/config/com.d1gq.betteramongus.cf
 | Setting | Default | What it does |
 |---|---|---|
 | XP to level up | 100 | XP a level-up needs, for the estimate on the task bar. Set by you, never by the game (1 to 1000). |
-| Kills per match | 89,320 | Kills farmed in each match. Click it to type your own count, or use − / + (steps of 1,000). It is used whether learning is on or off; with learning on, each match's result changes it afterwards. `0` (shown as "auto") uses the estimate. A change made during a match counts from the next match. |
+| Kills per match | 89,320 | Kills farmed in each match. Click it to type your own count, or use − / + (steps of 1,000). It is used whether learning is on or off. A match that misses raises it (with learning on, or with **Raise kills after a miss** on). `0` (shown as "auto") uses the estimate. A change made during a match counts from the next match. |
 | Kills while unknown | 90,000 | Kill count while nothing is learned. |
 | Learn from each match's XP | on | Updates the kill count after every match, as described above. |
 | Try fewer kills after a level-up | on | Looks for the fastest count that still levels up. |
@@ -56,7 +57,7 @@ Everything is in the menu, and also in `BepInEx/config/com.d1gq.betteramongus.cf
 | Intro wait | 6 s | Wait after the game starts before farming. |
 | XP result wait | 12 s | The longest wait for the XP result on the end screen. |
 | Stop after matches | never | Stop after this many matches. |
-| RESET LEARNED | | Forgets the learned count. |
+| RESET LEARNED | | Forgets the learned count, the highest count that missed and the level-up streak. |
 
 **Settings tab**
 
@@ -69,6 +70,16 @@ Everything is in the menu, and also in `BepInEx/config/com.d1gq.betteramongus.cf
 | Region | North America | Region selected while the farm makes lobbies. Your own region comes back when it stops. |
 
 The custom server is only used while the Auto Farm runs. Your normal lobbies are not affected.
+
+The right half of the Settings tab, **RELIABILITY**, is for leaving the farm alone for hours:
+
+| Setting | Config name | Default | What it does |
+|---|---|---|---|
+| Raise kills after a miss | `RaiseKillsAfterMiss` | on | A match without a level-up raises the next count, even with learning off (see How many kills). |
+| Never stop on errors | `RetryForever` | on | Keep retrying after failures, waiting up to 5 minutes between tries. Off: stop after 6 failures in a row. |
+| Resume after a game restart | `ResumeAfterRestart` | on | If the game closes or crashes while the farm runs (you did not press STOP), the farm starts again by itself the next time the main menu opens, after a 10 second countdown that STOP cancels. |
+| Hold each match | `MinMatchSeconds` | 32 s | The shortest a match may last (32 to 300 seconds). Shorter matches earn no XP. |
+| Most kills | `MaxKillsPerMatch` | 300,000 | The highest count a raise may reach (10,000 to 1,000,000). Click it to type a value. |
 
 **Platform tab**
 
@@ -87,9 +98,35 @@ Only the message that goes to the server is changed: right after it is written, 
 
 Other BetterAmongUs hosts flag a PlayStation or Xbox with ID `0` as a platform spoofer when you join their lobby (with **Random ID** on, the IDs pass that check). In your own lobbies you are the host, and EBAU never runs that check on yourself.
 
-## Log
+## Running it overnight
 
-Every step is written to `BepInEx/LogOutput.log` with the tag `[AutoFarm]`, including the XP result of each match and the kill count chosen for the next one.
+1. Turn the platform spoof on (PlayStation) and press **START AUTO FARM** once. Leave **Never stop on errors** and **Resume after a game restart** on.
+2. Double-click **`EBAU FARM WATCHDOG.bat`** in the `EBAU Switch` folder of your Among Us folder and leave its window open. Every 30 seconds it checks the game. If Among Us closed or crashed while the farm was running, it starts the game again, and the farm resumes by itself on the main menu. If the game stops responding for 3 minutes, it closes it and starts it again. It starts the game at most 5 times an hour, does nothing while the farm is stopped (after STOP), and writes what it did to `Better_Data\AutoFarm\watchdog.log`. Close its window to end it. The same is `ebau.cmd watch` from a terminal.
+3. In the morning, `Better_Data\AutoFarm\matches.csv` lists every match.
+
+Nothing here needs you to restart the game or change a number between matches. What can still stop a night: Steam or Epic signing you out, your PC going to sleep (set sleep to Never while plugged in), the custom server going down (the farm keeps retrying every 5 minutes until it is back), or Innersloth changing the game.
+
+## Records
+
+Everything the farm does is kept in `Better_Data\AutoFarm` in your Among Us folder, across game restarts:
+
+- **`matches.csv`**: one line per match, which opens in Excel or Google Sheets: date, time, match number, lobby code, server, platform, kills, seconds, the XP granted, the XP before the match and the XP needed, the levels the server sent, whether it levelled up, the kill count chosen for the next match and why.
+- **`farm-log.txt`**: every step with a timestamp (lobby made, game started, kills sent, XP result, retries, resumes). Above 8 MB it is renamed to `farm-log.old.txt` and a new one is started.
+- **`watchdog.log`**: what the watchdog did, when it runs.
+
+The same lines also go to `BepInEx/LogOutput.log` with the tag `[AutoFarm]`, but that file starts over every time the game starts.
+
+## Stutter when moving the mouse
+
+If the game stutters (the crewmates in the background freeze for a moment) when you move the mouse quickly, for example in circles over the Find Game, Create Game and Enter Code buttons, the cause is almost certainly outside Among Us. This was measured in December 2026 on the author's PC:
+
+- With a mouse sending 1,000 reports a second, fast movement made the game skip frames for up to 480 ms. Over a button or over empty space made no difference.
+- In those slow frames, all of the game's and EBAU's code together ran for under 1 ms. The time was lost in Windows handing the mouse reports to the game.
+- A plain test window that has nothing to do with Among Us stalled the same way. At 125 and 250 reports a second, the game and the test window were both perfectly smooth.
+
+So a program on the PC that hooks the mouse (an overlay, a macro tool, a clip recorder) takes a few milliseconds per mouse report, and fast mice send more reports than it can keep up with. To check your own PC, double-click **`MOUSE LAG TEST.bat`** in the `EBAU Switch` folder and move the mouse in fast circles. It shows your mouse's reports per second, whether Windows stalls, and which running programs commonly hook the mouse. Lowering the polling rate in your mouse software to 250 or 500 Hz, or closing the program that hooks the mouse, makes the stutter go away.
+
+To measure stutters inside the game, set `HitchLog = true` in the `Diagnostics` section of the config and start the game: every frame slower than `HitchMs` (34 ms) is written to `Better_Data\Diagnostics\hitches.log`, with the button under the mouse, the time the game's scripts took against the time spent drawing and reading input, and the slowest methods. `HitchDeep = true` also times the game's own menu hover methods. Both cost a little and are off by default.
 
 ## Removed: Find GL
 
