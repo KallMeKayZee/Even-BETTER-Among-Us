@@ -32,6 +32,8 @@ internal static class AutoFarmConfig
         "Also send the spoofed platform when you create or join lobbies yourself. Off: only the Auto Farm's lobbies use it.");
     private static readonly BAUConfigEntry<bool> _randomConsoleId = new(Section, "RandomConsoleId", false,
         "Off: send console ID 0 (what SickoMenu sends). On: send the saved random PSN or Xbox ID below.");
+    private static readonly BAUConfigEntry<bool> _newIdEachLobby = new(Section, "NewConsoleIdEachLobby", true,
+        "Make a new random PSN or Xbox ID before every lobby the Auto Farm creates (turns RandomConsoleId on). Reusing one ID can leave lobby creation stuck on a black screen.");
     private static readonly BAUConfigEntry<ulong> _psnId = new(Section, "PsnId", 0UL, "Random PSN ID sent for PlayStation when RandomConsoleId is on.");
     private static readonly BAUConfigEntry<ulong> _xboxId = new(Section, "XboxId", 0UL, "Random Xbox ID sent for Xbox and MS Store when RandomConsoleId is on.");
     private static readonly BAUConfigEntry<bool> _spoofPlatformName = new(Section, "SpoofPlatformName", false,
@@ -81,6 +83,12 @@ internal static class AutoFarmConfig
         "Keep retrying after errors (waiting up to 5 minutes between tries) instead of stopping after 6 in a row.");
     private static readonly BAUConfigEntry<bool> _resumeAfterRestart = new(Section, "ResumeAfterRestart", true,
         "If the game closed or crashed while the farm ran, start it again when the game is back on the main menu.");
+    private static readonly BAUConfigEntry<bool> _keepAwake = new(Section, "KeepPcAwake", true,
+        "Keep the PC and screen from going to sleep while the farm runs (a sleeping PC drops the connection and the sign-in).");
+    private static readonly BAUConfigEntry<bool> _restartGame = new(Section, "RestartGameWhenStuck", true,
+        "Restart Among Us by itself when the sign-in is lost (for example after the PC slept) or lobbies keep failing; the farm resumes after the restart.");
+    private static readonly BAUConfigEntry<string> _restartTimes = new(Section, "RecentRestarts", "",
+        "When the farm last restarted the game (used to restart at most 4 times an hour).");
     private static readonly BAUConfigEntry<bool> _resumePending = new(Section, "ResumePending", false,
         "Set while the farm runs, cleared by STOP. The EBAU watchdog reads it to know whether to relaunch the game.");
     private static readonly BAUConfigEntry<int> _failFloor = new(Section, "HighestKillsThatMissed", 0,
@@ -105,6 +113,7 @@ internal static class AutoFarmConfig
         set => _spoofPlatformTo.Value = value.ToString();
     }
     internal static bool SpoofOutsideFarm { get => _spoofOutsideFarm.Value; set => _spoofOutsideFarm.Value = value; }
+    internal static bool NewIdEachLobby { get => _newIdEachLobby.Value; set => _newIdEachLobby.Value = value; }
     internal static bool RandomConsoleId { get => _randomConsoleId.Value; set => _randomConsoleId.Value = value; }
     internal static ulong PsnId { get => _psnId.Value; set => _psnId.Value = value; }
     internal static ulong XboxId { get => _xboxId.Value; set => _xboxId.Value = value; }
@@ -130,6 +139,9 @@ internal static class AutoFarmConfig
     internal static int MinMatchSeconds { get => Math.Clamp(_minMatchSeconds.Value, 32, 900); set => _minMatchSeconds.Value = Math.Clamp(value, 32, 900); }
     internal static bool RetryForever { get => _retryForever.Value; set => _retryForever.Value = value; }
     internal static bool ResumeAfterRestart { get => _resumeAfterRestart.Value; set => _resumeAfterRestart.Value = value; }
+    internal static bool KeepAwake { get => _keepAwake.Value; set => _keepAwake.Value = value; }
+    internal static bool RestartGame { get => _restartGame.Value; set => _restartGame.Value = value; }
+    internal static string RecentRestarts { get => _restartTimes.Value; set => _restartTimes.Value = value; }
     internal static bool ResumePending { get => _resumePending.Value; set { if (_resumePending.Value != value) _resumePending.Value = value; } }
     internal static int FailFloor { get => Math.Max(0, _failFloor.Value); set => _failFloor.Value = Math.Max(0, value); }
     internal static int LevelUpStreak { get => Math.Max(0, _levelUpStreak.Value); set => _levelUpStreak.Value = Math.Max(0, value); }

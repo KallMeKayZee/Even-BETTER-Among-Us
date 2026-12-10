@@ -10,6 +10,21 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.17.1] - 2026-12-10
+
+### Fixed
+
+- **The PC going to sleep stopped the overnight farm.** On the first overnight run of 1.17.0, the farm played 12 matches (11 level-ups; after the one miss at 64,950 kills it moved to 71,010 kills and got 103 XP ten times in a row). Then, at 03:52, 11 seconds into a match, the laptop went to sleep and stayed asleep until 12:10. Its power plan never sleeps on AC, but on a laptop with Modern Standby the PC sleeps soon after the screen turns off for inactivity, and the farm does not count as activity. After waking, the server connection was gone and the game had lost its sign-in, so every lobby was refused with "User is not logged in - can not authenticate".
+  - **Keep the PC awake** (on): while the farm runs, EBAU asks Windows to keep the PC and screen on, as a video player does, and lets go on STOP. The watchdog does the same while the farm should run, including while the game restarts.
+  - **Restart the game if stuck** (on): a lost sign-in, or 6 failed lobbies in a row, makes the farm close Among Us and have it started again, then resume on the main menu, at most 4 times an hour. A fresh start is what signs in again. It works without the watchdog: `ebau.ps1 relaunch` in the `EBAU Switch` folder (or Steam) starts the game again.
+
+- **Lobby creation stuck on a black screen** after many lobbies with the same spoofed PSN ID: getting a new PSN ID fixed it. **New ID for every lobby** (Platform tab, on) now makes a fresh random PSN ID (Xbox ID for Xbox and MS Store) before every lobby the farm creates, and writes it to `farm-log.txt`.
+
+### Tested and not tested
+
+- **Tested:** the overnight run above (the sleep and the lost sign-in are in Windows' power log and the farm log). Keep the PC awake: with the farm running, Windows lists Among Us under its DISPLAY and SYSTEM power requests (`powercfg /requests`). Restart the game if stuck: with the farm pointed at a dead server, after 6 failed lobbies the farm closed Among Us by itself, and it was started again. The first try showed Steam ignoring a launch sent 13 seconds after the game closed, so the restart helper now waits 20 seconds and retries up to 5 times until the game is really running. New ID for every lobby: on the final build, two lobbies in a row each got a fresh PSN ID (the game sent it to the server), both were created normally, and the match levelled up with 103 XP.
+- **Not tested:** closing the lid; a lost sign-in on Epic or the Microsoft Store; a whole night on 1.17.1; whether the black screen ever comes back with a new ID for every lobby; the restart helper's retries after a real Application.Quit (only the first, failed try was seen).
+
 ## [1.17.0] - 2026-12-10
 
 ### Fixed
@@ -391,7 +406,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.17.1...HEAD
+[1.17.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.17.1
 [1.17.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.17.0
 [1.16.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.16.0
 [1.15.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.15.0

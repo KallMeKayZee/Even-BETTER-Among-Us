@@ -71,6 +71,25 @@ internal static class PlatformSpoof
     }
 
     /// <summary>Makes new random PSN and Xbox IDs (same ranges as SickoMenu).</summary>
+    /// <summary>
+    /// Called by the Auto Farm before each lobby it creates: a fresh console ID for every new connection, because
+    /// reusing one ID can leave lobby creation stuck on a black screen.
+    /// </summary>
+    internal static void NewIdsForNextLobby()
+    {
+        if (!AutoFarmConfig.SpoofPlatform || !AutoFarmConfig.NewIdEachLobby)
+            return;
+
+        var platform = AutoFarmConfig.SpoofPlatformTo;
+        if (!UsesPsnId(platform) && !UsesXboxId(platform))
+            return;
+
+        if (!AutoFarmConfig.RandomConsoleId)
+            AutoFarmConfig.RandomConsoleId = true;
+        NewRandomIds();
+        AutoFarm.Log($"New console ID for this lobby: {ConsoleIdText()}.");
+    }
+
     internal static void NewRandomIds()
     {
         AutoFarmConfig.PsnId = 0;

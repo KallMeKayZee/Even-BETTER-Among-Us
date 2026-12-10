@@ -298,8 +298,9 @@ internal static class AutoFarmMenu
         y = y0;
         w.Add(new FarmLabel(t, new Vector2(rx, y), 1.75f, "RELIABILITY", bold: true, color: FarmUi.Yellow));
         y -= Row;
-        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.55f, "<color=#A8A8B4>For running unattended, for example overnight.</color>"));
-        y -= Row;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Keep the PC awake", () => AutoFarmConfig.KeepAwake,
+            v => AutoFarmConfig.KeepAwake = v));
+        y -= Row + 0.04f;
         w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Raise kills after a miss", () => AutoFarmConfig.RaiseAfterMiss,
             v => AutoFarmConfig.RaiseAfterMiss = v));
         y -= Row + 0.04f;
@@ -309,14 +310,15 @@ internal static class AutoFarmMenu
         w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Resume after a game restart", () => AutoFarmConfig.ResumeAfterRestart,
             v => AutoFarmConfig.ResumeAfterRestart = v));
         y -= Row + 0.04f;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Restart the game if stuck", () => AutoFarmConfig.RestartGame,
+            v => AutoFarmConfig.RestartGame = v));
+        y -= Row + 0.04f;
         w.Add(new FarmSlider(t, new Vector2(rx, y), rw, "Hold each match", 32f, 300f, 4f, () => AutoFarmConfig.MinMatchSeconds,
             v => AutoFarmConfig.MinMatchSeconds = Mathf.RoundToInt(v), v => $"{v:0}s"));
         y -= Row + 0.04f;
         w.Add(new FarmStepper(t, new Vector2(rx, y), rw, "Most kills", () => $"{AutoFarmConfig.MaxKills:N0}",
             d => AutoFarmConfig.MaxKills += d * 10000,
             v => { if (long.TryParse(v, out long n)) AutoFarmConfig.MaxKills = (int)Math.Clamp(n, 10000, 1000000); }));
-        y -= Row + 0.04f;
-        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.5f, "<color=#A8A8B4>Every match is saved in Better_Data/AutoFarm.</color>"));
     }
 
     private static void BuildPlatformTab(Transform t, float y0)
@@ -376,7 +378,10 @@ internal static class AutoFarmMenu
         w.Add(new FarmLabel(t, new Vector2(rx, y), 1.55f, "<color=#A8A8B4>an Xbox ID. SickoMenu sends 0.</color>"));
         y -= Row;
         w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Random ID instead of 0", () => AutoFarmConfig.RandomConsoleId,
-            v => AutoFarmConfig.RandomConsoleId = v));
+            v => { AutoFarmConfig.RandomConsoleId = v; if (!v) AutoFarmConfig.NewIdEachLobby = false; }));
+        y -= Row + 0.04f;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "New ID for every lobby", () => AutoFarmConfig.NewIdEachLobby,
+            v => { AutoFarmConfig.NewIdEachLobby = v; if (v) AutoFarmConfig.RandomConsoleId = true; }));
         y -= Row;
         w.Add(new FarmLabel(t, new Vector2(rx, y), 1.65f, "", PlatformSpoof.ConsoleIdText));
         y -= Row + 0.04f;
