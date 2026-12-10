@@ -15,6 +15,8 @@
                  STOP), it starts the game again, and the farm resumes by itself. If the game stops
                  responding for 3 minutes, it closes it and starts it again. It does nothing while the
                  farm is stopped. Close its window to end it. Its log is Better_Data\AutoFarm\watchdog.log.
+    ebau relaunch  Used by the Auto Farm when it restarts the game by itself (for example after the sign-in was
+                 lost): waits for Among Us to close, then starts it again. Not needed by hand.
     ebau mousetest  Checks whether moving the mouse fast makes Windows stall (the "crewmates freeze when
                  I move the mouse over the buttons" stutter). Opens a window, asks you to move the mouse
                  in fast circles, and reports your mouse's reports per second, the stalls, and which
@@ -33,10 +35,13 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('on', 'off', 'status', 'watch', 'mousetest')]
+    [ValidateSet('on', 'off', 'status', 'watch', 'mousetest', 'relaunch')]
     [string]$Mode = 'status',
 
-    [string]$GameDir
+    [string]$GameDir,
+
+    # For relaunch: the Among Us process to wait for
+    [int]$GamePid = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -269,6 +274,82 @@ public class EbauMouseTest : Form
     }
 }
 
+# Asks Windows to keep the PC and screen awake (or lets it sleep again). Laptops with Modern Standby go to
+# sleep soon after the screen turns off, which drops the farm's connection and sign-in.
+function Set-KeepAwake([bool]$on) {
+    if (-not ('EbauPower' -as [type])) {
+        Add-Type -TypeDefinition @"
+using System.Runtime.InteropServices;
+public static class EbauPower {
+    [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);
+}
+"@
+    }
+    $flags = [uint32]2147483648
+    if ($on) { $flags = [uint32]2147483651 }
+    [void][EbauPower]::SetThreadExecutionState($flags)
+}
+
+function Write-FarmNote([string]$game, [string]$text, [string]$color = 'Gray') {
+    $line = "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss')) $text"
+    Say $line $color
+    try {
+        $dir = Join-Path $game 'Better_Data\AutoFarm'
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        Add-Content -LiteralPath (Join-Path $dir 'watchdog.log') -Value $line
+    }
+    catch { }
+}
+
+function Start-AmongUs([string]$game) {
+    if ($game -like '*\steamapps\common\*') { Start-Process 'steam://rungameid/945360' }
+    else { Start-Process -FilePath (Join-Path $game 'Among Us.exe') -WorkingDirectory $game }
+}
+
+# The Auto Farm restarting the game by itself: wait for it to close, then start it again
+function Restart-AmongUs([string]$game, [int]$gamePid) {
+    Set-KeepAwake $true
+    Write-FarmNote $game 'The Auto Farm asked for a restart of Among Us. Waiting for it to close.' 'Yellow'
+    $deadline = (Get-Date).AddMinutes(2)
+    while ((Get-Date) -lt $deadline) {
+        $p = $null
+        if ($gamePid -gt 0) { $p = Get-Process -Id $gamePid -ErrorAction SilentlyContinue }
+        else { $p = Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue | Select-Object -First 1 }
+        if (-not $p) { break }
+        Start-Sleep -Seconds 2
+    }
+    $left = $null
+    if ($gamePid -gt 0) { $left = Get-Process -Id $gamePid -ErrorAction SilentlyContinue }
+    if ($left) {
+        Write-FarmNote $game 'Among Us did not close within 2 minutes, closing it.' 'Yellow'
+        try { Stop-Process -Id $gamePid -Force } catch { }
+    }
+    # Steam keeps the game marked as running for a few seconds after it closes (cloud sync) and ignores a
+    # launch meanwhile, so wait a little and retry until the game is really back
+    Start-Sleep -Seconds 20
+    $started = $false
+    for ($try = 1; $try -le 5; $try++) {
+        if (Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue) {
+            Write-FarmNote $game 'Among Us is running again; the farm resumes on the main menu.'
+            $started = $true
+            break
+        }
+        Write-FarmNote $game "Starting Among Us again (try $try of 5)." 'Yellow'
+        Start-AmongUs $game
+        $until = (Get-Date).AddSeconds(45)
+        while ((Get-Date) -lt $until -and -not (Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 3 }
+    }
+    if (-not $started -and -not (Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue)) {
+        Write-FarmNote $game 'Among Us did not start after 5 tries. The watchdog (if running) keeps trying.' 'Red'
+    }
+    elseif (-not $started) {
+        Write-FarmNote $game 'Among Us is running again; the farm resumes on the main menu.'
+    }
+    # Stay awake while the game loads and signs in
+    Start-Sleep -Seconds 120
+    Set-KeepAwake $false
+}
+
 function Test-GameRunning {
     if (Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue) {
         Say 'Among Us is running. Close it first, then run this again.' 'Yellow'
@@ -295,18 +376,17 @@ function Watch-Farm([string]$game) {
         return [bool](Select-String -LiteralPath $cfg -Pattern '^\s*ResumePending\s*=\s*true\s*$' -Quiet)
     }
 
-    function Start-Game {
-        if ($steam) { Start-Process 'steam://rungameid/945360' }
-        else { Start-Process -FilePath (Join-Path $game 'Among Us.exe') -WorkingDirectory $game }
-    }
+    function Start-Game { Start-AmongUs $game }
 
     $host.UI.RawUI.WindowTitle = 'EBAU Auto Farm watchdog'
-    Note 'Watchdog started. It restarts Among Us if it closes, crashes or hangs while the Auto Farm runs. Close this window to end it.' 'Cyan'
+    Note 'Watchdog started. It restarts Among Us if it closes, crashes or hangs while the Auto Farm runs, and keeps the PC awake meanwhile. Close this window to end it.' 'Cyan'
     $hung = 0
     $launches = @()
     while ($true) {
         $p = Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue | Select-Object -First 1
         $wanted = Farm-Wanted
+        # Keep the PC awake while the farm should run, also while the game is closed or restarting
+        Set-KeepAwake $wanted
         if (-not $p) {
             $hung = 0
             if ($wanted) {
@@ -344,6 +424,7 @@ function Watch-Farm([string]$game) {
 
 try {
     if ($Mode -eq 'mousetest') { Test-Mouse; exit 0 }
+    if ($Mode -eq 'relaunch') { Restart-AmongUs (Find-GameDir) $GamePid; exit 0 }
 
     $game = Find-GameDir
     $iso = Join-Path $game $IsolatedName

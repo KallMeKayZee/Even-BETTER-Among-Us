@@ -93,6 +93,12 @@ internal static class AutoFarm
     private static uint _lastMissXp;
     private static int _flatRaises;
     private static int _normalLobbiesInARow;
+    private static bool _restartLimitLogged;
+
+    /// <summary>Lobby failures in a row after which the game is restarted (with Restart the game if stuck on).</summary>
+    private const int RestartAfterFailures = 6;
+    /// <summary>The farm restarts the game at most this many times an hour; after that it only retries.</summary>
+    private const int MaxRestartsPerHour = 4;
 
     /// <summary>True after the Auto Farm button was pressed: the menu can be shown (Del works only while the farm runs).</summary>
     internal static bool Armed { get; private set; }
@@ -164,6 +170,7 @@ internal static class AutoFarm
         _lastMissXp = 0;
         _flatRaises = 0;
         _normalLobbiesInARow = 0;
+        _restartLimitLogged = false;
         Running = true;
         AutoFarmConfig.ResumePending = true;
         _runInBackground = Application.runInBackground;
@@ -219,6 +226,7 @@ internal static class AutoFarm
         if (_runInBackground != Application.runInBackground)
             Application.runInBackground = _runInBackground;
 
+        FarmPower.KeepAwake(false);
         RestoreRegion();
     }
 
@@ -281,6 +289,8 @@ internal static class AutoFarm
     /// <summary>Called once per frame by the runner.</summary>
     internal static void Tick()
     {
+        FarmPower.KeepAwake(Running && AutoFarmConfig.KeepAwake);
+
         if (!Running || _routine == null)
             return;
 
@@ -810,8 +820,18 @@ internal static class AutoFarm
         Farming = false;
         BlockGameEnd = false;
         AllowEnd = false;
+        string popup = PopupText();
         Log($"Failed: {why} ({_failStreak} in a row)");
         DismissPopup();
+
+        // A lost sign-in (for example after the PC slept) does not come back by retrying: only a fresh start of
+        // the game signs in again. Many failures in a row get the same treatment.
+        bool signedOut = SignInLost(popup);
+        if (signedOut || _failStreak >= RestartAfterFailures)
+        {
+            if (TryRestartGame(signedOut ? $"the game lost its sign-in ({popup.Trim()})" : $"{_failStreak} failures in a row"))
+                return false;
+        }
 
         if (!AutoFarmConfig.RetryForever && _failStreak >= MaxFailuresInARow)
         {
@@ -819,6 +839,57 @@ internal static class AutoFarm
             return false;
         }
 
+        return true;
+    }
+
+    private static bool SignInLost(string popup)
+    {
+        if (string.IsNullOrEmpty(popup))
+            return false;
+        string text = popup.ToLowerInvariant();
+        return text.Contains("not logged in") || text.Contains("can not authenticate") || text.Contains("cannot authenticate")
+            || text.Contains("sign in again") || text.Contains("log in again");
+    }
+
+    /// <summary>
+    /// Closes Among Us and has it started again (by the EBAU Switch script, or Steam), keeping the farm's place so
+    /// it resumes on the main menu. At most <see cref="MaxRestartsPerHour"/> times an hour.
+    /// </summary>
+    private static bool TryRestartGame(string reason)
+    {
+        if (!AutoFarmConfig.RestartGame || !AutoFarmConfig.ResumeAfterRestart)
+            return false;
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var recent = new List<long>();
+        foreach (string part in (AutoFarmConfig.RecentRestarts ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (long.TryParse(part.Trim(), out long t) && now - t < 3600)
+                recent.Add(t);
+        }
+
+        if (recent.Count >= MaxRestartsPerHour)
+        {
+            if (!_restartLimitLogged)
+                Log($"Not restarting the game: it was restarted {MaxRestartsPerHour} times in the last hour. Retrying instead.");
+            _restartLimitLogged = true;
+            return false;
+        }
+
+        if (!FarmRelauncher.Launch(out string how))
+        {
+            Log($"Not restarting the game: {how}");
+            return false;
+        }
+
+        recent.Add(now);
+        AutoFarmConfig.RecentRestarts = string.Join(",", recent);
+        AutoFarmConfig.ResumePending = true;
+        Log($"Restarting Among Us because {reason}; {how}. The farm resumes on the main menu.");
+        BetterNotificationManager.Notify("<b>Auto Farm</b>: restarting Among Us, the farm resumes after it", 6f);
+        Finish($"Restarting the game: {reason}");
+        Armed = false;
+        Application.Quit();
         return true;
     }
 
@@ -921,6 +992,7 @@ internal static class AutoFarm
         }
 
         DismissPopup();
+        PlatformSpoof.NewIdsForNextLobby();
         Log("Pressing Create Game.");
         createButton.OnClick.Invoke();
 
@@ -993,7 +1065,7 @@ internal static class AutoFarm
 
     #region Helpers
 
-    private static void Log(string message)
+    internal static void Log(string message)
     {
         BAUPlugin.Logger.Log(message, Tag, logConsole: false);
         FarmRecord.Line(message);

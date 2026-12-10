@@ -75,9 +75,11 @@ The right half of the Settings tab, **RELIABILITY**, is for leaving the farm alo
 
 | Setting | Config name | Default | What it does |
 |---|---|---|---|
+| Keep the PC awake | `KeepPcAwake` | on | Asks Windows to keep the PC and screen on while the farm runs, like a video player does, and lets go on STOP. Without it, laptops with Modern Standby go to sleep soon after the screen turns off, which drops the connection and the sign-in. Closing the lid or pressing the power button still puts the PC to sleep. |
 | Raise kills after a miss | `RaiseKillsAfterMiss` | on | A match without a level-up raises the next count, even with learning off (see How many kills). |
 | Never stop on errors | `RetryForever` | on | Keep retrying after failures, waiting up to 5 minutes between tries. Off: stop after 6 failures in a row. |
 | Resume after a game restart | `ResumeAfterRestart` | on | If the game closes or crashes while the farm runs (you did not press STOP), the farm starts again by itself the next time the main menu opens, after a 10 second countdown that STOP cancels. |
+| Restart the game if stuck | `RestartGameWhenStuck` | on | When the game has lost its sign-in ("User is not logged in", for example after the PC slept) or 6 lobbies in a row fail, the farm closes Among Us and has it started again (by `ebau.ps1 relaunch` in the `EBAU Switch` folder, or Steam), and resumes on the main menu. At most 4 times an hour; after that it keeps retrying instead. Needs **Resume after a game restart**. |
 | Hold each match | `MinMatchSeconds` | 32 s | The shortest a match may last (32 to 300 seconds). Shorter matches earn no XP. |
 | Most kills | `MaxKillsPerMatch` | 300,000 | The highest count a raise may reach (10,000 to 1,000,000). Click it to type a value. |
 
@@ -91,7 +93,8 @@ The same as SickoMenu's *Spoof Platform*: the game tells the server which platfo
 | Platform | PlayStation | Epic Games, Steam, Mac, MS Store, itch.io, iOS, Android, Switch, Xbox or PlayStation. Click the name or the arrows. |
 | Also in lobbies you make or join | off | Off: only the Auto Farm's lobbies get the spoofed platform. On: every lobby you create or join. |
 | Random ID instead of 0 | off | PlayStation sends a PSN ID, Xbox and MS Store an Xbox ID. Off sends `0`, as SickoMenu does. On sends a saved random ID (16 digits for PSN, SickoMenu's range for Xbox). |
-| NEW RANDOM ID | | Makes new random PSN and Xbox IDs. |
+| New ID for every lobby | on | Before every lobby the Auto Farm creates, makes a new random PSN ID (Xbox ID for Xbox and MS Store) and turns **Random ID instead of 0** on. Creating lobby after lobby with the same ID can get stuck on a black screen; a new ID fixes it. The ID used is written to `farm-log.txt`. |
+| NEW RANDOM ID | | Makes new random PSN and Xbox IDs now. |
 | Spoof platform name | off | Also replace the platform name (the console account name) with the name typed below. |
 
 Only the message that goes to the server is changed: right after it is written, the game's own platform data is put back, so the version text and everything else in the game still show your real platform. Every spoofed connection is written to the log, for example `Platform spoof: sending Playstation (was StandaloneSteamPC), Xbox ID 0, PSN ID 0`.
@@ -100,11 +103,11 @@ Other BetterAmongUs hosts flag a PlayStation or Xbox with ID `0` as a platform s
 
 ## Running it overnight
 
-1. Turn the platform spoof on (PlayStation) and press **START AUTO FARM** once. Leave **Never stop on errors** and **Resume after a game restart** on.
+1. Plug the laptop in and leave the lid open. Turn the platform spoof on (PlayStation) and press **START AUTO FARM** once. Leave **Keep the PC awake**, **Never stop on errors**, **Resume after a game restart** and **Restart the game if stuck** on.
 2. Double-click **`EBAU FARM WATCHDOG.bat`** in the `EBAU Switch` folder of your Among Us folder and leave its window open. Every 30 seconds it checks the game. If Among Us closed or crashed while the farm was running, it starts the game again, and the farm resumes by itself on the main menu. If the game stops responding for 3 minutes, it closes it and starts it again. It starts the game at most 5 times an hour, does nothing while the farm is stopped (after STOP), and writes what it did to `Better_Data\AutoFarm\watchdog.log`. Close its window to end it. The same is `ebau.cmd watch` from a terminal.
 3. In the morning, `Better_Data\AutoFarm\matches.csv` lists every match.
 
-Nothing here needs you to restart the game or change a number between matches. What can still stop a night: Steam or Epic signing you out, your PC going to sleep (set sleep to Never while plugged in), the custom server going down (the farm keeps retrying every 5 minutes until it is back), or Innersloth changing the game.
+Nothing here needs you to restart the game or change a number between matches. If the sign-in is lost, the farm restarts the game itself. What can still stop a night: closing the lid or the battery running out, Steam itself signing you out, the custom server going down for good (the farm keeps retrying every 5 minutes until it is back), or Innersloth changing the game.
 
 ## Records
 
