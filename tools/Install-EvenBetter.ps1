@@ -118,6 +118,14 @@ if (Get-Process -Name 'Among Us' -ErrorAction SilentlyContinue) {
     exit 1
 }
 
+# EBAU turned off with the EBAU Switch: its files (and settings) wait in "EBAU Isolated"
+$isolatedPlugin = Join-Path $GameDir 'EBAU Isolated\BepInEx\plugins\BetterAmongUs.dll'
+if ((Test-Path -LiteralPath $isolatedPlugin) -and -not (Test-Path (Join-Path $GameDir 'BepInEx\plugins\BetterAmongUs.dll'))) {
+    Write-Host 'EBAU is turned off: its files and your settings are in "EBAU Isolated".' -ForegroundColor Yellow
+    Write-Host 'Turn it on first with "EBAU Switch\EBAU ON.bat" in your Among Us folder, then run this again.' -ForegroundColor Yellow
+    exit 1
+}
+
 $plugins = Join-Path $GameDir 'BepInEx\plugins'
 $target = Join-Path $plugins 'BetterAmongUs.dll'
 $backup = "$target.backup"

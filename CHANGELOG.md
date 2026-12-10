@@ -10,6 +10,26 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.15.0] - 2026-12-10
+
+### Added
+
+- **EBAU ON / EBAU OFF switch.** A new `EBAU Switch` folder in the Among Us folder (the installer puts it there) turns the mod off and on without uninstalling it.
+  - **`EBAU OFF.bat`** moves every EBAU file out of the game folder into `EBAU Isolated` (inside the Among Us folder): `BepInEx`, `dotnet`, `Better_Data`, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `changelog.txt` and `steam_appid.txt`. Among Us then starts vanilla, and another mod can be installed and tested without EBAU in the way.
+  - **`EBAU ON.bat`** moves them back, settings included. If another mod left files with the same names in the game folder (its own `BepInEx`, for example), they are moved to `Other Mods Isolated\<date and time>` first, never overwritten.
+  - `ebau.cmd on`, `ebau.cmd off` and `ebau.cmd status` do the same from a terminal. `status` also lists anything else in the game folder and warns about other mod loader DLLs (such as Sicko's `version.dll`), which would still load.
+  - Nothing is ever deleted. Files are only moved inside the Among Us folder, which is instant. If one can't be moved, everything moved so far is put back. It refuses to run while Among Us is open.
+
+### Changed
+
+- **The installer stops when EBAU is switched off**, and says to run `EBAU ON.bat` first, so an update never ends up next to the switched-off copy with your settings left behind in `EBAU Isolated`.
+- The release zip contains `game-files\EBAU Switch`, and its readme explains the switch. The game shows `EvenBAU` version `1.15.0`.
+
+### Tested and not tested
+
+- **Tested on the author's PC (Steam):** OFF refused while Among Us was open; OFF with a file held open halfway moved 7 of the 8 items, failed on the 8th and put all 7 back; `EBAU OFF.bat` moved all 8 items and Among Us started vanilla (only the game's own DLLs loaded, no BepInEx console); OFF again said it was already off; with a fake other mod in the game folder (a `BepInEx` folder and a `changelog.txt`), `EBAU ON.bat` parked both in `Other Mods Isolated` and moved EBAU back; `status` in every state; the game started with EBAU `1.15.0` afterwards.
+- **Not tested:** the installer's new check (the switched-off case was only read through, not run), Epic Games and Microsoft Store folders (the switch looks next to itself first, so it works wherever the installer put it, but only Steam was run), and a game folder on a different drive than Steam's default.
+
 ## [1.14.0] - 2026-12-09
 
 ### Added
@@ -306,7 +326,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.15.0
 [1.14.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.14.0
 [1.13.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.13.0
 [1.12.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.12.0
