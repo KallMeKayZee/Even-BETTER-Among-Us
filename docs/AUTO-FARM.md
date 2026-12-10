@@ -7,10 +7,12 @@ It relies on a server bug ("glitched" lobbies, where the server treats you as le
 ## Using it
 
 1. Open **Create Game**. The **Auto Farm** button sits just above the game's own Create Game button.
-2. Press it. The Auto Farm menu opens. From now on **Del** shows and hides the menu, anywhere (menu, lobby, game). Move it by dragging its top bar; it comes back where you left it.
-3. Check the **Settings** tab (server IP and port), then press **START AUTO FARM** on the **Level Farm** tab. The menu hides itself and the farm starts.
+2. Press it. The Auto Farm menu opens; its **X** closes it. Move it by dragging its top bar; it comes back where you left it.
+3. Check the **Settings** tab (server IP and port), then press **START AUTO FARM** on the **Level Farm** tab. The menu hides itself and the farm starts. **While the farm runs**, **Del** shows and hides the menu anywhere (menu, lobby, game). At any other time Del does nothing.
 4. While it runs, a red **STOP** button sits in the bottom left corner, with a line above it saying what the farm is doing. In the game, the task bar at the top shows the farm instead of tasks: the estimated XP of this match against the XP a level-up needs.
-5. **STOP** ends the farm, leaves the lobby or game you are in and goes back to the main menu. After that Del does nothing until you press **Auto Farm** on the Create Game screen again.
+5. **STOP** ends the farm, leaves the lobby or game you are in and goes back to the main menu. To open the menu again, press **Auto Farm** on the Create Game screen.
+
+Every number with − and + buttons can also be typed: click the number, type (the first digit replaces it), then press **Enter** or click elsewhere to save, or **Esc** to cancel.
 
 ## What one match does
 
@@ -43,7 +45,7 @@ Everything is in the menu, and also in `BepInEx/config/com.d1gq.betteramongus.cf
 | Setting | Default | What it does |
 |---|---|---|
 | XP to level up | 100 | XP a level-up needs, for the estimate on the task bar. Set by you, never by the game (1 to 1000). |
-| Kills per match | 89,320 | The learned kill count. "auto" when nothing is learned. |
+| Kills per match | 89,320 | Kills farmed in each match. Click it to type your own count, or use − / + (steps of 1,000). It is used whether learning is on or off; with learning on, each match's result changes it afterwards. `0` (shown as "auto") uses the estimate. A change made during a match counts from the next match. |
 | Kills while unknown | 90,000 | Kill count while nothing is learned. |
 | Learn from each match's XP | on | Updates the kill count after every match, as described above. |
 | Try fewer kills after a level-up | on | Looks for the fastest count that still levels up. |
@@ -67,6 +69,23 @@ Everything is in the menu, and also in `BepInEx/config/com.d1gq.betteramongus.cf
 | Region | North America | Region selected while the farm makes lobbies. Your own region comes back when it stops. |
 
 The custom server is only used while the Auto Farm runs. Your normal lobbies are not affected.
+
+**Platform tab**
+
+The same as SickoMenu's *Spoof Platform*: the game tells the server which platform you play on when it connects (Steam, Epic Games, PlayStation and so on), and this replaces it. With **PlayStation** your own lobbies behave as glitched lobbies. Because the platform is sent when the game connects, a change counts from the next lobby you create or join, not the one you are in.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Spoof platform | off | Send the platform below instead of your real one. |
+| Platform | PlayStation | Epic Games, Steam, Mac, MS Store, itch.io, iOS, Android, Switch, Xbox or PlayStation. Click the name or the arrows. |
+| Also in lobbies you make or join | off | Off: only the Auto Farm's lobbies get the spoofed platform. On: every lobby you create or join. |
+| Random ID instead of 0 | off | PlayStation sends a PSN ID, Xbox and MS Store an Xbox ID. Off sends `0`, as SickoMenu does. On sends a saved random ID (16 digits for PSN, SickoMenu's range for Xbox). |
+| NEW RANDOM ID | | Makes new random PSN and Xbox IDs. |
+| Spoof platform name | off | Also replace the platform name (the console account name) with the name typed below. |
+
+Only the message that goes to the server is changed: right after it is written, the game's own platform data is put back, so the version text and everything else in the game still show your real platform. Every spoofed connection is written to the log, for example `Platform spoof: sending Playstation (was StandaloneSteamPC), Xbox ID 0, PSN ID 0`.
+
+Other BetterAmongUs hosts flag a PlayStation or Xbox with ID `0` as a platform spoofer when you join their lobby (with **Random ID** on, the IDs pass that check). In your own lobbies you are the host, and EBAU never runs that check on yourself.
 
 ## Log
 

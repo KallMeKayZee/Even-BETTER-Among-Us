@@ -605,52 +605,210 @@ internal sealed class FarmToggle : FarmWidget
     }
 }
 
-/// <summary>A number with − and + buttons, like the game's number settings. Hold to repeat, Shift for big steps.</summary>
+/// <summary>
+/// A number with − and + buttons, like the game's number settings. Hold to repeat, Shift for big steps.
+/// With an edit action the number itself can be clicked and typed: the first digit replaces it, Enter or a
+/// click elsewhere saves, Esc cancels.
+/// </summary>
 internal sealed class FarmStepper : FarmWidget
 {
+    /// <summary>The stepper whose number is being typed, if any.</summary>
+    internal static FarmStepper? Editing { get; private set; }
+
+    private const float Btn = 0.32f;
+    private const float ValueWidth = 1.05f;
+    private const int MaxDigits = 9;
+
     private readonly FarmButton _minus;
     private readonly FarmButton _plus;
     private readonly TextMeshPro _value;
     private readonly TextMeshPro _label;
     private readonly Func<string> _show;
+    private readonly Action<string>? _edit;
+    private readonly SpriteRenderer? _outline;
+    private readonly SpriteRenderer? _fill;
+    private readonly float _valueCenter;
+    private string _typed = "";
+    private bool _fresh;
+    private bool _hover;
 
-    internal FarmStepper(Transform parent, Vector2 leftCenter, float width, string label, Func<string> show, Action<int> step)
+    internal FarmStepper(Transform parent, Vector2 leftCenter, float width, string label, Func<string> show, Action<int> step,
+        Action<string>? edit = null)
     {
         Go = FarmUi.Group(parent, "Stepper");
         Go.transform.localPosition = new Vector3(leftCenter.x, leftCenter.y, 0f);
         Center = new Vector2(leftCenter.x + width / 2f, leftCenter.y);
         Size = new Vector2(width, 0.38f);
         _show = show;
+        _edit = edit;
 
         _label = FarmUi.Text(Go.transform, "Label", 1.75f, TextAlignmentOptions.Left);
         _label.rectTransform.pivot = new Vector2(0f, 0.5f);
         _label.transform.localPosition = Vector3.zero;
         _label.text = label;
 
-        const float btn = 0.32f;
-        const float valueWidth = 1.05f;
         float right = width;
-        _plus = new FarmButton(Go.transform, new Vector2(right - btn / 2f, 0f), new Vector2(btn, btn), "+", () => step(Big() ? 10 : 1), 2.9f, false) { Repeat = true };
+        _valueCenter = right - Btn - ValueWidth / 2f;
+        _plus = new FarmButton(Go.transform, new Vector2(right - Btn / 2f, 0f), new Vector2(Btn, Btn), "+", () => step(Big() ? 10 : 1), 2.9f, false) { Repeat = true };
         _value = FarmUi.Text(Go.transform, "Value", 1.8f, TextAlignmentOptions.Center, true);
-        _value.transform.localPosition = new Vector3(right - btn - valueWidth / 2f, 0f, 0f);
-        _minus = new FarmButton(Go.transform, new Vector2(right - btn - valueWidth - btn / 2f, 0f), new Vector2(btn, btn), "−", () => step(Big() ? -10 : -1), 2.2f, false) { Repeat = true };
+        _value.transform.localPosition = new Vector3(_valueCenter, 0f, 0f);
+        _minus = new FarmButton(Go.transform, new Vector2(right - Btn - ValueWidth - Btn / 2f, 0f), new Vector2(Btn, Btn), "−", () => step(Big() ? -10 : -1), 2.2f, false) { Repeat = true };
+
+        if (edit != null)
+        {
+            // A box around the number, shown while it is hovered or typed in
+            _outline = FarmUi.Box(Go.transform, "ValueOutline", 1100, FarmUi.Outline);
+            _outline.transform.localPosition = new Vector3(_valueCenter, 0f, 0.02f);
+            FarmUi.SetSize(_outline, new Vector2(ValueWidth - 0.08f, 0.32f));
+            _fill = FarmUi.Box(Go.transform, "ValueFill", 1101, FarmUi.PanelInner);
+            _fill.transform.localPosition = new Vector3(_valueCenter, 0f, 0.01f);
+            FarmUi.SetSize(_fill, new Vector2(ValueWidth - 0.13f, 0.27f));
+            _outline.gameObject.SetActive(false);
+            _fill.gameObject.SetActive(false);
+        }
     }
 
     private static bool Big() => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
+    /// <summary>Ends typing. Saves what was typed unless <paramref name="save"/> is false.</summary>
+    internal static void StopEditing(bool save = true)
+    {
+        var editing = Editing;
+        Editing = null;
+        if (editing != null && save && editing._typed.Length > 0 && !editing._fresh)
+            editing._edit!(editing._typed);
+    }
+
     internal override void Update(FarmInput input)
     {
         if (!Visible)
+        {
+            if (Editing == this)
+                StopEditing(false);
             return;
+        }
 
         var local = new FarmInput { Mouse = input.Mouse - Center + new Vector2(Size.x / 2f, 0f), Down = input.Down, Held = input.Held, Up = input.Up, Used = input.Used };
+
+        if (_edit != null)
+        {
+            bool over = !local.Used && Mathf.Abs(local.Mouse.x - _valueCenter) <= ValueWidth / 2f && Mathf.Abs(local.Mouse.y) <= 0.17f;
+            if (over && !_hover)
+                FarmUi.PlayHover();
+            _hover = over;
+
+            if (local.Down)
+            {
+                if (over)
+                {
+                    if (Editing != this)
+                    {
+                        FarmTextField.Unfocus();
+                        StopEditing();
+                        Editing = this;
+                        _typed = new string(_show().Where(char.IsDigit).ToArray());
+                        _fresh = true;
+                        FarmUi.PlayClick();
+                    }
+                }
+                else if (Editing == this)
+                {
+                    StopEditing();
+                }
+            }
+
+            if (over)
+                local.Used = true;
+        }
+
         _plus.Update(local);
         _minus.Update(local);
         input.Used |= local.Used;
 
-        string v = _show();
+        if (Editing == this)
+            ReadKeys();
+
+        bool editing = Editing == this;
+        string v;
+        if (editing)
+        {
+            string cursor = (int)(Time.realtimeSinceStartup * 2f) % 2 == 0 ? "<color=#3EE07A>|</color>" : " ";
+            v = _fresh && _typed.Length > 0 ? $"<mark=#3EE07A55>{_typed}</mark>{cursor}" : _typed + cursor;
+        }
+        else
+        {
+            v = _show();
+        }
+
         if (_value.text != v)
             _value.text = v;
+
+        if (_outline != null && _fill != null)
+        {
+            bool box = editing || _hover;
+            if (_outline.gameObject.activeSelf != box)
+            {
+                _outline.gameObject.SetActive(box);
+                _fill.gameObject.SetActive(box);
+            }
+            _outline.color = editing ? FarmUi.Green : FarmUi.OutlineDim;
+            _value.color = _hover && !editing ? FarmUi.Green : Color.white;
+        }
+    }
+
+    private void ReadKeys()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            StopEditing(false);
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            StopEditing();
+            FarmUi.PlayClick();
+            return;
+        }
+
+        bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+        if (ctrl && Input.GetKeyDown(KeyCode.V))
+        {
+            foreach (char c in GUIUtility.systemCopyBuffer ?? "")
+                Add(c);
+            return;
+        }
+
+        foreach (char c in Input.inputString)
+        {
+            if (c == '\b')
+            {
+                if (_fresh)
+                    _typed = "";
+                else if (_typed.Length > 0)
+                    _typed = _typed[..^1];
+                _fresh = false;
+            }
+            else
+            {
+                Add(c);
+            }
+        }
+    }
+
+    private void Add(char c)
+    {
+        if (!char.IsDigit(c))
+            return;
+
+        if (_fresh)
+        {
+            _typed = "";
+            _fresh = false;
+        }
+
+        if (_typed.Length < MaxDigits)
+            _typed += c;
     }
 }
 
@@ -840,6 +998,7 @@ internal sealed class FarmTextField : FarmWidget
                 if (Focused != this)
                 {
                     Unfocus();
+                    FarmStepper.StopEditing();
                     Focused = this;
                     _editing = _get();
                     FarmUi.PlayClick();

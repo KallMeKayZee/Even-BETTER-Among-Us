@@ -39,6 +39,12 @@ internal static class PlatformSpoofPatch
 
         var player = BAUPlugin.AllPlayerControls.FirstOrDefault(pc => pc.GetClient().PlatformData == __instance);
 
+        // Never check yourself: with the Auto Farm's platform spoof your own data looks spoofed on purpose
+        if (player != null && player.IsLocalPlayer())
+        {
+            yield break;
+        }
+
         if (player != null && __instance != null)
         {
             if (__instance.Platform == (Platforms)CustomPlatforms.Starlight)

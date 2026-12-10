@@ -4,7 +4,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
 
 > **Unofficial.** This project is a fan-made fork. It is not affiliated with, endorsed by, or associated with Innersloth LLC, Among Us, D1GQ, or the BetterAmongUs team. All trademarks and copyrights related to Among Us belong to Innersloth LLC. See [Credits and license](#credits-and-license).
 
-**Status:** `v1.15.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
+**Status:** `v1.16.0` (see the [changelog](CHANGELOG.md)), built from BAU `v1.3.4`. Made for Among Us `v19.0.0 / 2026.9.29`, played by the author on `v19.1.0 / 2026.12.1` (Steam, Windows). Other platforms are untested.
 
 ## What is in this repository
 
@@ -26,7 +26,7 @@ A customized build of [BetterAmongUs](https://github.com/D1GQ/BetterAmongUs) (BA
   - **Add Outfit** saves the outfit you are wearing as a new preset.
   - Hover a preset and a **red circle with a minus** appears. Click it to delete that preset. The first preset (the default Among Us outfit) can't be removed. Deleting the preset you are wearing switches you back to the default.
   - Presets are stored in BAU's data file, so existing presets carry over.
-- **Auto Farm.** On the Create Game screen, just above CREATE GAME. It opens a menu in the game's own style (its buttons, font and sounds) with a Level Farm and a Settings tab; **Del** shows and hides it and you move it by its top bar. START creates a private lobby on a custom server, starts a solo game, floods self kills until the estimated XP reaches a level-up, ends the game, reads the XP the server granted, learns how many kills a level-up needs, and goes again. While it runs the task bar shows the XP progress and a **STOP** button sits in the bottom left; STOP ends it and goes back to the main menu. Replaces Find GL. See [`docs/AUTO-FARM.md`](docs/AUTO-FARM.md).
+- **Auto Farm.** On the Create Game screen, just above CREATE GAME. It opens a menu in the game's own style (its buttons, font and sounds) with Level Farm, Settings and Platform tabs (the Platform tab spoofs your platform like SickoMenu, PlayStation included); **Del** shows and hides it while the farm runs, you move it by its top bar, and every number can be clicked and typed. START creates a private lobby on a custom server, starts a solo game, floods self kills until the estimated XP reaches a level-up, ends the game, reads the XP the server granted, learns how many kills a level-up needs, and goes again. While it runs the task bar shows the XP progress and a **STOP** button sits in the bottom left; STOP ends it and goes back to the main menu. Replaces Find GL. See [`docs/AUTO-FARM.md`](docs/AUTO-FARM.md).
 - **Custom game and role presets.** Three preset buttons under the game's own CORE SETTINGS and ROLES GALORE presets on the Game Presets tab. Left-click applies one (after the game's own warning popup), right-click opens a small menu to save the current game settings or role settings into it, rename it (up to 16 characters) or reset it. They are kept in `Better_Data/Settings/SettingsPresets.json` and only the host can use them, in Classic games.
 - **Better User label fix.** A player is now marked as a Better User as soon as their BAU handshake packet arrives, even if the secret key exchange fails afterwards, and a warning is written to the log if it does. This is meant to bring back the "Better User" label above other BAU players' names. Since `1.10.0` a handshake that arrives before the other player has finished loading is kept and handled a moment later instead of being lost, the handshake answer also counts, and your handshake is sent again after 8 and 25 seconds to players that are still unknown. The log lists every handshake that arrives (`[RPC] Handshake received from ...`).
 - **Game Summary tab** in the Match Info Guide. It shows the summary of the previous round, and the Match Info button is available in the lobby too. In the lobby it is just the game summary, titled **Game Summary**, with no tab button or grey tab strip (players, settings and roles have nothing to show there). During a round it has all four tabs.
@@ -90,7 +90,7 @@ To go back to the original, put the original `BetterAmongUs.dll` back (the insta
 
 ## Versions and updates
 
-Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.15.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
+Every update, change, bug fix or new feature is released under a version number, listed in the [changelog](CHANGELOG.md) and published on the [Releases](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases) page. The first version of Even BETTER Among Us is `1.0.0`, and the current one is `1.16.0`. Versions `1.0.0` to `1.5.0` were private builds, so only `1.6.0` and later are published as releases. How a release is made is described in [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Building from source
 
@@ -114,7 +114,7 @@ The BAU project rejects some C# null operators (for example `??=`) because they 
 
 - Built for Among Us `2026.9.29`. It loaded and ran on `2026.12.1` for the author, but the game changes often and parts of it may break after other updates.
 - Only tested on Steam for Windows. Linux, Android (Starlight) and itch.io are untested.
-- The Auto Farm relies on a bug in Innersloth's servers and on flooding self kills. It plays real games on your account and Innersloth can act against accounts that do this. Use an account you can afford to lose.
+- The Auto Farm relies on a bug in Innersloth's servers and on flooding self kills, and its platform spoof sends a platform you don't play on. It plays real games on your account and Innersloth can act against accounts that do this. Use an account you can afford to lose.
 - The outfit preset UI has only been tried on the author's own setup. If a layout looks off for you, please open an issue with a screenshot.
 - The Better User label fix is a hardening of the detection code. If other players still don't show it, they may be on a BAU version that can't talk to this one.
 - The **Even Better User** tag depends on the extra bytes in the handshake packet. Reading the original BAU code shows it ignores them, but this has not been tried yet with a real BAU player in a lobby.

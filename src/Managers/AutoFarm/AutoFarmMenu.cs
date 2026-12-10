@@ -4,10 +4,10 @@ using UnityEngine;
 namespace BetterAmongUs.Managers.AutoFarm;
 
 /// <summary>
-/// The Auto Farm window (Level Farm and Settings tabs) and the Stop button. The window opens when you press
-/// Auto Farm on the Create Game screen; after that Del shows and hides it anywhere, and you move it by
-/// dragging its top bar (it comes back where you left it). Starting the farm hides it; the Stop button in
-/// the bottom left ends the farm, goes back to the main menu and turns Del off again.
+/// The Auto Farm window (Level Farm, Settings and Platform tabs) and the Stop button. The window opens when you press
+/// Auto Farm on the Create Game screen and closes with its X button; you move it by dragging its top bar
+/// (it comes back where you left it). Starting the farm hides it, and only while the farm runs Del shows
+/// and hides it. The Stop button in the bottom left ends the farm and goes back to the main menu.
 /// </summary>
 internal static class AutoFarmMenu
 {
@@ -23,13 +23,16 @@ internal static class AutoFarmMenu
     private static GameObject? _window;
     private static GameObject? _farmTab;
     private static GameObject? _settingsTab;
+    private static GameObject? _platformTab;
     private static GameObject? _stopGroup;
     private static readonly List<FarmWidget> _farmWidgets = [];
     private static readonly List<FarmWidget> _settingsWidgets = [];
+    private static readonly List<FarmWidget> _platformWidgets = [];
     private static readonly List<FarmWidget> _chrome = [];
     private static FarmButton? _stopButton;
     private static FarmLabel? _stopCaption;
-    private static bool _onSettings;
+    private const int FarmTabIndex = 0, SettingsTabIndex = 1, PlatformTabIndex = 2;
+    private static int _tab;
     private static bool _dragging;
     private static Vector2 _dragOffset;
     private static Vector2 _position;
@@ -47,7 +50,11 @@ internal static class AutoFarmMenu
         _shown = false;
         _dragging = false;
         FarmTextField.Unfocus();
+        FarmStepper.StopEditing();
     }
+
+    /// <summary>True while a text field or a number is being typed in (keys belong to it then).</summary>
+    private static bool Typing => FarmTextField.Focused != null || FarmStepper.Editing != null;
 
     /// <summary>Called every frame by the runner.</summary>
     internal static void Update()
@@ -68,7 +75,8 @@ internal static class AutoFarmMenu
         if (!_built)
             Build();
 
-        if (AutoFarm.Armed && FarmTextField.Focused == null && Input.GetKeyDown(KeyCode.Delete))
+        // Del works only while the farm runs; at any other time it does nothing
+        if (AutoFarm.Running && !Typing && Input.GetKeyDown(KeyCode.Delete))
         {
             if (_shown)
                 Hide();
@@ -107,7 +115,7 @@ internal static class AutoFarmMenu
             overUi |= _stopButton.Contains(mouse - stopPos);
         }
 
-        if (overUi || _dragging || FarmTextField.Focused != null)
+        if (overUi || _dragging || Typing)
             BlockGameInput();
         else
             ReleaseGameInput();
@@ -140,20 +148,24 @@ internal static class AutoFarmMenu
         float top = H / 2f;
         _chrome.Add(new FarmLabel(wt, new Vector2(-W / 2f + 0.3f, top - TitleHeight / 2f - 0.03f), 2.5f, "AUTO FARM", bold: true));
         _chrome.Add(new FarmLabel(wt, new Vector2(-W / 2f + 2.25f, top - TitleHeight / 2f - 0.03f), 1.55f,
-            "<color=#A8A8B4>Del hides · drag this bar to move</color>"));
+            "<color=#A8A8B4>Drag this bar to move · Del shows/hides it while farming</color>"));
         _chrome.Add(new FarmButton(wt, new Vector2(W / 2f - 0.42f, top - TitleHeight / 2f - 0.03f), new Vector2(0.46f, 0.42f), "X", Hide, 2f, false));
 
         float tabsY = top - TitleHeight - 0.38f;
-        _chrome.Add(new FarmButton(wt, new Vector2(-W / 2f + 1.3f, tabsY), new Vector2(2.1f, 0.42f), "LEVEL FARM", () => _onSettings = false, 1.85f)
-        { Highlighted = () => !_onSettings });
-        _chrome.Add(new FarmButton(wt, new Vector2(-W / 2f + 3.5f, tabsY), new Vector2(2.1f, 0.42f), "SETTINGS", () => _onSettings = true, 1.85f)
-        { Highlighted = () => _onSettings });
+        _chrome.Add(new FarmButton(wt, new Vector2(-W / 2f + 1.3f, tabsY), new Vector2(2.1f, 0.42f), "LEVEL FARM", () => _tab = FarmTabIndex, 1.85f)
+        { Highlighted = () => _tab == FarmTabIndex });
+        _chrome.Add(new FarmButton(wt, new Vector2(-W / 2f + 3.5f, tabsY), new Vector2(2.1f, 0.42f), "SETTINGS", () => _tab = SettingsTabIndex, 1.85f)
+        { Highlighted = () => _tab == SettingsTabIndex });
+        _chrome.Add(new FarmButton(wt, new Vector2(-W / 2f + 5.7f, tabsY), new Vector2(2.1f, 0.42f), "PLATFORM", () => _tab = PlatformTabIndex, 1.85f)
+        { Highlighted = () => _tab == PlatformTabIndex });
 
         _farmTab = FarmUi.Group(wt, "LevelFarmTab");
         _settingsTab = FarmUi.Group(wt, "SettingsTab");
+        _platformTab = FarmUi.Group(wt, "PlatformTab");
         float contentTop = tabsY - 0.5f;
         BuildFarmTab(_farmTab.transform, contentTop);
         BuildSettingsTab(_settingsTab.transform, contentTop);
+        BuildPlatformTab(_platformTab.transform, contentTop);
 
         // Stop button, bottom left
         _stopGroup = FarmUi.Group(root, "AutoFarmStop");
@@ -196,16 +208,18 @@ internal static class AutoFarmMenu
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.75f, "ESTIMATE", bold: true, color: FarmUi.Yellow));
         y -= Row;
         w.Add(new FarmStepper(t, new Vector2(lx, y), lw, "XP to level up", () => AutoFarmConfig.XpNeeded.ToString(),
-            d => AutoFarmConfig.XpNeeded += d));
+            d => AutoFarmConfig.XpNeeded += d, v => { if (int.TryParse(v, out int n)) AutoFarmConfig.XpNeeded = n; }));
         y -= Row;
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.55f, "", () =>
             $"<color=#A8A8B4>Measured {AutoFarmConfig.XpPerKill:0.00000} XP per kill · next match {AutoFarmConfig.TargetKills():N0} kills</color>"));
         y -= Row;
         w.Add(new FarmStepper(t, new Vector2(lx, y), lw, "Kills per match", () => AutoFarmConfig.KillsPerMatch > 0 ? $"{AutoFarmConfig.KillsPerMatch:N0}" : "auto",
-            d => AutoFarmConfig.KillsPerMatch = Math.Clamp(AutoFarmConfig.KillsPerMatch + d * 1000, 0, 1000000)));
+            d => AutoFarmConfig.KillsPerMatch = Math.Clamp(AutoFarmConfig.KillsPerMatch + d * 1000, 0, 1000000),
+            v => { if (long.TryParse(v, out long n)) AutoFarmConfig.KillsPerMatch = (int)Math.Clamp(n, 0, 1000000); }));
         y -= Row;
         w.Add(new FarmStepper(t, new Vector2(lx, y), lw, "Kills while unknown", () => $"{AutoFarmConfig.KillsWhileUnknown:N0}",
-            d => AutoFarmConfig.KillsWhileUnknown += d * 1000));
+            d => AutoFarmConfig.KillsWhileUnknown += d * 1000,
+            v => { if (long.TryParse(v, out long n)) AutoFarmConfig.KillsWhileUnknown = (int)Math.Clamp(n, 1000, 1000000); }));
         y -= Row + 0.05f;
         w.Add(new FarmButton(t, new Vector2(lx + 1.0f, y), new Vector2(2.0f, 0.4f), "RESET LEARNED", AutoFarmConfig.ResetLearned, 1.7f));
 
@@ -237,7 +251,8 @@ internal static class AutoFarmMenu
             v => AutoFarmConfig.XpWait = v, v => $"{v:0}s"));
         y -= Row;
         w.Add(new FarmStepper(t, new Vector2(rx, y), rw, "Stop after matches", () => AutoFarmConfig.StopAfter == 0 ? "never" : AutoFarmConfig.StopAfter.ToString(),
-            d => AutoFarmConfig.StopAfter = Math.Max(0, AutoFarmConfig.StopAfter + d)));
+            d => AutoFarmConfig.StopAfter = Math.Max(0, AutoFarmConfig.StopAfter + d),
+            v => { if (int.TryParse(v, out int n)) AutoFarmConfig.StopAfter = n; }));
     }
 
     private static void BuildSettingsTab(Transform t, float y0)
@@ -272,11 +287,83 @@ internal static class AutoFarmMenu
         y -= Row + 0.12f;
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.75f, "MENU", bold: true, color: FarmUi.Yellow));
         y -= Row;
-        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "<b>Del</b> shows or hides this menu. Drag its top bar to move it."));
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "<b>Del</b> shows or hides this menu while the farm runs. Click a number to type it."));
         y -= Row;
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "Starting the farm hides it. <b>STOP</b> (bottom left) ends the farm and"));
         y -= Row * 0.75f;
         w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "goes back to the main menu. Press <b>Auto Farm</b> on Create Game to use it again."));
+    }
+
+    private static void BuildPlatformTab(Transform t, float y0)
+    {
+        float lx = -W / 2f + 0.3f;
+        const float lw = 3.85f;
+        float rx = 0.25f;
+        const float rw = 3.8f;
+        float y = y0;
+        var w = _platformWidgets;
+
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.75f, "PLATFORM SPOOF", bold: true, color: FarmUi.Yellow));
+        y -= Row;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.55f, "<color=#A8A8B4>SickoMenu's Spoof Platform. The game sends its</color>"));
+        y -= Row * 0.75f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.55f, "<color=#A8A8B4>platform when it connects: changes count from</color>"));
+        y -= Row * 0.75f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.55f, "<color=#A8A8B4>the next lobby.</color>"));
+        y -= Row;
+        w.Add(new FarmToggle(t, new Vector2(lx, y), lw, "Spoof platform", () => AutoFarmConfig.SpoofPlatform, v => AutoFarmConfig.SpoofPlatform = v));
+        y -= Row + 0.04f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.75f, "Platform"));
+        const float arrow = 0.38f;
+        const float nameWidth = 1.9f;
+        float rightArrow = lx + lw - arrow / 2f;
+        float nameCenter = rightArrow - arrow / 2f - 0.06f - nameWidth / 2f;
+        float leftArrow = nameCenter - nameWidth / 2f - 0.06f - arrow / 2f;
+        w.Add(new FarmButton(t, new Vector2(leftArrow, y), new Vector2(arrow, arrow), "<", () => PlatformSpoof.Cycle(-1), 1.9f, false));
+        w.Add(new FarmButton(t, new Vector2(nameCenter, y), new Vector2(nameWidth, arrow), "", () => PlatformSpoof.Cycle(1), 1.75f, false)
+        {
+            LabelSource = () => PlatformSpoof.NameOf(AutoFarmConfig.SpoofPlatformTo)
+        });
+        w.Add(new FarmButton(t, new Vector2(rightArrow, y), new Vector2(arrow, arrow), ">", () => PlatformSpoof.Cycle(1), 1.9f, false));
+        y -= Row + 0.04f;
+        w.Add(new FarmToggle(t, new Vector2(lx, y), lw, "Also in lobbies you make or join", () => AutoFarmConfig.SpoofOutsideFarm,
+            v => AutoFarmConfig.SpoofOutsideFarm = v));
+        y -= Row + 0.08f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "", () => AutoFarmConfig.SpoofPlatform
+            ? $"Sends <b>{PlatformSpoof.NameOf(AutoFarmConfig.SpoofPlatformTo)}</b>" + (PlatformSpoof.UsesPsnId(AutoFarmConfig.SpoofPlatformTo) || PlatformSpoof.UsesXboxId(AutoFarmConfig.SpoofPlatformTo) ? $", {PlatformSpoof.ConsoleIdText()}" : "")
+            : "<color=#A8A8B4>Off: your real platform is sent.</color>"));
+        y -= Row * 0.75f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.6f, "", () => !AutoFarmConfig.SpoofPlatform ? ""
+            : AutoFarmConfig.SpoofOutsideFarm ? "<color=#C8C8D0>in every lobby you create or join.</color>" : "<color=#C8C8D0>in the Auto Farm's lobbies only.</color>"));
+        y -= Row + 0.04f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.5f, "<color=#A8A8B4>Other BetterAmongUs hosts flag a console with</color>"));
+        y -= Row * 0.75f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.5f, "<color=#A8A8B4>ID 0 as a spoofer. In your own lobbies you are</color>"));
+        y -= Row * 0.75f;
+        w.Add(new FarmLabel(t, new Vector2(lx, y), 1.5f, "<color=#A8A8B4>the host, and EBAU never checks you yourself.</color>"));
+
+        // Right column
+        y = y0;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.75f, "CONSOLE ID", bold: true, color: FarmUi.Yellow));
+        y -= Row;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.55f, "<color=#A8A8B4>PlayStation sends a PSN ID, Xbox and MS Store</color>"));
+        y -= Row * 0.75f;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.55f, "<color=#A8A8B4>an Xbox ID. SickoMenu sends 0.</color>"));
+        y -= Row;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Random ID instead of 0", () => AutoFarmConfig.RandomConsoleId,
+            v => AutoFarmConfig.RandomConsoleId = v));
+        y -= Row;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.65f, "", PlatformSpoof.ConsoleIdText));
+        y -= Row + 0.04f;
+        w.Add(new FarmButton(t, new Vector2(rx + 1.0f, y), new Vector2(2.0f, 0.4f), "NEW RANDOM ID", PlatformSpoof.NewRandomIds, 1.7f));
+        y -= Row + 0.12f;
+        w.Add(new FarmLabel(t, new Vector2(rx, y), 1.75f, "PLATFORM NAME", bold: true, color: FarmUi.Yellow));
+        y -= Row;
+        w.Add(new FarmToggle(t, new Vector2(rx, y), rw, "Spoof platform name", () => AutoFarmConfig.SpoofPlatformName,
+            v => AutoFarmConfig.SpoofPlatformName = v));
+        y -= Row + 0.04f;
+        w.Add(new FarmTextField(t, new Vector2(rx, y), rw, "Name", 2.4f, () => AutoFarmConfig.PlatformName, v => AutoFarmConfig.PlatformName = v,
+            c => char.IsLetterOrDigit(c) || c == ' ' || c == '_' || c == '-' || c == '.', 32));
     }
 
     private static void NextRegion()
@@ -332,21 +419,21 @@ internal static class AutoFarmMenu
             local.Used = true;
         }
 
-        if (_farmTab!.activeSelf == _onSettings)
-            _farmTab.SetActive(!_onSettings);
-        if (_settingsTab!.activeSelf != _onSettings)
-            _settingsTab.SetActive(_onSettings);
+        if (_farmTab!.activeSelf != (_tab == FarmTabIndex))
+            _farmTab.SetActive(_tab == FarmTabIndex);
+        if (_settingsTab!.activeSelf != (_tab == SettingsTabIndex))
+            _settingsTab.SetActive(_tab == SettingsTabIndex);
+        if (_platformTab!.activeSelf != (_tab == PlatformTabIndex))
+            _platformTab.SetActive(_tab == PlatformTabIndex);
 
-        if (!_onSettings)
+        var widgets = _tab switch
         {
-            foreach (var widget in _farmWidgets)
-                widget.Update(local);
-        }
-        else
-        {
-            foreach (var widget in _settingsWidgets)
-                widget.Update(local);
-        }
+            SettingsTabIndex => _settingsWidgets,
+            PlatformTabIndex => _platformWidgets,
+            _ => _farmWidgets,
+        };
+        foreach (var widget in widgets)
+            widget.Update(local);
 
         // A click inside the window never reaches the game
         if (Mathf.Abs(local.Mouse.x) <= W / 2f && Mathf.Abs(local.Mouse.y) <= H / 2f)
