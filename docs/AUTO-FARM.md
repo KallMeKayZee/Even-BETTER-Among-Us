@@ -1,123 +1,128 @@
 # Auto Farm
 
-The **Auto Farm** levels your account up in private solo lobbies, on its own, one match after another. It replaces the Find GL button of earlier versions.
+The **Auto Farm** farms XP (and beans) in a lobby you host alone, on its own, round after round. Since `1.18.5` it is a completely new farm: it earns XP from shield cracks, runs whole nights by itself through **routines** you can edit with blocks, and drains the banked XP between rounds. It replaces the kill-count farm of `1.14.0` to `1.17.1`.
 
-It relies on a server bug ("glitched" lobbies, where the server treats you as level 1, so one level-up only needs about 100 XP) and on flooding self kills, the way the SickoMenu level farm does. Innersloth can break it or act against accounts that use it at any time. Use an account you can afford to lose.
+It relies on bugs in Innersloth's servers (glitched lobbies) and sends a lot of game packets. Innersloth can break it or act against accounts that use it at any time. Use an account you can afford to lose.
 
-## Using it
+## Opening it
 
-1. Open **Create Game**. The **Auto Farm** button sits just above the game's own Create Game button.
-2. Press it. The Auto Farm menu opens; its **X** closes it. Move it by dragging its top bar; it comes back where you left it.
-3. Check the **Settings** tab (server IP and port), then press **START AUTO FARM** on the **Level Farm** tab. The menu hides itself and the farm starts. **While the farm runs**, **Del** shows and hides the menu anywhere (menu, lobby, game). At any other time Del does nothing.
-4. While it runs, a red **STOP** button sits in the bottom left corner, with a line above it saying what the farm is doing. In the game, the task bar at the top shows the farm instead of tasks: the estimated XP of this match against the XP a level-up needs.
-5. **STOP** ends the farm, leaves the lobby or game you are in and goes back to the main menu. To open the menu again, press **Auto Farm** on the Create Game screen.
+1. Open **Create Game**. The **Auto Farm** button sits just above the game's own Create Game button. Press it and the Auto Farm window opens.
+2. Move the window by its title bar. It comes back where you left it.
+3. The window stays hidden unless you open it. **While the farm is on**, **Delete** shows and hides it anywhere (menus, lobby, round). When the farm is off, Delete does nothing and the window stays hidden.
 
-Every number with − and + buttons can also be typed: click the number, type (the first digit replaces it), then press **Enter** or click elsewhere to save, or **Esc** to cancel.
+The quickest start: go to **RUN** and press **Run** on **Automatic Level Farm**. The window gets out of the way and the farm starts.
 
-## What one match does
+## The window
 
-1. Creates a private lobby on the custom server (or, with **Play Again in the same lobby** on, stays in the lobby the last match came back to). It always makes a new lobby after a match that went wrong, and when it is not alone or not the host.
-2. Waits the **lobby wait** (2 seconds), starts the game with the normal game ending switched off (a one player game would otherwise end at once).
-3. Waits the **intro wait** (6 seconds), checks you are alone, turns you into an impostor ghost and sends self kills, about 40 per packet and 15 packets a second, until the match's kill target is reached. If no kill packet can go out for 20 seconds (the connection hangs), it gives up on that match and starts over.
-4. Keeps the match going for at least **Hold each match** (32 seconds; shorter matches earn no XP), ends it as an impostor win and waits for the XP result the server sends.
-5. Learns from the result (below), writes it to the match records, then leaves and starts the next match.
+The title bar shows where you are (menus, lobby or round), your ping and the frames a second.
 
-When something fails (no lobby, the game did not start or end, no XP result) it waits 5, 15, 30, 60, 120 and then 300 seconds between tries, and keeps trying for as long as it takes (**Never stop on errors**, on by default). With that setting off it stops after 6 failures in a row, as before.
+At the top, one big **ACTIONS ACTIVE / PAUSED** switch arms or pauses everything the farm does. It glows while actions are active. It reads **LOCKED: NOT HOST** when you are in a lobby you don't host. If the farm stopped itself, a red **STOPPED AT** card says when, why and how many beans you had.
 
-## How many kills
+The tabs:
 
-A level-up needs 100 XP, and the XP a match gives grows with its kills up to about 103. A count right at the edge (about 65,000 kills on the author's account) gives 98, 99 or 100 XP from one match to the next, so it levels up only some of the time. The farm keeps the count a safe step above that edge:
+| Tab | What it has |
+| --- | --- |
+| **LIVE** | Four bars with icons, each sliding to its value with the number counting on it: **cracks a second** (red), **turn** time left (gold; while a glitch lobby drains it becomes an orange hourglass bar counting down the minutes left), **level** (green, lime in a glitch lobby) and **beans**. Hover a bar for details. Below: the running routine with its phase in colour, the turn dial, the lobby card (code, region, host or guest; green with **GLITCHED!** when the lobby pays), the level goal and the session numbers. |
+| **RUN** | Every routine as a card, the **SPOOF** card and your presets. See [Routines](#routines) and [Presets](#presets). |
+| **ACTION** | The **Crack Loop** switch with the cracks this round, the farm's status line, the impostor (role, alive, target), one-press actions (angel, shield, force, kill, revive, look), the rate (crack interval, packet size and the cracks a second it makes, pack the packets, adaptive rate), round switches, **END ROUND**, the **DEAD SWITCH** and Disable vote kick. |
+| **KEYS** | Rebind every hotkey (see [Hotkeys](#hotkeys)). |
+| **SETUP** | Keep the PC awake, resume after a restart, how long a freeze lasts before a restart, the farm bar, sounds, lobby rules and the glitched-server list. |
+| **VISUAL** | Window size, glow, animations, smooth or blocky corners and 24 colour themes (EBAU is the default). Changing them keeps your place on the page. |
 
-- **A match that did not level up raises the count** for the next match, by as much as the missing XP suggests plus 6%, at least 8% and at most 60% (98 XP for 65,000 kills → 71,000 kills). This works with learning off too (**Raise kills after a miss**, on by default), and never goes above **Most kills** (300,000).
-- **A match that levelled up keeps its count.** With **Try fewer kills after a level-up** on, it only tries a few percent fewer after 3 level-ups in a row, and never comes closer than 8% above the highest count that ever missed.
-- **More kills that bring no more XP** (two raises in a row with the same or less XP) means the XP has stopped growing: the count is kept and a notification says so.
-- **A lobby that is not glitched** (a level-up there needs thousands of XP, for example when the platform spoof is off) teaches nothing and leaves the count alone. After 3 of those in a row, a notification asks whether the platform spoof is on.
+### The level bar and +N
 
-Only the game's own "levelled up" flag is trusted. In these lobbies the level numbers the server sends back always say 0 to 1 or 1 to 2 and do not mean anything.
+In a glitch lobby the level shows **+N** next to it: the levels still to come. As each level lands, the level counts up and +N counts down. During a drain the level bar fills with the levels gained out of the whole drain: empty at the start, 5/80 full after 5 of 80 levels, and all but full with one level to go.
 
-Measured on the author's account (December 2026): 20,000 kills gave 28 XP, 64,000 to 65,000 kills gave 97 to 100 XP, 89,320 and 108,400 kills both gave 103 XP. The kills a level-up needs can be different for other accounts, which is what the learning is for.
+### Phase colours
 
-## Settings
+The routine on LIVE, its card on RUN and the farm bar all show which phase the farm is in:
 
-Everything is in the menu, and also in `BepInEx/config/com.d1gq.betteramongus.cfg`, section `AutoFarm`.
+| Phase | Colour |
+| --- | --- |
+| Find lobby | yellow |
+| Test | blue |
+| Farm | red |
+| Drain | white |
+| Retry | purple |
 
-**Level Farm tab**
+## Routines
 
-| Setting | Default | What it does |
-|---|---|---|
-| XP to level up | 100 | XP a level-up needs, for the estimate on the task bar. Set by you, never by the game (1 to 1000). |
-| Kills per match | 89,320 | Kills farmed in each match. Click it to type your own count, or use − / + (steps of 1,000). It is used whether learning is on or off. A match that misses raises it (with learning on, or with **Raise kills after a miss** on). `0` (shown as "auto") uses the estimate. A change made during a match counts from the next match. |
-| Kills while unknown | 90,000 | Kill count while nothing is learned. |
-| Learn from each match's XP | on | Updates the kill count after every match, as described above. |
-| Try fewer kills after a level-up | on | Looks for the fastest count that still levels up. |
-| Fewer by | 3% | How much fewer. |
-| Safety margin | 25% | Extra kills on top of the XP estimate, only while no count is learned. |
-| Play Again in the same lobby | off | Press Play Again after each match instead of making a new lobby. |
-| Lobby wait | 2 s | Wait in the lobby before starting. |
-| Intro wait | 6 s | Wait after the game starts before farming. |
-| XP result wait | 12 s | The longest wait for the XP result on the end screen. |
-| Stop after matches | never | Stop after this many matches. |
-| RESET LEARNED | | Forgets the learned count, the highest count that missed and the level-up streak. |
+A routine is a list of steps the farm runs by itself, again and again. On **RUN** each routine is a card with its phases in colour (lit for the phase it is in, outlined once passed) and its status.
 
-**Settings tab**
+- **Run** starts the routine at once and hides the window.
+- **Stop** ends it and takes you back to the main menu, from a lobby or a round.
+- **Click the card itself** to open its block editor.
 
-| Setting | Default | What it does |
-|---|---|---|
-| Use custom server for farm lobbies | on | Create the farm lobbies on the server below. |
-| Server IP | `156.59.199.226` | The server's address. |
-| Server port | `22223` | The server's port. |
-| Force DTLS | off | Connect with DTLS. Leave off unless the server needs it. |
-| Region | North America | Region selected while the farm makes lobbies. Your own region comes back when it stops. |
+Three routines come ready:
 
-The custom server is only used while the Auto Farm runs. Your normal lobbies are not affected.
+- **Automatic Level Farm**: turns on PlayStation mode, makes a lobby, tests it with a short round, farms with the Solo Farm preset, then drains the banked levels with the Drain preset, and starts over.
+- **Level Farm (glitched servers)**: waits for a server from the glitched-server list (SETUP), makes lobbies there until one is glitched, farms, drains and starts over.
+- **Bean Farm**: farms beans with rounds that start and end by themselves.
 
-The right half of the Settings tab, **RELIABILITY**, is for leaving the farm alone for hours:
+Routines can be renamed, reset to how they came, duplicated and deleted.
 
-| Setting | Config name | Default | What it does |
-|---|---|---|---|
-| Keep the PC awake | `KeepPcAwake` | on | Asks Windows to keep the PC and screen on while the farm runs, like a video player does, and lets go on STOP. Without it, laptops with Modern Standby go to sleep soon after the screen turns off, which drops the connection and the sign-in. Closing the lid or pressing the power button still puts the PC to sleep. |
-| Raise kills after a miss | `RaiseKillsAfterMiss` | on | A match without a level-up raises the next count, even with learning off (see How many kills). |
-| Never stop on errors | `RetryForever` | on | Keep retrying after failures, waiting up to 5 minutes between tries. Off: stop after 6 failures in a row. |
-| Resume after a game restart | `ResumeAfterRestart` | on | If the game closes or crashes while the farm runs (you did not press STOP), the farm starts again by itself the next time the main menu opens, after a 10 second countdown that STOP cancels. |
-| Restart the game if stuck | `RestartGameWhenStuck` | on | When the game has lost its sign-in ("User is not logged in", for example after the PC slept) or 6 lobbies in a row fail, the farm closes Among Us and has it started again (by `ebau.ps1 relaunch` in the `EBAU Switch` folder, or Steam), and resumes on the main menu. At most 4 times an hour; after that it keeps retrying instead. Needs **Resume after a game restart**. |
-| Hold each match | `MinMatchSeconds` | 32 s | The shortest a match may last (32 to 300 seconds). Shorter matches earn no XP. |
-| Most kills | `MaxKillsPerMatch` | 300,000 | The highest count a raise may reach (10,000 to 1,000,000). Click it to type a value. |
+### Block editor
 
-**Platform tab**
+Routines are built from blocks, Scratch style, on a light canvas with dots. The palette on the left has **Control**, **Lobby**, **Basic**, **Settings** and **Audio** blocks in their own colours. Blocks have white number pills, dropdowns, green checks and blue values.
 
-The same as SickoMenu's *Spoof Platform*: the game tells the server which platform you play on when it connects (Steam, Epic Games, PlayStation and so on), and this replaces it. With **PlayStation** your own lobbies behave as glitched lobbies. Because the platform is sent when the game connects, a change counts from the next lobby you create or join, not the one you are in.
+- Click a block in the palette to add it.
+- Drag blocks to reorder them, and drag one back to the palette to delete it.
+- Blocks that should run once at the start sit in their own **at once** stack.
+- While the routine runs, the block the farm is on is outlined.
 
-| Setting | Default | What it does |
-|---|---|---|
-| Spoof platform | off | Send the platform below instead of your real one. |
-| Platform | PlayStation | Epic Games, Steam, Mac, MS Store, itch.io, iOS, Android, Switch, Xbox or PlayStation. Click the name or the arrows. |
-| Also in lobbies you make or join | off | Off: only the Auto Farm's lobbies get the spoofed platform. On: every lobby you create or join. |
-| Random ID instead of 0 | off | PlayStation sends a PSN ID, Xbox and MS Store an Xbox ID. Off sends `0`, as SickoMenu does. On sends a saved random ID (16 digits for PSN, SickoMenu's range for Xbox). |
-| New ID for every lobby | on | Before every lobby the Auto Farm creates, makes a new random PSN ID (Xbox ID for Xbox and MS Store) and turns **Random ID instead of 0** on. Creating lobby after lobby with the same ID can get stuck on a black screen; a new ID fixes it. The ID used is written to `farm-log.txt`. |
-| NEW RANDOM ID | | Makes new random PSN and Xbox IDs now. |
-| Spoof platform name | off | Also replace the platform name (the console account name) with the name typed below. |
+Click **Done** when you are finished, then **Run** on the card. The editor is only for editing; it has no Run button.
 
-Only the message that goes to the server is changed: right after it is written, the game's own platform data is put back, so the version text and everything else in the game still show your real platform. Every spoofed connection is written to the log, for example `Platform spoof: sending Playstation (was StandaloneSteamPC), Xbox ID 0, PSN ID 0`.
+## Presets
 
-Other BetterAmongUs hosts flag a PlayStation or Xbox with ID `0` as a platform spoofer when you join their lobby (with **Random ID** on, the IDs pass that check). In your own lobbies you are the host, and EBAU never runs that check on yourself.
+A preset is a set of farm settings you can apply in one click, by hand or from a routine block. On **RUN**, click a preset to apply it; its sliders button opens the preset editor. Three come ready (**Solo Farm**, **Drain** and **OFF**) and you can add your own.
 
-## Running it overnight
+The preset editor has three groups:
 
-1. Plug the laptop in and leave the lid open. Turn the platform spoof on (PlayStation) and press **START AUTO FARM** once. Leave **Keep the PC awake**, **Never stop on errors**, **Resume after a game restart** and **Restart the game if stuck** on.
-2. Double-click **`EBAU FARM WATCHDOG.bat`** in the `EBAU Switch` folder of your Among Us folder and leave its window open. Every 30 seconds it checks the game. If Among Us closed or crashed while the farm was running, it starts the game again, and the farm resumes by itself on the main menu. If the game stops responding for 3 minutes, it closes it and starts it again. It starts the game at most 5 times an hour, does nothing while the farm is stopped (after STOP), and writes what it did to `Better_Data\AutoFarm\watchdog.log`. Close its window to end it. The same is `ebau.cmd watch` from a terminal.
-3. In the morning, `Better_Data\AutoFarm\matches.csv` lists every match.
+- **ACTION**: crack loop, crack interval, packet size, pack the packets.
+- **ROUNDS**: map, round duration, end at alive, end on turn end, force roles, don't end round, disable vote kick.
+- **DRAIN**: auto-start, quick next, idle wait, start countdown, intro skip, fast drain, stop draining at level, fast drain gap, wait on end screen.
 
-Nothing here needs you to restart the game or change a number between matches. If the sign-in is lost, the farm restarts the game itself. What can still stop a night: closing the lid or the battery running out, Steam itself signing you out, the custom server going down for good (the farm keeps retrying every 5 minutes until it is back), or Innersloth changing the game.
+A lit **keep** next to a setting leaves it as it is when the preset is applied.
 
-## Records
+The **SPOOF** card on RUN has **Level Spoof**, **Automatic Spoof** and **Client Side Glitch Lobby** spoof.
 
-Everything the farm does is kept in `Better_Data\AutoFarm` in your Among Us folder, across game restarts:
+## Hotkeys
 
-- **`matches.csv`**: one line per match, which opens in Excel or Google Sheets: date, time, match number, lobby code, server, platform, kills, seconds, the XP granted, the XP before the match and the XP needed, the levels the server sent, whether it levelled up, the kill count chosen for the next match and why.
-- **`farm-log.txt`**: every step with a timestamp (lobby made, game started, kills sent, XP result, retries, resumes). Above 8 MB it is renamed to `farm-log.old.txt` and a new one is started.
-- **`watchdog.log`**: what the watchdog did, when it runs.
+They work even when the game is not the window in front, and every one can be changed on **KEYS**.
 
-The same lines also go to `BepInEx/LogOutput.log` with the tag `[AutoFarm]`, but that file starts over every time the game starts.
+| Key | Does |
+| --- | --- |
+| **Delete** | show / hide the window (only while the farm is on) |
+| **F8** | dead switch |
+| **F9** | actions on / off |
+| **F10** | run / stop the routine |
+| **F6** | don't end round |
+| **F5** | end round |
+
+## The farm bar
+
+While the farm works and the window is hidden, a small card in the bottom left shows the routine and its phase in colour, the cracks, turn (or drain) and level bars, and your beans. **Menu** opens the window and **Stop** stops the farm and goes back to the main menu.
+
+## Stopping and your real level
+
+A glitch lobby makes the game read the wrong level for your account. When you press **Stop**, the farm leaves the lobby or round, goes back to the main menu and puts your real level back on the account tab right away. You no longer have to restart the game or join a public server to see it. Levels that were still to come (+N) count once they land.
+
+## Spoof IP
+
+**Spoof IP** is also in the game's region dropdown, separate from the Auto Farm. Pick it and **IP** and **PORT** rows appear beside the dropdown, in the same style as the game's own rows. Lobbies you make then go to that server (through the official region it belongs to), so you can force a glitched lobby by hand. The rows only show while Spoof IP is picked, hide while the region list is open, and remember the last IP and port.
+
+## Running all night
+
+- **Keep the PC awake** (SETUP): while the farm runs, Windows is asked to keep the PC and screen on.
+- **Restart on freezes, crashes and login failures**: while a routine runs, a small watcher restarts Among Us if it stops responding or closes, and the routine picks up again on the main menu. How long a freeze lasts before a restart is set on SETUP.
+- **`EBAU FARM WATCHDOG.bat`** in the `EBAU Switch` folder does the same from outside the game. Neither ever starts the game while EBAU is turned off.
+
+## Where its files are
+
+Everything the Auto Farm saves stays inside the Among Us folder, so **EBAU OFF / ON** moves it along with the rest of EBAU:
+
+- `BepInEx\config\ebau.farm.cfg`, `ebau.farm.json` (routines, presets, theme, keys) and `ebau.farm.xp.json`
+- `Better_Data\AutoFarm\` (the real-level record and the sounds folder)
 
 ## Stutter when moving the mouse
 
@@ -131,6 +136,13 @@ So a program on the PC that hooks the mouse (an overlay, a macro tool, a clip re
 
 To measure stutters inside the game, set `HitchLog = true` in the `Diagnostics` section of the config and start the game: every frame slower than `HitchMs` (34 ms) is written to `Better_Data\Diagnostics\hitches.log`, with the button under the mouse, the time the game's scripts took against the time spent drawing and reading input, and the slowest methods. `HitchDeep = true` also times the game's own menu hover methods. Both cost a little and are off by default.
 
-## Removed: Find GL
+## Removed
 
-The Find GL button (1.11.0 to 1.13.0) searched for a glitched lobby by playing 35 second solo games on North America and reading the level on the XP screen. It is gone: the Auto Farm uses a server where every lobby already behaves that way. Its settings in the `GlitchedLobbyFinder` section of the config are no longer read and can be deleted.
+- **The old Auto Farm** (`1.14.0` to `1.17.1`): its Level Farm, Settings and Platform tabs, the kill-count learning and `matches.csv` are gone. PlayStation mode replaces the platform spoof. Its old settings are no longer read.
+- **Find GL** (`1.11.0` to `1.13.0`): removed in `1.14.0`. Its settings in the `GlitchedLobbyFinder` section of the config are no longer read and can be deleted.
+
+## Limits
+
+- Tested on Steam for Windows only.
+- Glitched lobbies and their servers come and go. When none is glitched, Level Farm (glitched servers) waits.
+- It plays real rounds on your account and sends far more packets than a normal game. Innersloth can act against accounts that do this.

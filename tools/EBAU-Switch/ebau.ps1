@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Turns Even BETTER Among Us off or back on without uninstalling it.
 
@@ -372,6 +372,8 @@ function Watch-Farm([string]$game) {
     }
 
     function Farm-Wanted {
+        # The Auto Farm keeps this file while a routine runs
+        if (Test-Path -LiteralPath (Join-Path $game 'BepInEx\config\ebau.farm.running')) { return $true }
         if (-not (Test-Path -LiteralPath $cfg)) { return $false }
         return [bool](Select-String -LiteralPath $cfg -Pattern '^\s*ResumePending\s*=\s*true\s*$' -Quiet)
     }

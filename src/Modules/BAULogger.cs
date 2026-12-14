@@ -185,7 +185,8 @@ internal class CustomLogListener(BAULogger bauLogger) : ILogListener
     public void LogEvent(object sender, LogEventArgs eventArgs)
     {
         if (eventArgs.Source.SourceName.ToLower().Contains("unity")
-            || eventArgs.Source.SourceName.ToLower().Contains("betteramongus"))
+            || eventArgs.Source.SourceName.ToLower().Contains("betteramongus")
+            || eventArgs.Source.SourceName == "EBAU Farm") // already in the log under its own name
             return;
 
         if (eventArgs.Level is LogLevel.None or LogLevel.Info)

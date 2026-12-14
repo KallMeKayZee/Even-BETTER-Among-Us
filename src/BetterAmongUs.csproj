@@ -92,6 +92,11 @@
 		</PackageReference>
 	</ItemGroup>
 
+	<!-- Auto Farm engine (embedded into BetterAmongUs.dll by Costura) -->
+	<ItemGroup>
+		<ProjectReference Include="..\farm\EBAU.Farm.csproj" />
+	</ItemGroup>
+
 	<!-- NuGet Info Packages -->
 	<ItemGroup>
 		<PackageReference Include="Semver" Version="3.0.0" />

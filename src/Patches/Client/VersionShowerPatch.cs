@@ -1,5 +1,6 @@
-﻿using BetterAmongUs.Generated;
+using BetterAmongUs.Generated;
 using BetterAmongUs.Managers;
+using BetterAmongUs.Managers.AutoFarm;
 using BetterAmongUs.Utilities;
 using HarmonyLib;
 
@@ -14,14 +15,17 @@ internal static class VersionShowerPatch
     {
         string mark = TranslationStrings.BAUMark.LocalizedString;
         string bau = TranslationStrings.BAU.LocalizedString;
-        string versionLine = $"<color=#0dff00>{mark}{bau}{mark} {EvenBetter.VERSION_STRING}</color> <color=#ababab>~</color> {Utils.GetPlatformName(BAUPlugin.PlatformData.Platform)} v{BAUPlugin.AmongUsVersion} ({BAUPlugin.AppVersion})";
+        string name = $"{mark}{bau}{mark} {EvenBetter.VERSION_STRING}";
+        string rest = $" <color=#ababab>~</color> {Utils.GetPlatformName(BAUPlugin.PlatformData.Platform)} v{BAUPlugin.AmongUsVersion} ({BAUPlugin.AppVersion})";
 
-        // "By Seanneverleft [Discord logo]" right after the version, in the same text so it has the same size
-        string credit = $" <color={CreditBadge.MenuColor}>By {CreditBadge.Author}</color>";
+        // "By Seanneverleft [Discord logo]" right after the version, in the same text so it has the same size; clicking it opens the Discord server
+        string credit = $"<color={CreditBadge.MenuColor}>By {CreditBadge.Author}</color>";
         if (CreditBadge.Attach(__instance.text))
             credit += " " + CreditBadge.IconTag;
 
         __instance.text.enableWordWrapping = false;
-        __instance.text.text = versionLine + credit;
+        // The name shimmers through shades of green (animated by the menu runner)
+        MenuVersionFx.Attach(__instance.text, name, rest, credit);
+        FarmBridge.EnsureRunner();
     }
 }

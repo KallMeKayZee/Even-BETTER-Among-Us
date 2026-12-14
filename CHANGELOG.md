@@ -10,6 +10,33 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.18.5] - 2026-12-13
+
+### Changed
+
+- **The Auto Farm is rebuilt from the ground up.** The old kill-count farm is replaced by a new engine that farms XP from shield cracks in a lobby you host alone, runs whole nights by itself through routines, and drains the banked XP between rounds. The Auto Farm button on the Create Game screen opens its new window. It stays hidden otherwise; while the farm is on, **Delete** shows or hides it.
+  - **A compact window** about half the screen, moved by its title bar, with bright text on dark cards and colour coding everywhere. The title bar shows where you are (menus, lobby, round), your ping and frames a second.
+  - **ACTIONS ACTIVE / PAUSED**: one big switch at the top arms or pauses everything; it glows while actions are active (LOCKED: NOT HOST when it is not your lobby). If the farm stopped itself, a red **STOPPED AT** card says when, why and how many beans you had.
+  - **LIVE**: four bars with icons, each sliding to its value with the number counting up or down on it: **cracks a second** (red), the **turn** time left (gold; it turns into an orange hourglass bar that counts down the minutes left while a glitch lobby drains), the **level** (green, lime in a glitch lobby, with **+N** next to it: the levels still to come, counting down as each one lands while the level counts up; during a drain the bar fills with the levels gained out of the whole drain, empty at the start and all but full with one level to go) and **beans**. Hover a bar for the details. Below: the running routine with its **phase in colour** (Find lobby yellow, Test blue, Farm red, Drain white, Retry purple; a pulsing dot, the step in plain words and how long it has run), the **turn dial**, and the **lobby** card (code, region, host or guest; green with GLITCHED! when the lobby pays). Then the level goal and session numbers.
+  - **RUN**: every routine as a card with its phases in colour (lit now, outlined once passed), its status and **Run** (starts it at once and gets the window out of the way) / **Stop** (ends it and takes you back to the main menu, from a lobby or a round; after a glitch lobby your real level shows on the account tab right away, without restarting the game or joining a public server). **Click a routine to open its block editor.** Below: the **SPOOF** card (Level Spoof, Automatic Spoof, Client Side Glitch Lobby spoof) and your **presets** with icons (click one to apply it; the sliders button edits it).
+  - **Block editor**: routines are built from blocks, Scratch style, on a light canvas with dots: Control, Lobby, Basic, Settings and Audio blocks in their colours, white number pills, dropdowns, green checks and blue values. Click a block in the palette to add it, drag blocks to reorder them, drag one back to the palette to delete it. The block the farm is on is outlined while it runs. Click **Done** when finished, then **Run** on the card. Routines can be renamed, reset, duplicated and deleted, and blocks that should run once at the start sit in their own "at once" stack. Three routines come ready: Automatic Level Farm, Level Farm (glitched servers) and Bean Farm.
+  - **Preset editor**: ACTION (crack loop, crack interval, packet size, pack the packets), ROUNDS (map, round duration, end at alive, end on turn end, force roles, don't end round, disable vote kick) and DRAIN (auto-start, quick next, idle wait, start countdown, intro skip, fast drain, stop draining at level, fast drain gap, wait on end screen). A lit **keep** leaves that setting as it is when the preset is applied. Presets come ready as Solo Farm, Drain and OFF, and you can add your own.
+  - **ACTION**: the **Crack Loop** switch with the cracks this round, the farm's own status line, the impostor (role, alive, target), one-press actions (angel, shield, force, kill, revive, look), the **rate** (crack interval, packet size with the cracks a second it makes, pack the packets, adaptive rate), round switches, END ROUND and the DEAD SWITCH, and Disable vote kick.
+  - **KEYS**: two cards, MANAGEMENT and FARM. Rebind every hotkey; they work even when the game is not in front: Delete show / hide the window (only while the farm is on), F8 dead switch, F9 actions on / off, F10 run / stop the routine, F6 don't end round, F5 end round.
+  - **SETUP**: keep the PC awake, resume after a restart, how long a freeze lasts before a restart, the farm bar, sounds, lobby rules and the glitched-server list.
+  - **VISUAL**: window size, glow, animations, smooth or blocky corners, and 24 colour themes. Changing them keeps your place on the page.
+  - **Farm bar**: while the farm works and the window is hidden, a small card in the bottom left shows the routine and its phase in colour, the cracks, turn (or drain) and level bars, and beans, with **Menu** and **Stop** (back to the main menu).
+  - **Restart on freezes, crashes and login failures**: while a routine runs, a small watcher restarts Among Us if it stops responding or closes, and the routine picks up again on the main menu.
+- The old Auto Farm's Level Farm, Settings and Platform tabs are gone; PlayStation mode replaces the platform spoof.
+- Everything the Auto Farm saves stays inside the Among Us folder (`BepInEx\config` and `Better_Data\AutoFarm`), so EBAU OFF / ON moves it along with the rest of EBAU.
+- The EBAU Switch watchdog follows the new Auto Farm, and the farm never restarts the game while EBAU is turned off.
+- **Main menu**: the version line in the bottom left shimmers through shades of green, and clicking **By Seanneverleft** (with the Discord logo) opens the EBAU Discord server in your browser.
+- Other mods' log lines are no longer written twice when they come from the Auto Farm.
+
+### Added
+
+- **Spoof IP** in the region dropdown. Pick it and **IP** and **PORT** rows appear beside the dropdown, in the same style as the game's own rows; lobbies you make then go to that server (through the official region it belongs to), so you can force a glitched lobby without the Auto Farm. The rows are only there while Spoof IP is picked and hides while the region list is open, and the last IP and port are remembered.
+
 ## [1.17.1] - 2026-12-10
 
 ### Fixed
@@ -72,7 +99,7 @@ Not caused by EBAU or Among Us, and nothing in the mod can fix it. Measured on t
   - **Spoof platform name** also replaces the platform (console account) name.
   - Only the message to the server changes. The game's own platform data is put back right after it is written, so the version text and everything else still show your real platform. Each spoofed connection is written to the log.
   - Settings are in the `AutoFarm` section of the config: `SpoofPlatform`, `SpoofPlatformTo`, `SpoofOutsideFarm`, `RandomConsoleId`, `PsnId`, `XboxId`, `SpoofPlatformName`, `PlatformName`.
-- **Type the numbers in the Auto Farm menu.** Click the number between − and + (**Kills per match**, **Kills while unknown**, **XP to level up**, **Stop after matches**) and type a value: the first digit replaces the old number, **Enter** or a click elsewhere saves, **Esc** cancels, Ctrl+V pastes. Hovering the number shows a box around it. Values are kept in their limits (kills per match 0 to 1,000,000, where 0 is "auto").
+- **Type the numbers in the Auto Farm menu.** Click the number between âˆ’ and + (**Kills per match**, **Kills while unknown**, **XP to level up**, **Stop after matches**) and type a value: the first digit replaces the old number, **Enter** or a click elsewhere saves, **Esc** cancels, Ctrl+V pastes. Hovering the number shows a box around it. Values are kept in their limits (kills per match 0 to 1,000,000, where 0 is "auto").
 
 ### Fixed
 
@@ -115,7 +142,7 @@ Not caused by EBAU or Among Us, and nothing in the mod can fix it. Measured on t
 ### Added
 
 - **Auto Farm.** A button on the Create Game screen, just above CREATE GAME (where Find GL was), that levels you up in private solo lobbies one match after another. See [`docs/AUTO-FARM.md`](docs/AUTO-FARM.md).
-  - **The menu.** Pressing Auto Farm opens a window made from the game's own look: the buttons, font and click and hover sounds of the game's Create Game button, its panel colours and its green hover highlight. It has a **Level Farm** tab (start, progress, results, the kill estimate, learning and loop settings, with check boxes, sliders and − / + numbers like the game's settings) and a **Settings** tab (custom server IP and port, DTLS, region). Drag its top bar to move it; it comes back where you left it. **Del** shows and hides it anywhere once Auto Farm has been pressed. Clicks on the menu never reach the game's buttons under it.
+  - **The menu.** Pressing Auto Farm opens a window made from the game's own look: the buttons, font and click and hover sounds of the game's Create Game button, its panel colours and its green hover highlight. It has a **Level Farm** tab (start, progress, results, the kill estimate, learning and loop settings, with check boxes, sliders and âˆ’ / + numbers like the game's settings) and a **Settings** tab (custom server IP and port, DTLS, region). Drag its top bar to move it; it comes back where you left it. **Del** shows and hides it anywhere once Auto Farm has been pressed. Clicks on the menu never reach the game's buttons under it.
   - **The loop.** START hides the menu and runs: a private lobby on the custom server, a solo game with the game ending switched off, self kills until the match's kill target is reached, an impostor win after at least 30 seconds (shorter matches earn no XP), the XP result, then the next lobby (or Play Again in the same lobby, if chosen). Failures are retried after 5, 15, 30 and 60 seconds; 6 in a row stop it.
   - **The estimate learns.** The game's own "levelled up" flag decides: a level-up proves the kill count, and the next match tries 3% fewer; a miss goes back to the fewest count that worked. The starting values come from real matches (89,320 kills gave 103 XP and a level-up; 20,000 kills gave 28 XP). The game's "XP required" and "old XP" numbers are not used: in these lobbies they are wrong (the game reported 17,444 required right after a 100 XP level-up), so "XP to level up" is only ever set by you.
   - **While it runs** a red **STOP** button sits in the bottom left with a line saying what the farm is doing, and in the game the task bar shows the farm instead of tasks ("AUTO FARM 62 / 100 XP"). STOP ends the farm, leaves the lobby or game and goes back to the main menu, and Del stays off until Auto Farm is pressed again.
@@ -131,7 +158,7 @@ Not caused by EBAU or Among Us, and nothing in the mod can fix it. Measured on t
 
 ### Tested and not tested
 
-- **Tested in the game (Steam, 1389×868 window):** the Auto Farm button above CREATE GAME, the menu opening with the game's button look, font and sounds, both tabs, dragging the top bar, Del hiding and showing the menu in the place it was moved to, and the settings (custom server 156.59.199.226:22223, region, steppers, sliders, check boxes) surviving a game restart.
+- **Tested in the game (Steam, 1389Ã—868 window):** the Auto Farm button above CREATE GAME, the menu opening with the game's button look, font and sounds, both tabs, dragging the top bar, Del hiding and showing the menu in the place it was moved to, and the settings (custom server 156.59.199.226:22223, region, steppers, sliders, check boxes) surviving a game restart.
 - **Two full matches with START:** the menu hid, a private lobby was made on the custom server (the log shows the official address swapped for 156.59.199.226:22223), the game started on its own, the farm ran, the task bar showed "AUTO FARM 10 / 100 XP" with a filling bar, the game ended as an impostor win after about 3 minutes, and the next lobby was made on the custom server. Match 1: 89,320 kills, +103 XP, level up, next match set to 86,640 (3% fewer). Match 2: 86,640 kills, +119 XP, no level up, so the farm went back to 89,320 and stopped trying fewer. No errors in the log.
 - **STOP during a running game** left the game, went back to the main menu, removed the STOP button, and Del no longer opened the menu.
 - **Fixed during testing:** text in the menu was drawn under its panels (labels, the title and the values of the steppers and text fields were unreadable), the menu covered almost the whole screen (now about 80% of the height), the task bar text replaced the task panel's "Tasks" tab instead of "TOTAL TASKS COMPLETED", the STOP button was dark grey instead of red, and the farm learned a wrong "XP to level up" (8,173) from the game's XP report. A stored value above 1,000 is now ignored and 100 is used.
@@ -193,7 +220,7 @@ Not caused by EBAU or Among Us, and nothing in the mod can fix it. Measured on t
 
 ### Tested and not tested
 
-- Tested in the game on North America: the AUGL Codes region is removed from the list and from `regionInfo.json`, North America is selected, and no mark appears after the room code. Lobbies are created on North America, the solo game ends after 35 seconds, Continue is pressed, the XP screen shows (level 82, XP bar to 83), and the panel shows **Normal lobby · XP screen level 82, yours is 82** on it before the next lobby. The new panel renders in the game's Barlow font in the menu, the lobby, the game and on the XP screen. **STOP** (click) and **F8** both stop the search.
+- Tested in the game on North America: the AUGL Codes region is removed from the list and from `regionInfo.json`, North America is selected, and no mark appears after the room code. Lobbies are created on North America, the solo game ends after 35 seconds, Continue is pressed, the XP screen shows (level 82, XP bar to 83), and the panel shows **Normal lobby Â· XP screen level 82, yours is 82** on it before the next lobby. The new panel renders in the game's Barlow font in the menu, the lobby, the game and on the XP screen. **STOP** (click) and **F8** both stop the search.
 - The found flow was tested with `PretendGlitched`: back in the same lobby through Play Again, green **GLITCHED LOBBY FOUND** panel with the code and **OK** (OK dismisses it), the "Glitched lobby found: CODE" notification, and the system message in the lobby chat.
 - **Not tested: a real glitched lobby.** None was found in the test runs, so the level 1 reading on a really glitched lobby is still untested.
 - The test runs played several solo games on the author's account and earned some XP.
@@ -406,7 +433,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.17.1...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.18.5...HEAD
+[1.18.5]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.5
 [1.17.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.17.1
 [1.17.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.17.0
 [1.16.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.16.0

@@ -287,7 +287,7 @@ internal static class HitchLog
         private static void MainMenuManager_Start_Postfix()
         {
             if (_active)
-                BetterAmongUs.Managers.AutoFarm.AutoFarm.EnsureRunner();
+                BetterAmongUs.Managers.AutoFarm.FarmBridge.EnsureRunner();
         }
     }
 }

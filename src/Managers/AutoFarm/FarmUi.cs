@@ -31,12 +31,27 @@ internal static class FarmUi
     internal static GameObject? Root { get; private set; }
     internal static Camera? Cam { get; private set; }
     internal static Sprite? Rounded { get; private set; }
+    internal static Sprite? Square { get; private set; }
+    private static bool _blocky;
+
+    /// <summary>Square or rounded corners for everything built after this (DESIGN on the VISUAL page).</summary>
+    internal static void SetBlocky(bool blocky)
+    {
+        if (blocky == _blocky && Rounded != null)
+            return;
+        _blocky = blocky;
+        if (Root != null)
+            Rounded = MakeRoundedSprite(48, blocky ? 3f : 12f);
+    }
     internal static Sprite? Circle { get; private set; }
 
     private static Material? _spriteMaterial;
     private static TMP_FontAsset? _font;
     private static Material? _fontMaterial;
     private static TMP_FontAsset? _boldFont;
+    // Barlow Bold reads better than the game's title font at small sizes
+    private static TMP_FontAsset? _strongFont;
+    internal const float TitleFontMin = 2.4f;
 
     // From the game's Create Game button
     internal static Sprite? ButtonSprite { get; private set; }
@@ -58,6 +73,16 @@ internal static class FarmUi
             var w = Cam.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 10f));
             return new Vector2(w.x - OffScreen, w.y - OffScreen);
         }
+    }
+
+    /// <summary>A screen position in this UI's world units.</summary>
+    internal static Vector2 FromScreen(Vector3 screen)
+    {
+        if (Cam == null)
+            return Vector2.zero;
+
+        var w = Cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
+        return new Vector2(w.x - OffScreen, w.y - OffScreen);
     }
 
     #region Setup
@@ -174,7 +199,8 @@ internal static class FarmUi
             Cam.nearClipPlane = 0.3f;
             Cam.farClipPlane = 50f;
 
-            Rounded = MakeRoundedSprite(48, 14f);
+            Rounded = MakeRoundedSprite(48, _blocky ? 3f : 12f);
+            Square = MakeRoundedSprite(16, 0.5f);
             Circle = MakeRoundedSprite(64, 32f);
             return true;
         }
@@ -218,14 +244,13 @@ internal static class FarmUi
                     break;
             }
 
-            if (_boldFont == null)
+            foreach (var f in fonts)
             {
-                foreach (var f in fonts)
-                {
-                    if (f != null && f.name.Equals("Barlow-Bold SDF", StringComparison.OrdinalIgnoreCase))
-                        _boldFont = f;
-                }
+                if (f != null && f.name.Equals("Barlow-Bold SDF", StringComparison.OrdinalIgnoreCase))
+                    _strongFont = f;
             }
+            if (_boldFont == null)
+                _boldFont = _strongFont;
 
             if (_font == null)
             {
@@ -322,12 +347,15 @@ internal static class FarmUi
     {
         var go = Group(parent, name);
         var t = go.AddComponent<TextMeshPro>();
-        var font = bold && _boldFont != null ? _boldFont : _font;
+        var boldFont = size < TitleFontMin && _strongFont != null ? _strongFont : _boldFont;
+        var font = bold && boldFont != null ? boldFont : _font;
         if (font != null)
         {
             t.font = font;
-            t.fontSharedMaterial = bold && _boldFont != null ? _boldFont.material : (_fontMaterial != null ? _fontMaterial : font.material);
+            t.fontSharedMaterial = bold && boldFont != null ? boldFont.material : (_fontMaterial != null ? _fontMaterial : font.material);
         }
+        if (bold && font != null && font == _strongFont)
+            size *= 0.92f;
 
         t.fontSize = size;
         t.alignment = align;
@@ -387,6 +415,8 @@ internal abstract class FarmWidget
     internal Vector2 Center;
     internal Vector2 Size;
     internal bool Visible = true;
+    /// <summary>In a scrolling page: the card or row this sits on; it shows and hides with it.</summary>
+    internal FarmWidget? Owner;
 
     internal bool Contains(Vector2 p) =>
         Visible && Mathf.Abs(p.x - Center.x) <= Size.x / 2f && Mathf.Abs(p.y - Center.y) <= Size.y / 2f;

@@ -3,6 +3,7 @@
 	<Costura>
 		<IncludeAssemblies>
 			Semver
+			EBAU.Farm
 		</IncludeAssemblies>
 	</Costura>
 </Weavers>

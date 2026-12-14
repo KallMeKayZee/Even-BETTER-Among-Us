@@ -8,14 +8,12 @@ using UnityEngine;
 namespace BetterAmongUs.Patches.Gameplay.UI;
 
 /// <summary>
-/// Adds the "Auto Farm" button to the Create Game screen, just above the game's own Create Game button
-/// (where Find GL used to be). Pressing it opens the Auto Farm menu; after that Del shows and hides the menu.
+/// Adds the "Auto Farm" button to the Create Game screen, just above the game's own Create Game button.
+/// Pressing it opens the Auto Farm menu.
 /// </summary>
 [HarmonyPatch]
 internal static class AutoFarmButtonPatch
 {
-    private const string Tag = "AutoFarm";
-
     // The button goes this much above the Create Game button, as a multiple of that button's own height
     private const float GapFactor = 1.15f;
 
@@ -33,6 +31,21 @@ internal static class AutoFarmButtonPatch
         AddButton(__instance);
     }
 
+    [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
+    [HarmonyPostfix]
+    private static void MainMenuManager_Start_Postfix()
+    {
+        try
+        {
+            FarmBridge.EnsureRunner();
+            FarmBridge.OnMainMenu();
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, FarmBridge.Tag);
+        }
+    }
+
     private static void AddButton(CreateGameOptions screen)
     {
         try
@@ -40,19 +53,20 @@ internal static class AutoFarmButtonPatch
             if (screen == null)
                 return;
 
-            var create = AutoFarm.FindCreateButton(screen);
+            var create = FarmBridge.FindCreateButton(screen);
             if (create == null)
             {
-                BAUPlugin.Logger.Log("Auto Farm: no Create Game button found on the screen, so no Auto Farm button.", Tag, logConsole: false);
+                FarmBridge.Log("No Create Game button found on the screen, so no Auto Farm button.");
                 return;
             }
 
+            FarmUi.CaptureTheme(create);
             var parent = create.transform.parent;
-            if (parent.Find(AutoFarm.AutoFarmButtonName) != null)
+            if (parent.Find(FarmBridge.AutoFarmButtonName) != null)
                 return;
 
             var clone = UnityEngine.Object.Instantiate(create, parent);
-            clone.name = AutoFarm.AutoFarmButtonName;
+            clone.name = FarmBridge.AutoFarmButtonName;
             clone.gameObject.DestroyTextTranslators();
             clone.gameObject.SetActive(true);
 
@@ -67,19 +81,18 @@ internal static class AutoFarmButtonPatch
                 if (text != null)
                     text.text = "Auto Farm";
             }
-
-            BAUPlugin.Logger.Log($"Auto Farm button added (cloned '{create.name}', height {height:0.00}).", Tag, logConsole: false);
         }
         catch (Exception ex)
         {
-            BAUPlugin.Logger.Error(ex, Tag);
+            BAUPlugin.Logger.Error(ex, FarmBridge.Tag);
         }
     }
 
     private static void OnClicked(PassiveButton createButton)
     {
         FarmUi.CaptureTheme(createButton);
-        AutoFarm.Arm();
+        FarmBridge.EnsureRunner();
+        FarmMenu.Show();
     }
 
     private static float ButtonHeight(PassiveButton button)

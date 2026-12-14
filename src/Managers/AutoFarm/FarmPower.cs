@@ -34,14 +34,14 @@ internal static class FarmPower
             bool wasAwake = _awake == true;
             _awake = on;
             if (on || wasAwake)
-                AutoFarm.Log(on ? "Keeping the PC and screen awake while the farm runs." : "The PC may sleep again.");
+                FarmBridge.Log(on ? "Keeping the PC and screen awake while the farm runs." : "The PC may sleep again.");
             if (result == 0)
-                AutoFarm.Log("Windows did not accept the keep-awake request.");
+                FarmBridge.Log("Windows did not accept the keep-awake request.");
         }
         catch (System.Exception ex)
         {
             _awake = on;
-            AutoFarm.Log($"Could not change the keep-awake request: {ex.Message}");
+            FarmBridge.Log($"Could not change the keep-awake request: {ex.Message}");
         }
     }
 }

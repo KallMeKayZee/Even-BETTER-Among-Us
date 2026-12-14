@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net6.0</TargetFramework>
+		<AssemblyName>EBAU.Farm</AssemblyName>
+		<RootNamespace>BetterAmongUs.Farm</RootNamespace>
+		<LangVersion>12.0</LangVersion>
+		<Nullable>disable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<OutputType>Library</OutputType>
+		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+		<NoWarn>CS0162;CS0168;CS0219;CS0414;CS0649;CS8632;CS0618</NoWarn>
+		<Configurations>Debug;Release;Beta</Configurations>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="AmongUs.GameLibs.Steam" Version="2026.9.29" />
+		<PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.0.1">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" Private="false" ExcludeAssets="runtime;native" />
+	</ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="BetterAmongUs" />
+	</ItemGroup>
+</Project>

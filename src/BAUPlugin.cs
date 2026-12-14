@@ -1,4 +1,4 @@
-﻿#pragma warning disable CS0162
+#pragma warning disable CS0162
 
 using BepInEx;
 using BepInEx.Logging;
@@ -124,6 +124,7 @@ internal partial class BAUPlugin : BasePlugin
         AudioOverrideManager.Initialize();
         Translator.Initialize();
         Harmony.PatchAll();
+        BetterAmongUs.Managers.AutoFarm.FarmBridge.Init();
         HitchLog.Initialize(Harmony);
         GameSettingsPatch.SetupSettings(true);
         BAUModdedSupportEvents.OnBAUOptionsLoadedEvent.InvokeAll([.. OptionItem.AllOptions.Cast<object>()]);
