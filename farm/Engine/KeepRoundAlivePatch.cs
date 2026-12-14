@@ -15,6 +15,10 @@ internal static class KeepRoundAlivePatch
 	[HarmonyPrefix]
 	public static bool Prefix(LogicGameFlowNormal __instance)
 	{
+		if (SoloRound.Hold())
+		{
+			return false;
+		}
 		if (Lock.Inert)
 		{
 			return true;

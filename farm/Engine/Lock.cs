@@ -75,10 +75,18 @@ internal static class Lock
 		}
 	}
 
+	/// <summary>The Auto Farm is in use: a routine is running or the farm was armed by hand.
+	/// When it is not, every farm feature stands aside and the game plays as normal.</summary>
+	internal static bool Engaged => Routine.Active || Farm.Armed;
+
 	internal static bool Inert
 	{
 		get
 		{
+			if (!Engaged)
+			{
+				return true;
+			}
 			if (Public)
 			{
 				return true;
@@ -101,6 +109,10 @@ internal static class Lock
 
 	internal static void Announce()
 	{
+		if (!Engaged)
+		{
+			return;
+		}
 		if (!_said || !(Time.time - _lastSay < 30f))
 		{
 			_said = true;

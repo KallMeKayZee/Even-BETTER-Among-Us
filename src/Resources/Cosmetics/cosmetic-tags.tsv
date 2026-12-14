@@ -1,0 +1,1825 @@
+# Search tags for the cosmetics screen's search box (EBAU).
+# productId<TAB>tag, tag, ...   tags for one item (what it is, where it is from, what it looks like)
+# @word<TAB>tag, tag, ...       tags for every item whose name or product ID has that word
+# =word, word, ...              words that mean the same when searching
+# An item is also found by its own name, product ID, kind, bundle, cosmicube and price, without a line here.
+# Add your own in Better_Data\cosmetic-tags.tsv (same format); it is read again when the file changes.
+
+# ---------- words that mean the same when searching ----------
+=xmas, christmas
+=holiday, holidays, festive
+=halloween, spooky, hallowe'en
+=nye, new years, newyear
+=lny, lunar new year, chinese new year, cny
+=glasses, specs, spectacles
+=sunglasses, shades
+=mustache, moustache, stache, mustach
+=grey, gray
+=colour, color
+=purple, violet, lilac, lavender
+=pink, magenta, rose
+=cyan, teal, aqua, turquoise
+=dark, black
+=gold, golden
+=dog, doggo, puppy, pup, doggy
+=cat, kitty, kitten, kitteh
+=bunny, rabbit, bunnies
+=hoodie, hoody, sweatshirt
+=beanie, toque
+=cap, baseball cap
+=crown, tiara
+=impostor, imposter
+=crewcolor, crewmate color, player color
+=avatar, atla, airbender, last airbender
+=destiny, d2, destiny 2
+=arcane, league of legends
+=critical role, critrole, crit role, mighty nein
+=stardew, stardew valley, sdv
+=a hat in time, ahit, hat in time
+=hololive, holo, vtuber
+=yakuza, like a dragon, rgg
+=ace attorney, phoenix wright
+=henry stickmin, stickmin, toppat
+=undertale, toby fox
+=celeste, madeline
+=necrodancer, crypt of the necrodancer
+=goose, untitled goose game, honk
+=genshin, genshin impact
+=pride, lgbt, lgbtq, queer, rainbow flag
+=pet, pets, companion
+=skin, outfit, clothes, costume
+=visor, face
+=nameplate, name plate, banner
+=cosmicube, cube, cosmicubes
+=helmet, helm
+=hair, hairstyle, wig
+=devil, demon
+=monster, creature
+=skeleton, skelly, bones
+=spaceship, rocket, spacecraft
+=alien, extraterrestrial
+=fruit, fruits
+=food, snack, snacks
+=candy, sweets, sweet
+=love, heart, valentine
+=free, freebie
+=beans, bean
+=stars, star
+# ---------- words ----------
+@aang	avatar, airbender, air nomad, monk, tattoo, bald
+@airship	the airship, airship, map, among us map
+@akiyama	yakuza
+@alien	alien, space, ufo, extraterrestrial
+@anchor	anchor, sea, boat, nautical
+@angel	angel, halo
+@angler	fishing
+@anime	anime
+@antenna	antenna, signal
+@appa	avatar, flying bison, bison, flying, fluffy, animal
+@apron	apron, cooking, waiter
+@arcane	arcane, league of legends, netflix
+@armor	armor
+@artagan	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab
+@astro	astronaut, space
+@astronaut	astronaut, space, spacesuit, nasa
+@atla	avatar, the last airbender, avatar the last airbender, nickelodeon, cartoon, collab
+@axe	axe, weapon
+@bacon	bacon, breakfast, food
+@badeline	celeste, indie game, collab
+@baguette	bread, baguette, french, food
+@balloon	balloon, party
+@banana	banana, fruit, food
+@bandana	bandana, headband
+@baseball	baseball cap, cap, sports
+@basketball	basketball, ball, sports
+@bat	halloween, bat, wings, spooky, animal
+@bday	birthday, anniversary, party, celebration
+@beach	beach, summer
+@beachball	beach ball, beach, summer
+@beanie	beanie, knit, winter, cozy
+@bear	bear, animal
+@beard	beard, facial hair
+@benoit	knives out, glass onion, netflix, detective, movie, collab
+@beret	beret, french, artist
+@billy	henry stickmin
+@bird	bird, animal
+@bling	bling, gold, chain, rich
+@blossom	flower, cherry blossom, pink
+@blush	blush, cute, shy
+@boar	boar, pig, animal
+@bone	bones, skeleton, spooky
+@bowkid	a hat in time, indie game, collab
+@bowlingball	bowling, ball, sports
+@braids	hair, braids
+@brainslug	alien, slug, parasite
+@bread	bread, food, bakery
+@bubblewrap	bubble wrap, fragile, packaging
+@buffalo	buffalo, bison, horns, animal
+@bull	bull, horns, animal
+@bunny	bunny, rabbit, easter, animal
+@burlap	burlap, sack
+@burt	henry stickmin, toppat clan
+@bush	bush, plant, hiding, camouflage
+@business	business, office, work
+@butter	butter, food
+@cadence	crypt of the necrodancer, necrodancer, indie game, collab
+@caduceus	critical role, d&d, dnd, tea
+@caiatl	destiny 2, destiny, bungie, cabal, collab
+@caitlin	arcane, league of legends, riot, netflix, sheriff, collab
+@caitlyn	arcane, league of legends, riot, netflix
+@cake	cake, birthday, dessert
+@calus	destiny 2, destiny, bungie
+@candy	candy, sweet, dessert
+@candycane	christmas, candy, sweet, peppermint, striped
+@candycorn	halloween, candy, sweet
+@cape	cape, hero
+@capt	pilot, captain
+@captain	captain, sailor, boat
+@cardigan	cardigan, sweater
+@carrot	carrot, vegetable, food
+@cash	money, cash, rich
+@cat	cat, kitty, kitten, animal, pet
+@ccc	henry stickmin, innersloth, chaos containment
+@celeste	celeste, indie game, mountain
+@charles	henry stickmin, innersloth, helicopter, pilot
+@cheese	cheese, food
+@chef	chef, cook, cooking, kitchen, food
+@cherry	cherry, fruit, food
+@chetney	critical role, mighty nein, d&d, dnd, werewolf, toymaker, collab
+@chicken	chicken, bird, animal
+@chocolate	chocolate, sweet, dessert
+@cinderella	yakuza, like a dragon
+@clagger	arcane, league of legends, netflix
+@claggor	arcane, league of legends
+@clank	ratchet and clank, ratchet & clank, playstation, robot, collab
+@claus	christmas, holiday, santa
+@claws	animal, animals, critter, creature
+@cliffs	cliffs, rocks
+@cloak	cloak, cape
+@cloud	cloud, clouds, weather
+@clown	clown, circus, funny
+@coffee	coffee
+@comper	arcane, league of legends, chomper
+@conductor	a hat in time, indie game, train, collab
+@cook	chef, cook, kitchen
+@cosmic	space, outer space, galaxy, stars, astronomy, sci-fi
+@cowboy	cowboy, western, hat
+@crab	crab, sea, animal
+@crasher	castle crashers, knight
+@cream	ice cream, dessert
+@crewmate	crewmate, among us
+@croissant	croissant, bread, french, food
+@crow	crow, bird, animal
+@crown	crown, king, queen, royal, royalty, gold
+@cucumber	cucumber, spa, vegetable
+@cupcake	cupcake, dessert
+@dango	dango, japanese, sweet, food
+@deer	christmas, reindeer, antlers, animal
+@deitied	innersloth, deities
+@deity	innersloth
+@devil	devil, horns, demon
+@devilhorns	devil, horns, demon, imp, halloween
+@diamond	diamond, gem, jewel
+@doctor	doctor, medical
+@dodgeball	dodgeball, ball, sports
+@dog	dog, puppy, animal
+@doggy	dog, puppy, animal
+@donut	donut, dessert
+@dragon	dragon, mythical, fantasy, animal
+@dress	dress
+@drill	drill, tool, mining
+@duck	duck, bird, animal
+@earmuff	earmuffs, winter, cold, ears
+@earmuffs	earmuffs, winter, cold, ears
+@earnmuff	earmuffs, winter
+@easter	easter, spring
+@edgeworth	ace attorney, capcom, prosecutor, lawyer, collab
+@egg	egg, food, breakfast
+@ejected	ejected, space, vote
+@elf	christmas, holiday, santa's helper
+@eliksni	destiny 2, destiny, bungie, fallen
+@ellie	henry stickmin, innersloth
+@emerald	emerald, gem, green
+@enforcer	arcane, league of legends, police
+@eris	destiny 2, destiny, bungie
+@exandria	critical role, d&d, dnd, moon, night
+@eyepatch	eyepatch, pirate
+@fairy	fairy, wings, magic
+@fcg	critical role, d&d, dnd, robot, automaton, collab
+@fearne	critical role, d&d, dnd, faun, satyr, collab
+@fedora	fedora, hat, detective, noir
+@fez	fez, hat
+@fish	fish, sea, ocean, animal
+@fishing	fishing, fisherman
+@flag	flag, pride, lgbt, lgbtq
+@flamingo	flamingo, bird, pink, pool float
+@flower	flower, flowers, plant, nature
+@flowers	flowers, plant, nature, floral
+@flowey	undertale, indie game, flower, collab
+@fox	fox, animal
+@franken	halloween, frankenstein, monster
+@frankenbolts	halloween, frankenstein, monster, bolts
+@frankenbride	halloween, frankenstein, bride
+@frankendog	halloween, frankenstein, dog
+@frederick	crypt of the necrodancer, necrodancer, shopkeeper, indie game
+@frog	frog, toad, animal, green
+@fubuki	hololive, vtuber, fox, white
+@fungle	the fungle, fungle, map, among us map, jungle, island, mushroom
+@funguy	mushroom, fungus
+@galeforce	henry stickmin, innersloth, general
+@gallon	cowboy hat
+@gardener	untitled goose game, indie game
+@gem	gem, jewel
+@genshin	genshin impact, hoyoverse, collab
+@geoff	henry stickmin, innersloth
+@ghost	halloween, spooky, ghost, boo
+@ghostface	scream, horror, movie, slasher, mask, collab
+@gilmore	critical role
+@gingerbread	christmas, cookie, food
+@glasses	glasses, eyewear, spectacles
+@glowstick	glow, neon, rave, party, light
+@goat	goat, animal
+@goatee	goatee, beard, facial hair
+@goggles	goggles, eyewear, glasses
+@gold	gold, golden, shiny
+@goose	untitled goose game, indie game, bird, honk, collab
+@grill	grill, bbq, barbecue
+@guardian	destiny 2, destiny, bungie
+@guilty	halo, xbox, monitor, robot
+@gura	hololive, vtuber, shark, blue
+@hair	hair, hairstyle
+@halo	halo, angel, innocent
+@ham	ham, pig, food
+@hamster	hamster, rodent, animal
+@hanami	cherry blossom, sakura, spring, japan, japanese, flowers, picnic, festival
+@hardhat	hard hat, construction, builder, helmet, safety
+@hatkid	a hat in time, indie game, collab
+@hattington	battleblock theater, the behemoth, indie game, collab
+@hatty	battleblock theater, the behemoth, indie game
+@hazmat	hazmat, toxic, protective suit
+@headband	headband, bandana
+@headphones	headphones, music
+@headset	headset, headphones, audio
+@headslug	alien, slug, parasite, half-life
+@heart	heart, love, valentine
+@heim	arcane, league of legends, yordle
+@heimerdinger	arcane, league of legends, yordle
+@helmet	helmet, armor
+@henry	henry stickmin, innersloth
+@hippo	hippo, hippopotamus, animal
+@hl	hololive, vtuber, anime, collab
+@holly	christmas, plant, festive
+@hololive	hololive, vtuber, anime
+@hominid	alien hominid, alien
+@honk	untitled goose game, goose
+@hood	hood, hoodie, cloak
+@hoodie	hoodie, sweatshirt, casual
+@horse	horse, pony, animal
+@hotdog	hot dog, food
+@ice	ice, frozen, cold, winter
+@icecream	ice cream, dessert, sweet, food
+@ichiban	yakuza, like a dragon, hero
+@imp	devil, demon, horns
+@impostor	impostor, imposter, among us, red, sus
+@inmate	prisoner, jail
+@innersloth	innersloth, developer
+@innertube	pool float, swim, summer
+@jacket	jacket, coat
+@jaguar	jaguar, big cat, spots, animal
+@janitor	janitor, cleaner
+@jayce	arcane, league of legends, netflix
+@jester	critical role, mighty nein, d&d, dnd, tiefling, collab
+@jinx	arcane, league of legends, netflix
+@judge	judge, court, wig
+@junimo	stardew valley, forest spirit, cute
+@kamurocho	yakuza, like a dragon, sega, ryu ga gotoku, japan, collab
+@katara	avatar, waterbender, water tribe
+@kazuma	yakuza, like a dragon, dragon of dojima
+@kimono	kimono, japanese, traditional
+@king	king, royal
+@kingley	castle crashers, king
+@kiryu	yakuza, like a dragon
+@kiss	kiss, love
+@kitty	cat, animal
+@knife	knife, weapon, stab
+@knight	knight, armor, medieval
+@korone	hololive, vtuber, dog
+@krampus	christmas, holiday, winter, demon, horns, folklore, scary
+@krieghaus	henry stickmin
+@krobus	stardew valley, shadow, monster
+@kudu	kudu, antelope, horns, animal
+@lamp	lamp, light
+@lantern	lantern, light
+@laudna	critical role, d&d, dnd, witch, spooky, collab
+@lava	lava, volcano, fire, hot
+@leaf	leaf, plant
+@lemon	lemon, fruit, sour
+@lemur	lemur, animal
+@lifevest	life vest, life jacket, boat, swim
+@lightfall	destiny 2, destiny, bungie
+@lights	lights, christmas lights
+@lny	lunar new year, chinese new year, new year, zodiac, festival, celebration
+@lolli	lollipop, candy, sweet
+@lollipop	lollipop, candy, sweet
+@love	love, heart
+@lucien	critical role, d&d, dnd, eyes
+@macbeth	henry stickmin, toppat
+@machete	halloween, weapon, knife, horror
+@madeline	celeste, indie game, climber, collab
+@magma	lava, magma, fire
+@majima	yakuza, like a dragon
+@mara	destiny 2, destiny, bungie, queen, awoken
+@marine	hololive, vtuber, pirate, captain
+@marshmallow	marshmallow, camping
+@mask	mask
+@masque	masquerade, mask, fancy
+@matcha	matcha, green tea, japanese
+@mech	mechanic, repair, wrench
+@mechanic	mechanic, repair
+@melon	melon, fruit
+@meteor	meteor, asteroid, space, rock
+@military	military, army, soldier, camo
+@milk	milk, drink
+@miner	miner, mining, helmet, cave
+@mio	hololive, vtuber, wolf
+@mira	mira hq, mira, map, among us map
+@mistletoe	christmas, kiss, love, plant
+@mochi	mochi, japanese, sweet, food
+@mohawk	mohawk, punk, hair, rock
+@molly	critical role, mighty nein, d&d, dnd, tiefling, collab
+@mollymauk	critical role, mighty nein, d&d, dnd, tiefling
+@momo	avatar, lemur, flying lemur, animal
+@money	money, cash
+@monkey	monkey, animal
+@monocles	monocle, fancy, gentleman
+@moon	moon, night, space
+@moona	hololive, vtuber, moon
+@moose	moose, antlers, animal
+@moustache	mustache, facial hair
+@mummy	halloween, spooky, bandages, egypt, monster
+@mushroom	mushroom, fungus, fungi, shroom
+@mustache	mustache, moustache, facial hair
+@mustachegirl	a hat in time, indie game, villain, collab
+@nancy	yakuza, like a dragon
+@napstamate	undertale, napstablook, ghost, indie game
+@nation	avatar, element, bending
+@nebula	nebula, space, galaxy
+@nest	bird nest, eggs, bird
+@newyears	new years, party, celebration
+@ninja	ninja, stealth
+@nocturna	crypt of the necrodancer, necrodancer, indie game, vampire, collab
+@nott	critical role, mighty nein, d&d, dnd, goblin, collab
+@nugget	chicken nugget, food
+@nurse	nurse, medical
+@nutcracker	christmas, soldier, ballet, toy
+@nye	new years, new year's eve, party, celebration
+@officer	officer, military
+@okayu	hololive, vtuber, cat
+@opossum	possum, opossum, animal
+@orthax	critical role, d&d, dnd, demon, shadow, collab
+@osiris	destiny 2, destiny, bungie, warlock
+@overalls	overalls, farm, work clothes
+@ox	ox, bull, animal
+@paimon	genshin impact, genshin, hoyoverse, mihoyo, collab
+@pancake	pancakes, breakfast, food
+@panda	panda, bear, animal, bamboo
+@paperhat	paper hat, origami, paper
+@papyrus	undertale, indie game, skeleton, collab
+@parasite	showbiz, among us show, animated series, tv, cartoon
+@parrot	parrot, bird, animal
+@parsnip	parsnip, vegetable
+@party	party, celebration
+@partyhat	party hat, party, birthday
+@paws	animal, animals, critter, creature
+@pekora	hololive, vtuber, rabbit, bunny
+@phoenix	ace attorney, capcom, lawyer, attorney, objection, collab
+@pickaxe	pickaxe, mining, tool
+@pig	pig, animal
+@pigtails	hair, pigtails
+@pilot	pilot, airplane
+@pineapple	pineapple, fruit, food
+@pirate	pirate, sea, ship, ahoy
+@pizza	pizza, food
+@plague	plague doctor, halloween, mask, beak, spooky
+@plant	plant, nature, green
+@plunger	plunger, toilet, bathroom
+@police	police, cop, officer, law
+@polus	polus, map, among us map, planet, snow, lava
+@pompadour	hair, pompadour, elvis
+@ponytail	hair, ponytail
+@poro	league of legends, arcane, fluffy, animal
+@pouka	destiny 2, destiny, fish
+@pride	pride, lgbt, lgbtq, flag, rainbow
+@prisoner	prisoner, inmate, jail, prison, stripes
+@pumpkin	halloween, spooky, jack o lantern, orange, fall, autumn
+@puppy	dog, animal
+@pusheen	pusheen, cat, kitty, cute, kawaii, collab
+@pusheenicorn	unicorn, rainbow, pusheen
+@pyramid	destiny 2, destiny, witness
+@rabbit	rabbit, bunny, animal
+@raccoon	raccoon, trash panda, animal
+@racing	race, racing, racer, car, motorsport, team, speed
+@rainbow	rainbow, colorful
+@rat	rat, mouse, animal
+@ratchet	ratchet and clank, ratchet & clank, playstation, lombax, collab
+@reactor	reactor, meltdown, sabotage
+@reginald	henry stickmin, toppat clan
+@reindeer	christmas, holiday, antlers, deer, rudolph
+@reported	report, dead body
+@rhm	henry stickmin, right hand man, innersloth
+@rings	rings, planet, saturn, space
+@risu	hololive, vtuber, squirrel
+@robes	robe, robes
+@robot	robot, machine, tech
+@rock	rock, stone
+@rocket	rocket, space, launch
+@rooster	rooster, chicken, bird, animal
+@ruby	ruby, gem, red
+@rudolph	christmas, reindeer, red nose
+@rupert	henry stickmin
+@russian	russia, winter hat
+@sabotage	sabotage, impostor
+@sack	sack, bag, potato
+@saejima	yakuza
+@saint	destiny 2, destiny, bungie, titan
+@sandcastle	sand castle, beach, summer
+@sans	undertale, indie game, skeleton, collab
+@santa	christmas, holiday, winter, santa claus, red, festive
+@satellite	satellite, space, orbit
+@sausage	sausage, food
+@savathun	destiny 2, destiny, bungie, witch queen, hive
+@scanlan	critical role, vox machina, d&d, dnd, bard, collab
+@scarf	scarf, winter, cozy
+@science	science, lab
+@scientist	scientist, lab coat, science
+@scoop	ice cream, scoop, dessert
+@scuba	scuba, diving, underwater, ocean
+@security	security, guard
+@shades	sunglasses, shades, cool
+@shark	shark, fish, sea, ocean, animal
+@shaxx	destiny 2, destiny, bungie, titan, crucible
+@shopkeeper	crypt of the necrodancer, necrodancer, indie game
+@shovel	shovel, digging, tool
+@shroom	mushroom, fungus, shroom
+@shuttershades	sunglasses, shutter shades, party, cool
+@skeld	the skeld, map, among us map, spaceship
+@skeleton	halloween, spooky, bones
+@skull	halloween, spooky, bones, skeleton, dead
+@sloth	sloth, animal, lazy
+@slug	slug
+@snake	snake, animal
+@snow	snow, winter, cold, white
+@snowman	winter, snow, christmas, frosty, cold
+@snowmate	winter, snow, snowman, cold
+@soccer	soccer, football, ball, sports
+@sokka	avatar, water tribe, warrior
+@soup	soup, food
+@spartan	halo, xbox, master chief, soldier, armor, collab
+@spear	spear, weapon
+@sports	sports, team
+@sprinkle	critical role, d&d, dnd, weasel, collab
+@squid	squid, octopus, sea, ocean, animal
+@squirrel	squirrel, animal
+@stache	mustache, moustache, facial hair
+@stardew	stardew valley, farming, farm, concernedape, collab
+@starhorse	destiny 2, destiny, bungie, horse, meme
+@stars	stars, space
+@stethescope	doctor, stethoscope, medical
+@stickmin	henry stickmin, innersloth
+@straw	straw hat, summer, farm
+@strawb	strawberry, fruit
+@strawberry	strawberry, fruit, food
+@suit	suit, formal
+@summer	summer, sunny, hot
+@sunglasses	sunglasses, shades, cool, eyewear
+@sunhat	sun hat, summer, beach
+@sus	sus, impostor
+@sven	henry stickmin, toppat clan
+@sweater	sweater, knit, cozy, winter, clothes
+@sword	sword, weapon
+@tagah	avatar, water tribe
+@tea	tea, drink
+@tears	tears, crying, sad
+@teary	tears, crying, sad
+@telescope	telescope, stargazing, astronomy
+@tengallon	cowboy hat, cowboy, western
+@theo	celeste, indie game, collab
+@tiger	tiger, big cat, stripes, animal
+@titan	destiny 2, destiny, bungie, guardian
+@toast	toast, bread, breakfast, food
+@toilet	toilet paper, bathroom
+@tombstone	halloween, grave, rip, dead, spooky
+@toph	avatar, earthbender, earth kingdom
+@tophat	top hat, fancy, gentleman
+@toppat	henry stickmin, toppat clan, innersloth, top hat, thief
+@towel	towel, shower, bath
+@tracksuit	tracksuit, sporty
+@traffic	traffic cone, cone, road
+@tree	tree, nature
+@tube	pool float, swim, inner tube, summer
+@turtle	turtle, shell, animal
+@tv	tv, television, screen
+@ube	ube, purple yam
+@ufo	ufo, alien, space, flying saucer
+@undertale	undertale, indie game, toby fox, collab
+@undyne	undertale, indie game, fish, collab
+@unicorn	unicorn, horn, magic, rainbow, fantasy
+@uniform	uniform
+@ushanka	ushanka, russian, winter hat, fur hat
+@vampire	halloween, spooky, dracula, fangs, monster
+@vax	critical role, vox machina, d&d, dnd, rogue, collab
+@viking	viking, horns, norse, warrior
+@vine	vine, plant, jungle
+@voleyball	volleyball, ball, sports, beach
+@vr	vr, virtual reality, headset, tech
+@warlock	destiny 2, destiny, bungie, guardian
+@watermelon	watermelon, fruit, summer
+@watson	hololive, vtuber, detective
+@whiskers	whiskers, cat, animal
+@wig	wig
+@wilford	henry stickmin
+@wimp	untitled goose game, indie game
+@wings	wings, flying
+@winston	henry stickmin, government
+@winter	winter, cold, snow
+@witch	halloween, spooky, magic, witch hat
+@wizard	wizard, magic, mage
+@wolf	halloween, werewolf, wolf, animal
+@yule	christmas, yule, winter
+@zhao	yakuza, like a dragon
+@zipline	zipline
+@zuko	avatar, firebender, fire nation, prince
+# ---------- items ----------
+hat_NoHat	empty, nothing, no hat
+hat_atla_aang	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, arrow, blue arrow, cartoon, airbender, air nomad, monk, bald
+hat_atla_katara	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, hair, waterbender, water tribe
+hat_atla_sokka	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, wolf tail, ponytail, cartoon, hairstyle, water tribe, warrior
+hat_atla_tagah	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, water tribe
+hat_atla_toph	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, headband, bun, cartoon, hairstyle, earthbender, earth kingdom
+hat_atla_zuko	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, topknot, ponytail, cartoon, hairstyle, firebender, fire nation, prince
+hat_bday_guard	8th anniversary, birthday, eight, anniversary, party, celebration
+hat_cosmic_alienAntenna	space, outer space, galaxy, sci-fi, antennae, signal, ufo, extraterrestrial, stars, astronomy
+hat_cosmic_hood	space, outer space, galaxy, sci-fi, alien, green alien, stars, astronomy, hoodie, cloak
+hat_cosmic_lure	space, outer space, galaxy, sci-fi, anglerfish, glowing, stars, astronomy
+hat_cosmic_cosmonaut	outer space, galaxy, sci-fi, astronaut, helmet, stars, astronomy
+hat_cosmic_meteor	space, outer space, galaxy, sci-fi, asteroid, crash, rock, stars, astronomy
+hat_cosmic_moon	space, outer space, galaxy, sci-fi, crescent, night, stars, astronomy
+hat_cosmic_rings	space, outer space, galaxy, sci-fi, saturn, planet, halo, stars, astronomy
+hat_cosmic_crash	space, outer space, galaxy, sci-fi, spaceship, ufo, stars, astronomy
+hat_cosmic_rocket	space, outer space, galaxy, sci-fi, spaceship, launch, stars, astronomy, lab
+hat_cosmic_satellite	space, outer space, galaxy, sci-fi, solar panels, stars, astronomy
+hat_cosmic_starAntenna	space, outer space, galaxy, sci-fi, antennae, sparkle, signal, stars, astronomy
+hat_cosmic_star	space, outer space, galaxy, sci-fi, yellow star, stars, astronomy
+hat_cosmic_sun	space, outer space, galaxy, sci-fi, sunshine, yellow, stars, astronomy
+hat_cosmic_telescope	space, outer space, galaxy, sci-fi, stargazing, astronomy, stars
+hat_parasite_Blue	showbiz, among us show, animated series, tv, head mirror, doctor, cartoon
+hat_parasite_Cyan	showbiz, among us show, animated series, tv, bandana, cartoon
+hat_parasite_Green	showbiz, among us show, animated series, tv, cartoon
+hat_parasite_Lime	showbiz, among us show, animated series, tv, headband, cartoon
+hat_parasite_Purple	showbiz, among us show, animated series, tv, cartoon
+hat_parasite_Red	showbiz, among us show, animated series, tv, captain hat, sailor, cartoon
+hat_parasite_Cook	showbiz, among us show, animated series, tv, chef hat, cartoon, chef, kitchen
+hat_hanami_blossom	cherry blossom, sakura, spring, japan, japanese, flowers, pink, picnic, festival, flower
+hat_hanami_pigtails	cherry blossom, sakura, spring, japan, japanese, hair, buns, flowers, picnic, festival
+hat_hanami_dango	cherry blossom, sakura, spring, japan, japanese, skewer, sweets, sweet, food, flowers, picnic, festival
+hat_hanami_crown	cherry blossom, sakura, spring, japan, japanese, flower crown, flowers, plant, nature, picnic, festival, king, queen, royal, royalty, gold
+hat_hanami_hachimaki	cherry blossom, sakura, spring, japan, japanese, headband, flowers, picnic, festival
+hat_hanami_matcha	cherry blossom, sakura, spring, japan, japanese, tea, cup, flowers, picnic, festival, green tea
+hat_hanami_mochi	cherry blossom, sakura, spring, japan, japanese, sweets, flowers, picnic, festival, sweet, food
+hat_phoenix_wright	ace attorney, capcom, lawyer, collab, spiky hair, hairstyle, attorney, objection
+hat_2026nye	new years, new year's eve, party, celebration
+hat_stardew_abigail	stardew valley, farming, collab, farm, concernedape
+hat_stardew_grandpa	stardew valley, farming, collab, sleeping cap, farm, concernedape
+hat_stardew_lewis	stardew valley, farming, collab, farm, concernedape
+hat_stardew_linus	stardew valley, farming, collab, hairstyle, farm, concernedape
+hat_stardew_mrqi	stardew valley, farming, collab, farm, concernedape
+hat_stardew_sebastian	stardew valley, farming, collab, farm, concernedape
+hat_stardew_straw	stardew valley, farming, collab, farm, concernedape, straw hat, summer
+hat_stardew_shorts	stardew valley, farming, collab, purple shorts, meme, farm, concernedape
+hat_stardew_melon	stardew valley, farming, collab, farm, concernedape, fruit
+hat_stardew_parsnip	stardew valley, farming, collab, vegetable, farm, concernedape
+hat_stardew_chickenWhite	stardew valley, farming, collab, farm, concernedape, bird, animal
+hat_stardew_chickenBlue	stardew valley, farming, collab, farm, concernedape, bird, animal
+hat_stardew_chickenVoid	stardew valley, farming, collab, black, farm, concernedape, bird, animal
+hat_stardew_egg	stardew valley, farming, collab, void egg, black, food, breakfast, farm, concernedape
+hat_Paimon	genshin impact, hoyoverse, collab, genshin, mihoyo
+hat_racing_fungle	race, car, motorsport, the fungle, among us map, jungle, island, beach, racer, speed, armor, map, mushroom
+hat_racing_skeld	race, car, motorsport, the skeld, among us map, racer, speed, map, spaceship, armor
+hat_racing_mira	race, car, motorsport, racer, speed, armor, mira hq, map, among us map
+hat_racing_polus	race, car, motorsport, among us map, snow, cold, racer, speed, armor, map, planet, lava
+hat_racing_airship	race, car, motorsport, racer, speed, armor, the airship, map, among us map
+hat_racing_bald	race, car, motorsport, head, joke, racer, team, speed
+hat_bsb2_watermelon	bean shop, beach ball, fruit, summer
+hat_bsb2_beretBlack	bean shop, french, artist
+hat_bsb2_beretBlue	bean shop, french, artist
+hat_bsb2_beretPink	bean shop, french, artist
+hat_bsb2_bowPink	bean shop, ribbon
+hat_bsb2_bowRed	bean shop, ribbon
+hat_bday_cake	birthday cake, candles, birthday, anniversary, party, celebration, dessert
+hat_kamurocho_cinderella	yakuza, like a dragon, sega, japan, collab, karaoke, headband, ryu ga gotoku
+hat_kamurocho_ichiban	yakuza, like a dragon, sega, japan, collab, hairstyle, ryu ga gotoku, hero
+hat_kamurocho_kazuma	yakuza, like a dragon, sega, japan, collab, hairstyle, ryu ga gotoku, dragon of dojima
+hat_kamurocho_majima	yakuza, like a dragon, sega, japan, collab, hairstyle, ryu ga gotoku
+hat_kamurocho_helmet	yakuza, like a dragon, sega, japan, collab, construction helmet, hard hat, armor, ryu ga gotoku
+hat_kamurocho_pirate	yakuza, like a dragon, sega, japan, collab, pirate hat, captain, ryu ga gotoku, sea, ship, ahoy
+hat_kamurocho_ono	yakuza, like a dragon, sega, japan, collab, cap, ryu ga gotoku
+hat_NewYear2025	new years, new year's eve, party, celebration
+hat_paws_panda	animal, animals, critter, bamboo, creature, bear
+hat_claws_spaceDog	animal, animals, critter, space dog, astronaut, creature, puppy
+hat_claws_frog	animal, animals, critter, toad, green, creature
+hat_paws_spaceDog	animal, animals, critter, space dog, creature, puppy
+hat_paws_fish	animal, animals, critter, fishing, sea, ocean, creature
+hat_claws_moose	animal, animals, critter, antlers, creature
+hat_claws_dragonRed	animal, animals, critter, creature, mythical, fantasy
+hat_paws_raccoon	animal, animals, critter, creature, trash panda
+hat_claws_bullHorns	animal, animals, critter, bull horns, creature
+hat_paws_turtle	animal, animals, critter, creature
+hat_paws_foxGrey	animal, animals, critter, creature
+hat_claws_foxOrange	animal, animals, critter, creature
+hat_paws_antlers	animal, animals, critter, deer, creature
+hat_claws_squid	animal, animals, critter, tentacles, octopus, sea, ocean, creature
+hat_claws_kuduHorns	animal, animals, critter, kudu horns, antelope, creature
+hat_paws_opossum	animal, animals, critter, possum, creature, kitty, kitten, pet
+hat_claws_buffaloHorns	animal, animals, critter, buffalo horns, bison, creature
+hat_claws_hippo	animal, animals, critter, creature, hippopotamus
+hat_Edgeworth	ace attorney, capcom, lawyer, collab, prosecutor
+hat_artagan	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, hairstyle
+hat_chetney	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, bandana, werewolf, toymaker
+hat_fcg	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, robot head, robot, automaton
+hat_fearne	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, faun, satyr, hairstyle
+hat_jester	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, tiefling horns, tiefling
+hat_laudna	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, hairstyle, witch, spooky
+hat_molly	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, tiefling horns, tiefling
+hat_nott	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, goblin, hoodie, cloak
+hat_orthax	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, shadow, demon, tentacles
+hat_scanlan	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, mage hand, bard
+hat_sprinkle	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, weasel, ferret, pet
+hat_vax	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, hairstyle, rogue
+hat_fluffyHat	clown, rainbow wig
+hat_topHatMinimate	top hat, mini crewmate
+hat_triplePartyHat	party hats, three party hats, celebration
+hat_bb1_bucketHatBee	bean shop, bucket hat, yellow
+hat_bb1_bucketHatBlack	bean shop, bucket hat
+hat_bb1_bucketHatCamo	bean shop, bucket hat, camouflage
+hat_bb1_bucketHatFlowers	bean shop, bucket hat, plant, nature
+hat_bb1_bucketHatWhite	bean shop, bucket hat
+hat_bb1_bunnyBlack	bean shop, bunny ears, rabbit ears, rabbit, easter, animal
+hat_bb1_sunHatGreen	bean shop, sun hat
+hat_bb1_sunHatYellow	bean shop, sun hat
+hat_bb1_lilShroomRed	the fungle, fungle, among us map, jungle, island, beach, bean shop, mushroom, fungus
+hat_bb1_lilShroomBlue	the fungle, fungle, among us map, jungle, island, beach, bean shop, mushroom, fungus
+hat_bb1_lilShroomGlowing	the fungle, fungle, among us map, jungle, island, beach, bean shop, mushroom, fungus
+hat_lny_dancerTail	lunar new year, chinese new year, zodiac, festival, dragon dance, lion dance, new year, celebration
+hat_lny_dancerBody	lunar new year, chinese new year, zodiac, festival, dragon dance, lion dance, new year, celebration
+hat_lny_dancerHead	lunar new year, chinese new year, zodiac, festival, dragon dance, lion dance, new year, celebration
+hat_lny_lantern	lunar new year, chinese new year, zodiac, festival, red lantern, new year, celebration
+hat_lny_soupSpoon	lunar new year, chinese new year, zodiac, festival, dumplings, food, new year, celebration
+hat_lny_cat	lunar new year, chinese new year, zodiac, festival, kitty, kitten, animal, pet, new year, celebration
+hat_lny_dog	lunar new year, chinese new year, zodiac, festival, new year, celebration, nature, puppy, animal
+hat_lny_dragon	lunar new year, chinese new year, zodiac, festival, mythical, fantasy, animal, new year, celebration
+hat_lny_goat	lunar new year, chinese new year, zodiac, festival, animal, new year, celebration
+hat_lny_horse	lunar new year, chinese new year, zodiac, festival, pony, animal, new year, celebration
+hat_lny_monkey	lunar new year, chinese new year, zodiac, festival, new year, celebration, animal
+hat_lny_ox	lunar new year, chinese new year, zodiac, festival, horns, animal, new year, celebration
+hat_lny_pig	lunar new year, chinese new year, zodiac, festival, animal, new year, celebration
+hat_lny_rabbit	lunar new year, chinese new year, zodiac, festival, golden, shiny, vegetable, food, new year, celebration, bunny, animal
+hat_lny_rat	lunar new year, chinese new year, zodiac, festival, mouse, new year, celebration, animal
+hat_lny_rooster	lunar new year, chinese new year, zodiac, festival, chicken, new year, celebration, bird, animal
+hat_lny_tiger	lunar new year, chinese new year, zodiac, festival, new year, celebration, big cat, stripes, animal
+hat_NewYear2024	new years, new year's eve, party, celebration
+hat_bowkid	a hat in time, indie game, indie, collab, ribbon
+hat_conductor	a hat in time, indie game, indie, collab, conductor cap, train
+hat_hatkid	a hat in time, indie game, indie, collab, top hat, purple hat
+hat_mustachegirl	a hat in time, indie game, indie, collab, moustache, facial hair, villain, hoodie, cloak
+hat_alienHominid	alien hominid, the behemoth, indie game, indie, collab, space, ufo, extraterrestrial
+hat_castleCrasher	castle crashers, the behemoth, indie game, indie, collab, knight helmet, armor, knight
+hat_hattyHattington	battleblock theater, the behemoth, indie game, indie, collab, top hat
+hat_king	castle crashers, the behemoth, indie game, indie, collab, crown, royal
+hat_badeline	celeste, indie game, indie, collab, hairstyle
+hat_bird	celeste, indie game, indie, collab, animal
+hat_madeline	celeste, indie game, indie, collab, hairstyle, climber
+hat_theohair	celeste, indie game, indie, collab, hairstyle
+hat_cadence	crypt of the necrodancer, necrodancer, indie game, indie, collab, headband
+hat_nocturna	crypt of the necrodancer, necrodancer, indie game, indie, collab, hair, vampire
+hat_shopkeeper	crypt of the necrodancer, necrodancer, indie game, indie, collab
+hat_skull	undertale, toby fox, indie game, indie, collab, skeleton, bones, halloween, spooky, dead
+hat_boneUndertale	toby fox, indie game, indie, collab, papyrus, bones, skeleton, spooky
+hat_duck	undertale, toby fox, indie game, indie, collab, animal
+hat_floweyBad	undertale, toby fox, indie game, indie, collab, flower, evil
+hat_floweyGood	undertale, toby fox, indie game, indie, collab, flower, smile
+hat_spear	undertale, toby fox, indie game, indie, collab, undyne, weapon
+hat_undyne	undertale, toby fox, indie game, indie, collab, red hair, hair, fish
+hat_bell	untitled goose game, goose, indie game, indie, collab
+hat_gardener	untitled goose game, goose, indie game, indie, collab, gardener cap
+hat_goosefloaty	untitled goose game, indie game, indie, collab, pool float, swim, bird, honk
+hat_mushmuffsHat	the fungle, among us map, jungle, island, beach, headphones, mushroom, lofi, music, map
+hat_shiitakeHat	the fungle, fungle, among us map, jungle, island, beach, pirate, mushroom, treasure
+hat_shrapnelHat	the fungle, fungle, among us map, jungle, island, beach, rock, falling rock
+hat_anchor	the fungle, fungle, among us map, jungle, island, beach, sea, boat, nautical
+hat_antenna	the fungle, fungle, among us map, jungle, island, beach, satellite dish, signal
+hat_beachball	the fungle, fungle, among us map, jungle, island, beach, beach ball, summer
+hat_bucket	the fungle, fungle, among us map, jungle, island, beach, sand bucket, sand castle, summer, royal
+hat_bucketHat	the fungle, fungle, among us map, jungle, island, beach, bucket hat
+hat_fishingHat	the fungle, fungle, among us map, jungle, island, beach, fishing hat, fisherman
+hat_fungleFlower	the fungle, among us map, jungle, island, beach, stinky, flowers, plant, nature, map, mushroom
+hat_killerplant	the fungle, fungle, among us map, jungle, island, beach, carnivorous plant, plant, venus flytrap
+hat_lilShroom	the fungle, fungle, among us map, jungle, island, beach, mushroom, fungus
+hat_mushbuns	the fungle, fungle, among us map, jungle, island, beach, mushroom, buns, hair
+hat_mushroomBeret	the fungle, fungle, among us map, jungle, island, beach, french, artist, fungus, fungi, shroom
+hat_mysteryBones	the fungle, fungle, among us map, jungle, island, beach, fossil, skeleton, spooky
+hat_pickaxe	the fungle, fungle, among us map, jungle, island, beach, mining, tool
+hat_sharkfin	the fungle, fungle, among us map, jungle, island, beach, shark fin, fish, sea, ocean, animal
+hat_shovel	the fungle, fungle, among us map, jungle, island, beach, tool
+hat_bearyCold	christmas, holiday, winter, festive, polar bear, animal
+hat_pusheenGreyHat	cat, cute, kawaii, collab, kitty
+hat_pusheenMintHat	cat, cute, kawaii, collab, kitty
+hat_pusheenPinkHat	cat, cute, kawaii, collab, kitty
+hat_pusheenPurpleHat	cat, cute, kawaii, collab, kitty
+hat_PusheenicornHat	pusheen, cat, cute, kawaii, collab, unicorn, rainbow
+hat_pusheenSitHat	cat, cute, kawaii, collab, sitting, kitty
+hat_pusheenSleepHat	cute, kawaii, collab, sleeping, kitty, kitten, animal, pet
+hat_SlothHat	innersloth, animal, lazy
+hat_starBalloon	star balloon, party
+hat_bandanaWBY	headband
+hat_fishCap	sea, ocean, animal
+hat_rabbitEars	bunny ears, rabbit ears, bunny, animal
+hat_caiatl	destiny 2, destiny, bungie, guardian, collab, helmet, cabal
+hat_chalice	destiny 2, destiny, bungie, guardian, collab, cup, gold
+hat_erisMorn	destiny 2, destiny, bungie, guardian, collab, hood, eris morn
+hat_hunter	destiny 2, destiny, bungie, guardian, collab, hunter hood, hoodie, cloak
+hat_maraSov	destiny 2, destiny, bungie, guardian, collab, crown, queen, awoken
+hat_osiris	destiny 2, destiny, bungie, guardian, collab, helmet, warlock
+hat_pyramid	destiny 2, destiny, bungie, guardian, collab, witness
+hat_saint14	destiny 2, destiny, bungie, guardian, collab, helmet, titan
+hat_savathun	destiny 2, destiny, bungie, guardian, collab, witch queen, king, queen, royal, royalty, gold, hive
+hat_shaxx	destiny 2, destiny, bungie, guardian, collab, armor, titan, crucible
+hat_starhorse	destiny 2, destiny, bungie, guardian, collab, horse, star, meme
+hat_titan	destiny 2, destiny, bungie, guardian, collab, armor
+hat_warlock	destiny 2, destiny, bungie, guardian, collab, armor
+hat_NewYear2023	new years, new year's eve, party, celebration
+hat_Igloo	christmas, holiday, winter, festive, snow, frozen, cold
+hat_Present	christmas, holiday, winter, festive, gift box
+hat_Scrudge	christmas, holiday, winter, festive, scrooge, nightcap, christmas carol
+hat_Snowman	christmas, holiday, winter, festive, snow, cold
+hat_StarTopper	christmas, holiday, winter, festive, tree topper
+hat_cashHat	money, dollar, rich
+hat_crownBean	king, queen, royal, royalty, gold
+hat_crownDouble	double crown, king, queen, royal, royalty, gold
+hat_crownTall	tall crown, king, queen, royal, royalty, gold
+hat_mareLwyd	horse skull, mari lwyd, welsh, pony, animal
+hat_schnapp	bird, crow
+hat_Sorry	sign
+hat_tinFoil	tin foil hat
+hat_wigJudge	judge wig, powdered wig, court
+hat_wigTall	powdered wig, tall wig
+hat_hl_fubuki	hololive, vtuber, anime, collab, fox ears, fox, white
+hat_hl_gura	hololive, vtuber, anime, collab, shark hood, shark, blue
+hat_hl_korone	hololive, vtuber, anime, collab, dog ears, dog
+hat_hl_marine	hololive, vtuber, anime, collab, pirate hat, pirate, captain
+hat_hl_mio	hololive, vtuber, anime, collab, wolf ears, wolf
+hat_hl_moona	hololive, vtuber, anime, collab, moon
+hat_hl_okayu	hololive, vtuber, anime, collab, cat ears, cat
+hat_hl_pekora	hololive, vtuber, anime, collab, bunny ears, rabbit, bunny
+hat_hl_risu	hololive, vtuber, anime, collab, squirrel
+hat_hl_watson	hololive, vtuber, anime, collab, detective hat, deerstalker, detective
+hat_Baguette	food, snack, yummy, bakery, french
+hat_BreadLoaf	food, snack, yummy, bakery
+hat_Butter	food, snack, yummy
+hat_OrangeHat	food, snack, yummy, fruit
+hat_PancakeStack	food, snack, yummy, pancakes, breakfast
+hat_Pineapple	food, snack, yummy, fruit
+hat_PizzaSliceHat	food, snack, yummy, pizza slice
+hat_StrawberryLeavesHat	food, snack, yummy, fruit
+hat_ToastButterHat	food, snack, yummy, bread, breakfast
+hat_croissant	food, snack, yummy, bread, french
+hat_IceCreamVanilla	food, snack, yummy, frozen, cold, winter, ice cream, dessert
+hat_IceCreamUbe	food, snack, yummy, purple yam, frozen, cold, winter, ice cream, dessert
+hat_IceCreamMatcha	food, snack, yummy, frozen, cold, winter, green tea, japanese, ice cream, dessert
+hat_IceCreamMint	food, snack, yummy, ice cream, dessert, frozen, cold, winter
+hat_IceCreamNeo	food, snack, yummy, frozen, cold, winter, ice cream, dessert
+hat_IceCreamStrawberry	food, snack, yummy, frozen, cold, winter, fruit, ice cream, dessert
+hat_sausage	food, snack, yummy, links
+hat_screamghostface	ghostface, horror, movie, slasher, collab
+hat_halospartan	halo, xbox, master chief, collab, master chief helmet, soldier, armor
+hat_ratchet	ratchet and clank, playstation, collab, lombax ears, ratchet & clank, lombax
+hat_w21_gingerbread	winter, christmas, holiday, 2021, festive, gingerbread man, cookie, food
+hat_w21_holly	winter, christmas, holiday, 2021, festive, plant
+hat_w21_krampus	winter, christmas, holiday, 2021, festive, demon, horns, folklore, scary
+hat_w21_log	winter, christmas, holiday, 2021, festive, yule log, cake
+hat_w21_mistletoe	winter, christmas, holiday, 2021, festive, love, plant
+hat_w21_mittens	winter, christmas, holiday, 2021, festive, gloves
+hat_w21_nutcracker	winter, christmas, holiday, 2021, festive, soldier hat, soldier, ballet, toy
+hat_w21_pinecone	winter, christmas, holiday, 2021, festive, pine
+hat_w21_snowflake	winter, christmas, holiday, 2021, festive
+hat_w21_snowman	winter, christmas, holiday, 2021, festive, top hat, snow, frosty, cold
+hat_w21_winterpuff	winter, christmas, holiday, 2021, festive, pom pom hat, beanie, winter hat
+hat_caitlin	arcane, league of legends, netflix, collab, riot, sheriff
+hat_clagger	arcane, league of legends, netflix, collab, eyewear, glasses
+hat_comper	arcane, league of legends, netflix, collab, monster
+hat_enforcer	arcane, league of legends, netflix, collab, armor, police
+hat_heim	arcane, league of legends, netflix, collab, hairstyle, yordle
+hat_jayce	arcane, league of legends, netflix, collab, hairstyle
+hat_jinx	arcane, league of legends, netflix, collab, hairstyle
+hat_vi	arcane, league of legends, netflix, collab, hairstyle
+hat_arrowhead	halloween, spooky, trick or treat, arrow, arrow through head
+hat_axe	halloween, spooky, trick or treat, axe in head, weapon
+hat_bone	halloween, spooky, trick or treat, bones, skeleton
+hat_candycorn	halloween, spooky, trick or treat, candy corn, candy, sweet
+hat_clown_purple	halloween, spooky, trick or treat, clown wig, circus, funny
+hat_fairywings	halloween, spooky, trick or treat, fairy wings, wings, magic
+hat_fishhed	halloween, spooky, trick or treat, fish head, sea, ocean, animal
+hat_frankenbolts	halloween, spooky, trick or treat, frankenstein, monster, bolts
+hat_frankenbride	halloween, spooky, trick or treat, frankenstein, bride
+hat_glowstick	halloween, spooky, trick or treat, glow, neon, rave, party, light
+hat_glowstickCyan	halloween, spooky, trick or treat, glow, neon, rave, party, light
+hat_glowstickOrange	halloween, spooky, trick or treat, glow, neon, rave, party, light
+hat_glowstickPink	halloween, spooky, trick or treat, glow, neon, rave, party, light
+hat_glowstickPurple	halloween, spooky, trick or treat, glow, neon, rave, party, light
+hat_glowstickYellow	halloween, spooky, trick or treat, glow, neon, rave, party, light
+hat_tombstone	halloween, spooky, trick or treat, grave, dead
+hat_mummy	halloween, spooky, trick or treat, mummy wrap, bandages, egypt, monster
+hat_Basketball	ball, sports
+hat_Bowlingball	bowling ball, bowling, ball, sports
+hat_Dodgeball	ball, sports
+hat_Voleyball	volleyball, ball, sports, beach
+hat_Soccer	soccer ball, football, ball, sports
+hat_Deitied	innersloth, innersloth games, temple
+hat_DrillMetal	innersloth, innersloth games, tool, mining
+hat_DrillStone	innersloth, innersloth games, tool, mining
+hat_DrillWood	innersloth, innersloth games, tool, mining
+hat_Janitor	innersloth, innersloth games, janitor cap, cleaner
+hat_Pot	innersloth, innersloth games, digging helmet, armor
+hat_CuppaJoe	henry stickmin, toppat clan, innersloth, coffee cup, coffee
+hat_HardtopHat	henry stickmin, toppat clan, innersloth, hard hat
+hat_Prototype	henry stickmin, toppat clan, innersloth, armor
+hat_Records	henry stickmin, toppat clan, innersloth
+hat_Rupert	henry stickmin, toppat clan, innersloth
+hat_ThomasC	henry stickmin, toppat clan, innersloth, top hat
+hat_ToppatHair	henry stickmin, toppat clan, innersloth, top hat, thief, hairstyle
+hat_WilfordIV	henry stickmin, toppat clan, innersloth, top hat, fancy
+hat_Winston	henry stickmin, toppat clan, innersloth, government
+hat_pk05_Burthat	henry stickmin, toppat clan, innersloth
+hat_pk05_cheesetoppat	henry stickmin, toppat clan, innersloth, cheese, top hat
+hat_pk05_davehat	henry stickmin, toppat clan, innersloth, security cap, guard
+hat_pk05_Ellie	henry stickmin, toppat clan, innersloth, red hair, hair
+hat_pk05_Ellryhat	henry stickmin, toppat clan, innersloth, hair
+hat_pk05_GeoffreyToppat	henry stickmin, toppat clan, innersloth, top hat, big head, thief
+hat_pk05_HenryToppat	henry stickmin, toppat clan, innersloth, top hat, thief
+hat_pk05_EllieToppat	henry stickmin, toppat clan, innersloth, top hat, thief
+hat_pk05_Macbethhat	henry stickmin, toppat clan, innersloth, toppat
+hat_pk05_RHM	henry stickmin, toppat clan, innersloth, top hat, right hand man
+hat_pk05_Svenhat	henry stickmin, toppat clan, innersloth
+hat_mira_bush	mira hq, among us map, bird, map, plant, hiding, camouflage
+hat_mira_case	mira hq, among us map, briefcase, map
+hat_mira_cloud	mira hq, among us map, map, weather
+hat_mira_flower	mira hq, among us map, flowers, plant, nature, map
+hat_mira_flower_red	mira hq, among us map, flowers, plant, nature, map
+hat_mira_gem	mira hq, among us map, crystal, specimen, map, jewel
+hat_mira_leaf	mira hq, among us map, plant, jungle, map
+hat_mira_milk	mira hq, among us map, juice box, map
+hat_pk03_Headphones	mira hq, mira, among us map, music, audio
+hat_GovtHeadset	mira hq, mira, among us map, headphones, audio
+hat_mira_headset_blue	mira hq, among us map, map, headphones, audio
+hat_mira_headset_pink	mira hq, among us map, map, headphones, audio
+hat_mira_headset_yellow	mira hq, among us map, map, headphones, audio
+hat_pk03_Security1	mira hq, mira, among us map, security cap, guard
+hat_AbominalHat	polus, among us map, snow, cold, yeti, abominable snowman
+hat_EarmuffGreen	polus, among us map, snow, cold, earmuffs, winter
+hat_EarmuffsPink	polus, among us map, snow, cold, winter
+hat_EarmuffsYellow	polus, among us map, snow, cold, winter
+hat_EarnmuffBlue	polus, among us map, snow, cold, earmuffs, winter
+hat_RockLava	polus, among us map, snow, cold, stone, volcano, fire, hot
+hat_RockIce	polus, among us map, snow, cold, stone, frozen, winter
+hat_SnowbeanieRed	polus, among us map, snow, cold, beanie, snow hat
+hat_SnowBeaniePurple	polus, among us map, cold, snow hat, white, knit, cozy
+hat_SnowbeanieGreen	polus, among us map, snow, cold, beanie, snow hat
+hat_SnowbeanieOrange	polus, among us map, snow, cold, beanie, snow hat
+hat_WinterHelmet	polus, among us map, snow, cold, military, armor
+hat_pk04_Archae	polus, among us map, snow, cold, archaeologist, explorer hat, indiana jones
+hat_pk04_MinerCap	polus, among us map, snow, cold, miner helmet, headlamp, mining, helmet, cave
+hat_MinerYellow	polus, among us map, snow, cold, miner helmet, headlamp, mining, helmet, cave
+hat_MinerBlack	polus, among us map, snow, cold, miner helmet, headlamp, mining, helmet, cave
+hat_pk04_WinterHat	polus, among us map, snow, winter hat, trapper hat
+hat_WinterYellow	polus, among us map, snow, winter hat
+hat_WinterRed	polus, among us map, snow, winter hat
+hat_WinterGreen	polus, among us map, snow, winter hat
+hat_pkHW01_BatWings	halloween, spooky, 2019, bat wings, flying, animal
+hat_bat_crewcolor	halloween, spooky, 2019, bat wings, wings, animal
+hat_bat_green	halloween, spooky, 2019, bat wings, wings, animal
+hat_bat_ice	halloween, spooky, 2019, bat wings, wings, animal, frozen, cold, winter
+hat_pkHW01_CatEyes	halloween, spooky, 2019, cat ears, black cat, kitty, kitten, animal, pet
+hat_cat_grey	halloween, spooky, 2019, cat ears, kitty, kitten, animal, pet
+hat_cat_orange	halloween, spooky, 2019, cat ears, kitty, kitten, animal, pet
+hat_cat_pink	halloween, spooky, 2019, cat ears, kitty, kitten, animal, pet
+hat_cat_snow	halloween, spooky, 2019, cat ears, winter, cold, white, kitty, kitten, animal, pet
+hat_pkHW01_Horns	halloween, spooky, 2019, devil horns, devil, demon
+hat_devilhorns_yellow	halloween, spooky, 2019, devil horns, horns, golden, shiny, devil, demon
+hat_devilhorns_black	halloween, spooky, 2019, devil horns, horns, devil, demon
+hat_devilhorns_crewcolor	halloween, spooky, 2019, devil horns, horns, devil, demon
+hat_devilhorns_green	halloween, spooky, 2019, devil horns, horns, devil, demon
+hat_devilhorns_murky	halloween, spooky, 2019, devil horns, horns, devil, demon
+hat_devilhorns_white	halloween, spooky, 2019, devil horns, horns, devil, demon
+hat_pkHW01_Machete	halloween, spooky, 2019, machete in head, weapon, knife, horror
+hat_pkHW01_Mohawk	halloween, spooky, 2019, punk, hair, rock
+hat_mohawk_rainbow	halloween, spooky, 2019, punk, hair, rock, colorful
+hat_mohawk_bubblegum	halloween, spooky, 2019, punk, hair, rock
+hat_mohawk_bumblebee	halloween, spooky, 2019, punk, hair, rock
+hat_mohawk_purple_green	halloween, spooky, 2019, punk, hair, rock
+hat_pkHW01_Pirate	halloween, spooky, 2019, pirate hat, sea, ship, ahoy
+hat_pkHW01_PlagueHat	halloween, spooky, 2019, plague doctor hat, plague doctor, mask, beak
+hat_pkHW01_Pumpkin	halloween, spooky, 2019, jack o lantern, orange, fall, autumn
+hat_pkHW01_ScaryBag	halloween, spooky, 2019, paper bag, bag mask
+hat_papermask	halloween, spooky, 2019, paper bag, bag mask
+hat_pkHW01_Witch	halloween, spooky, 2019, witch hat, magic
+hat_witch_white	halloween, spooky, 2019, witch hat, magic
+hat_witch_green	halloween, spooky, 2019, witch hat, magic
+hat_witch_murky	halloween, spooky, 2019, witch hat, magic
+hat_witch_pink	halloween, spooky, 2019, witch hat, magic
+hat_pkHW01_Wolf	halloween, spooky, 2019, werewolf, wolf ears, animal
+hat_wolf_grey	halloween, spooky, 2019, werewolf, wolf ears, animal
+hat_wolf_murky	halloween, spooky, 2019, werewolf, wolf ears, animal
+hat_pk06_Candycanes	christmas, holiday, winter, 2018, festive, candy canes
+hat_w21_candycane_mint	winter, christmas, holiday, 2021, festive, candy canes, candy, sweet, peppermint, striped
+hat_w21_candycane_blue	winter, christmas, holiday, 2021, festive, candy canes, candy, sweet, peppermint, striped
+hat_w21_candycane_bubble	winter, christmas, holiday, 2021, festive, candy canes, candy, sweet, peppermint, striped
+hat_w21_candycane_chocolate	winter, christmas, holiday, 2021, festive, candy canes, candy, sweet, peppermint, striped, dessert
+hat_pk06_ElfHat	christmas, holiday, winter, 2018, festive, elf hat, santa's helper
+hat_w21_elf_swe	winter, christmas, holiday, 2021, festive, elf hat, santa's helper
+hat_w21_elf_pink	winter, christmas, holiday, 2021, festive, elf hat, santa's helper
+hat_pk06_Lights	christmas, holiday, winter, 2018, festive, christmas lights
+hat_w21_lights_white	winter, christmas, 2021, festive, christmas lights
+hat_w21_lights_yellow	winter, christmas, 2021, festive, christmas lights
+hat_pk06_Present	christmas, holiday, winter, 2018, festive
+hat_w21_present_whiteblue	winter, christmas, holiday, 2021, festive
+hat_w21_present_evil	winter, christmas, holiday, 2021, festive
+hat_w21_present_greenyellow	winter, christmas, holiday, 2021, festive, new years, new year's eve, party, celebration
+hat_w21_present_redwhite	winter, christmas, holiday, 2021, festive
+hat_pk06_Reindeer	christmas, holiday, winter, 2018, festive, reindeer antlers, antlers, deer, rudolph
+hat_pk06_Santa	christmas, holiday, winter, 2018, festive, santa hat, santa claus, red
+hat_w21_santa_yellow	winter, christmas, holiday, 2021, festive, santa hat, santa claus, red
+hat_w21_santa_evil	winter, christmas, holiday, 2021, festive, santa hat, santa claus, red
+hat_w21_santa_green	winter, christmas, holiday, 2021, festive, santa hat, santa claus, red
+hat_w21_santa_mint	winter, christmas, holiday, 2021, festive, santa hat, santa claus, red
+hat_w21_santa_pink	winter, christmas, holiday, 2021, festive, santa hat, santa claus, red
+hat_w21_santa_white	winter, christmas, holiday, 2021, festive, santa hat, santa claus, red
+hat_pk06_Snowman	christmas, holiday, winter, 2018, festive, frosty, snow, cold
+hat_w21_snowman_swe	winter, christmas, holiday, 2021, festive, frosty, snow, cold
+hat_w21_snowman_evil	winter, christmas, holiday, 2021, festive, frosty, snow, cold
+hat_w21_snowman_greenred	winter, christmas, holiday, 2021, festive, frosty, snow, cold
+hat_w21_snowman_redgreen	winter, christmas, holiday, 2021, festive, frosty, snow, cold
+hat_pk06_tree	christmas, holiday, winter, 2018, festive, christmas tree, nature
+hat_astronaut	astronaut helmet, space helmet, space, spacesuit, nasa
+hat_Astronaut-Blue	astronaut helmet, space helmet, space, spacesuit, nasa
+hat_Astronaut-Cyan	astronaut helmet, space helmet, space, spacesuit, nasa
+hat_Astronaut-Orange	astronaut helmet, space helmet, space, spacesuit, nasa
+hat_brainslug	alien, slug, parasite, half-life
+hat_headslug_White	alien, slug, parasite, half-life
+hat_headslug_Yellow	alien, slug, parasite, half-life
+hat_headslug_Red	alien, slug, parasite, half-life
+hat_headslug_Purple	alien, slug, parasite, half-life
+hat_bushhat	bush hat, safari hat
+hat_Chocolate	ice cream, dessert, sweet
+hat_chocolateVanillaStrawb	ice cream, dessert, sweet, fruit, food
+hat_chocolateCandy	ice cream, dessert, sweet
+hat_chocolateMatcha	ice cream, dessert, sweet, green tea, japanese
+hat_doubletophat	henry stickmin, toppat clan, innersloth, double top hat, top hat, thief
+hat_flowerpot	flower pot, plant
+hat_goggles	eyewear, glasses
+hat_Goggles_Chrome	eyewear, glasses
+hat_Goggles_Black	eyewear, glasses
+hat_hardhat	hard hat, construction, builder, helmet, safety
+hat_Hardhat_White	hard hat, construction, builder, helmet, safety
+hat_Hardhat_black	hard hat, construction, builder, helmet, safety
+hat_Hardhat_Blue	hard hat, construction, builder, helmet, safety
+hat_Hardhat_Green	hard hat, construction, builder, helmet, safety
+hat_Hardhat_Orange	food, snack, yummy, hard hat, construction, builder, helmet, safety
+hat_Hardhat_Pink	hard hat, construction, builder, helmet, safety
+hat_Hardhat_Purple	hard hat, construction, builder, helmet, safety
+hat_Hardhat_Red	hard hat, construction, builder, helmet, safety
+hat_Heart	love, valentine
+hat_military	military helmet, army, soldier, camo
+hat_MilitaryWinter	polus, among us map, snow, cold, military helmet, army, soldier, camo
+hat_GovtDesert	military helmet
+hat_police	police cap, military, cop, law
+hat_paperhat	paper hat, origami, paper
+hat_Paperhat_Pink	paper hat, origami, paper
+hat_Paperhat_Yellow	paper hat, origami, paper
+hat_Paperhat_Lightblue	paper hat, origami, paper
+hat_Paperhat_Cyan	paper hat, origami, paper
+hat_Paperhat_Blue	paper hat, origami, paper
+hat_Paperhat_Black	paper hat, origami, paper
+hat_partyhat	party hat, party, birthday
+hats_newyears2018	new years, new year's eve, party, celebration, party hat
+hat_pk01_BaseballCap	baseball cap, sports
+hat_baseball_White	baseball cap, cap, sports
+hat_baseball_Yellow	baseball cap, cap, sports
+hat_baseball_Red	baseball cap, cap, sports
+hat_baseball_Purple	baseball cap, cap, sports
+hat_baseball_Pink	baseball cap, cap, sports
+hat_baseball_Orange	food, snack, yummy, baseball cap, cap, sports
+hat_baseball_Lilac	baseball cap, cap, sports
+hat_baseball_LightGreen	baseball cap, cap, sports
+hat_baseball_Lightblue	baseball cap, cap, sports
+hat_baseball_Green	baseball cap, cap, sports
+hat_baseball_Black	baseball cap, cap, sports
+hat_pk02_Crown	king, queen, royal, royalty, gold
+hat_pk02_Eyebrows	henry stickmin, toppat clan, innersloth
+hat_pk02_HaloHat	angel, innocent
+hat_pk02_HeroCap	green cap, link, elf
+hat_Herohood_Yellow	green cap, link, elf, hero
+hat_Herohood_Black	green cap, link, elf, hero
+hat_Herohood_Blue	green cap, link, elf, hero
+hat_Herohood_Pink	green cap, link, elf, hero
+hat_Herohood_Purple	green cap, link, elf, hero
+hat_Herohood_Red	green cap, link, elf, hero
+hat_pk05_Wizardhat	wizard hat
+hat_pk02_PipCap	henry stickmin, toppat clan, innersloth, tiny hat
+hat_pk02_PlungerHat	toilet, bathroom
+hat_Plunger_Blue	toilet, bathroom
+hat_Plunger_Yellow	toilet, bathroom
+hat_pk02_ScubaHat	scuba mask, snorkel, diving, underwater, ocean
+hat_pk02_StickminHat	henry stickmin, toppat clan, innersloth, helmet, motorcycle helmet
+hat_pk02_StrawHat	straw hat, safari, summer, farm
+hat_pk02_TenGallonHat	cowboy hat
+hat_TenGallon_Black	cowboy hat
+hat_TenGallon_White	cowboy hat
+hat_pk02_ThirdEyeHat	third eye
+hat_pk02_ToiletPaperHat	toilet paper, bathroom
+hat_pk02_Toppat	henry stickmin, toppat clan, innersloth, top hat, thief
+hat_pk03_Fedora	mira hq, mira, among us map, detective, noir
+hat_pk03_Goggles	mira hq, mira, among us map, eyewear, glasses
+hat_pk03_StrapHat	mira hq, mira, among us map
+hat_pk03_Traffic	mira hq, mira, among us map, traffic cone, cone, road
+hat_traffic_purple	traffic cone, cone, road
+hat_Traffic_Blue	traffic cone, cone, road
+hat_Traffic_Red	traffic cone, cone, road
+hat_Traffic_Yellow	traffic cone, cone, road
+hat_pk04_Antenna	signal
+hat_Antenna_Black	signal
+hat_pk04_Balloon	party
+hat_pk04_Banana	banana peel, fruit, food
+hat_BananaGreen	banana peel, fruit, food
+hat_BananaPurple	banana peel, fruit, food
+hat_pk04_Bandana	headband
+hat_Bandana_White	headband
+hat_Bandana_Yellow	headband
+hat_Bandana_Red	headband
+hat_Bandana_Pink	headband
+hat_Bandana_Green	headband
+hat_Bandana_Blue	headband
+hat_pk04_Beanie	knit, winter, cozy
+hat_Beanie_Black	knit, winter, cozy
+hat_Beanie_Blue	knit, winter, cozy
+hat_Beanie_Green	knit, winter, cozy
+hat_Beanie_Lightblue	knit, winter, cozy
+hat_Beanie_LightGreen	knit, winter, cozy
+hat_Beanie_LightPurple	knit, winter, cozy
+hat_Beanie_Pink	knit, winter, cozy
+hat_Beanie_Purple	knit, winter, cozy
+hat_Beanie_White	knit, winter, cozy
+hat_Beanie_Yellow	knit, winter, cozy
+hat_pk04_Bear	bear ears, animal
+hat_pk04_BirdNest	bird nest, animal
+hat_pk04_Chef	chef hat, cook, cooking, kitchen, food
+hat_ChefWhiteBlue	chef hat, cook, cooking, kitchen, food
+hat_pk04_DoRag	durag, do-rag, bandana
+hat_Dorag_Yellow	durag, do-rag, bandana
+hat_Dorag_Black	durag, do-rag, bandana
+hat_Dorag_Desert	durag, do-rag, bandana
+hat_Dorag_Jungle	durag, do-rag, bandana
+hat_Dorag_Purple	durag, do-rag, bandana
+hat_Dorag_Sky	durag, do-rag, bandana
+hat_Dorag_Snow	durag, do-rag, bandana, winter, cold, white
+hat_pk04_GeneralHat	general hat, military
+hat_captain	captain hat, sailor, boat
+hat_pk04_HunterCap	hunting cap, deerstalker
+hat_pk04_JungleHat	jungle hat, military
+hat_pk04_MiniCrewmate	mini crewmate, among us
+hat_pk04_Pompadour	pompadour hair, hair, elvis
+hat_pk04_RamHorns	ram horns
+hat_Ramhorn_Black	ram horns, horns
+hat_Ramhorn_Red	ram horns, horns
+hat_Ramhorn_White	ram horns, horns
+hat_pk04_Slippery	wet floor sign, caution sign
+hat_mira_sign_blue	mira hq, among us map, wet floor sign, map
+hat_pk04_Snowman	winter, snow, cold, christmas, frosty
+hat_pk04_Vagabond	hood
+hat_pk05_Cheese	food
+hat_cheeseSwiss	food
+hat_cheeseBleu	food
+hat_cheeseMoldy	food
+hat_pk05_Cherry	fruit, food
+hat_cherryPink	fruit, food
+hat_cherryOrange	fruit, food
+hat_pk05_Egg	fried egg, food, breakfast
+hat_eggYellow	fried egg, food, breakfast
+hat_eggGreen	fried egg, food, breakfast
+hat_pk05_Fedora	noir, detective
+hat_pk05_Flamingo	pool float, bird, pink
+hat_pk05_FlowerPin	flowers, plant, nature
+hat_pk05_Helmet	knight helmet, armor
+hat_pk05_Plant	nature, green
+hat_Ponytail	blonde, hair
+hat_Rubberglove	rubber glove
+hat_russian	fur hat, winter hat, russia
+hat_stethescope	stethoscope, doctor, medical
+hat_Doc_White	stethoscope, doctor
+hat_Doc_black	stethoscope, doctor
+hat_Doc_Orange	food, snack, yummy, stethoscope, doctor
+hat_Doc_Purple	stethoscope, doctor
+hat_Doc_Red	stethoscope, doctor
+hat_tophat	top hat, henry stickmin, toppat clan, innersloth, thief, fancy, gentleman
+hat_towelwizard	towel, shower, wizard
+hat_Unicorn	unicorn horn, horn, magic, rainbow, fantasy
+hat_viking	viking helmet, horns, norse, warrior, royal
+hat_Visor	visor cap, sun visor
+hat_wallcap	henry stickmin, toppat clan, innersloth
+hat_pk04_CCC	henry stickmin, toppat clan, innersloth, helmet, chaos containment
+hat_whitetophat	henry stickmin, toppat clan, innersloth, top hat, thief
+hat_Zipper	crewmate suit, among us, formal
+skin_None	empty, nothing, no skin
+skin_atla_aang	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, robe, cartoon, airbender, air nomad, monk, tattoo, bald
+skin_atla_katara	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, waterbender, water tribe
+skin_atla_sokka	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, water tribe, warrior
+skin_atla_tagah	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, water tribe
+skin_atla_toph	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, earthbender, earth kingdom
+skin_atla_zuko	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, robe, cartoon, firebender, fire nation, prince
+skin_cosmic_rocket	space, outer space, galaxy, sci-fi, spaceship, launch, stars, astronomy
+skin_parasite_Black	showbiz, among us show, animated series, tv, necklace, cartoon
+skin_parasite_Blue	showbiz, among us show, animated series, tv, lab coat, scientist, cartoon
+skin_parasite_Brown	showbiz, among us show, animated series, tv, cartoon, cooking, waiter
+skin_parasite_Cyan	showbiz, among us show, animated series, tv, tie dye, shirt, cartoon
+skin_parasite_Green	showbiz, among us show, animated series, tv, sweatshirt, casual, cartoon
+skin_parasite_Lime	showbiz, among us show, animated series, tv, work gear, cartoon
+skin_parasite_Orange	showbiz, among us show, animated series, tv, food, snack, yummy, cartoon, coat
+skin_parasite_Purple	showbiz, among us show, animated series, tv, cartoon
+skin_parasite_Red	showbiz, among us show, animated series, tv, cartoon
+skin_parasite_White	showbiz, among us show, animated series, tv, polo shirt, cartoon
+skin_parasite_Yellow	showbiz, among us show, animated series, tv, cartoon, cooking, waiter
+skin_hanami_cardigan	cherry blossom, sakura, spring, japan, japanese, floral, flowers, picnic, festival, sweater
+skin_hanami_kimono	cherry blossom, sakura, spring, japan, japanese, traditional, flowers, picnic, festival
+skin_hanami_matsuri	cherry blossom, sakura, spring, japan, japanese, festival, happi coat, drum, flowers, picnic
+skin_phoenix_wright	ace attorney, capcom, lawyer, collab, formal, attorney, objection
+skin_stardew_abigail	stardew valley, farming, collab, farm, concernedape
+skin_stardew_lewis	stardew valley, farming, collab, farm, concernedape, work clothes
+skin_stardew_linus	stardew valley, farming, collab, leaf skirt, farm, concernedape
+skin_stardew_mrqi	stardew valley, farming, collab, formal, farm, concernedape
+skin_stardew_sebastian	stardew valley, farming, collab, sweatshirt, casual, farm, concernedape
+skin_stardew_overalls	stardew valley, farming, collab, farm, concernedape, work clothes
+skin_Genshin_Skin_Paimon	genshin impact, hoyoverse, collab, mihoyo
+skin_racing_fungle	race, car, motorsport, the fungle, among us map, jungle, island, beach, racer, speed, formal, map, mushroom
+skin_racing_skeld	race, car, motorsport, the skeld, among us map, racer, speed, map, spaceship, formal
+skin_racing_mira	race, car, motorsport, racer, speed, formal, mira hq, map, among us map
+skin_racing_polus	race, car, motorsport, among us map, snow, cold, racer, speed, formal, map, planet, lava
+skin_racing_airship	race, car, motorsport, racer, speed, formal, the airship, map, among us map
+skin_racing_jim	race, car, motorsport, racing suit, jumpsuit, racer, team, speed
+skin_bsb2_pompous	bean shop, fancy, suit, aristocrat
+skin_bsb2_powdered	bean shop, ball gown, dress, fancy
+skin_bsb2_scarfYellowGreen	bean shop, winter, cozy
+skin_bsb2_scarfSepia	bean shop, winter, cozy
+skin_kamurocho_cinderella	yakuza, like a dragon, sega, japan, collab, formal, ryu ga gotoku
+skin_kamurocho_akiyama	yakuza, like a dragon, sega, japan, collab, ryu ga gotoku, coat
+skin_kamurocho_tropical	yakuza, like a dragon, sega, japan, collab, hawaiian shirt, floral, ryu ga gotoku, hero
+skin_kamurocho_ichiban	yakuza, like a dragon, sega, japan, collab, formal, ryu ga gotoku, hero
+skin_kamurocho_kazuma	yakuza, like a dragon, sega, japan, collab, formal, ryu ga gotoku, dragon of dojima
+skin_kamurocho_pirate	yakuza, like a dragon, sega, japan, collab, ryu ga gotoku, sea, ship, ahoy
+skin_kamurocho_majima	yakuza, like a dragon, sega, japan, collab, ryu ga gotoku, coat
+skin_kamurocho_saejima	yakuza, like a dragon, sega, japan, collab, ryu ga gotoku, coat
+skin_kamurocho_zhao	yakuza, like a dragon, sega, japan, collab, ryu ga gotoku, coat
+skin_paws_opossum	animal, animals, critter, creature, possum
+skin_paws_parrot	animal, animals, critter, bird, feathers, formal, creature
+skin_paws_raccoon	animal, animals, critter, creature, trash panda
+skin_claws_stripes	animal, animals, critter, tiger stripes, tiger, creature
+skin_paws_foxGrey	animal, animals, critter, creature
+skin_claws_squid	animal, animals, critter, tentacles, creature, octopus, sea, ocean
+skin_claws_dragonRed	animal, animals, critter, mythical, fantasy, creature
+skin_claws_frogSuit	animal, animals, critter, formal, creature, toad, green
+skin_claws_hoofed	animal, animals, critter, hooves, legs, goat, creature
+skin_claws_foxOrange	animal, animals, critter, creature
+skin_Edgeworth	ace attorney, capcom, lawyer, collab, formal, prosecutor
+skin_artagan	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, cape
+skin_Chetney	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, sporty, werewolf, toymaker
+skin_Fearne	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, faun, satyr
+skin_Jester	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, tiefling
+skin_Laudna	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, witch, spooky
+skin_Molly	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, tiefling
+skin_Nott	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, goblin, cape
+skin_Vax	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, rogue
+skin_bb1_rainbowTube	bean shop, pool float, inner tube, summer, colorful
+skin_bb1_fungleDress	the fungle, among us map, jungle, island, beach, bean shop, flowers, map, mushroom
+skin_lny_dragonDancer	lunar new year, chinese new year, zodiac, festival, dragon dance, dragon costume, mythical, fantasy, animal, new year, celebration
+skin_BowKidskin	a hat in time, indie game, indie, collab
+skin_Conductorskin	a hat in time, indie game, indie, collab
+skin_HatKidSkinskin	a hat in time, indie game, indie, collab, hero
+skin_MoustacheKidSkinskin	a hat in time, indie game, indie, collab, robe, facial hair
+skin_CrusaderSkinskin	castle crashers, the behemoth, indie game, indie, collab, knight armor
+skin_HattySkinskin	battleblock theater, the behemoth, indie game, indie, collab, formal
+skin_KingSkinskin	castle crashers, the behemoth, indie game, indie, collab, robe, royal
+skin_BadelineSkinskin	celeste, indie game, indie, collab, coat
+skin_MadelineSkinskin	celeste, indie game, indie, collab, climber
+skin_Theoskin	celeste, indie game, indie, collab
+skin_CadenceSkinskin	crypt of the necrodancer, necrodancer, indie game, indie, collab
+skin_FrederickSkinskin	crypt of the necrodancer, necrodancer, indie game, indie, collab, shopkeeper
+skin_Nocturnaskin	crypt of the necrodancer, necrodancer, indie game, indie, collab, bat wings, flying
+skin_Papyrusskin	undertale, toby fox, indie game, indie, collab, papyrus, armor, halloween, spooky, bones
+skin_Sanskin	undertale, toby fox, indie game, indie, collab, sans, skeleton, sweatshirt, casual
+skin_Undyneskin	undertale, toby fox, indie game, indie, collab, shirt
+skin_GardenerSkin1skin	untitled goose game, goose, indie game, indie, collab
+skin_Wimpskin	untitled goose game, goose, indie game, indie, collab
+skin_Skins14_5skin	the fungle, among us map, jungle, island, beach, explorer, jungle outfit, map, mushroom
+skin_FishingSkinskin	the fungle, fungle, among us map, jungle, island, beach, fishing vest, fisherman
+skin_FishSkinskin	the fungle, fungle, among us map, jungle, island, beach, fish costume, sea, ocean, animal
+skin_InnerTubeSkinskin	the fungle, fungle, among us map, jungle, island, beach, pool float, inner tube, summer
+skin_LifeVestSkinskin	the fungle, fungle, among us map, jungle, island, beach, life vest, life jacket
+skin_PusheenGreyskin	cat, cute, kawaii, collab, kitty
+skin_PusheenMintskin	cat, cute, kawaii, collab, kitty
+skin_PusheenPinkskin	cat, cute, kawaii, collab, kitty
+skin_PusheenPurpleskin	cat, cute, kawaii, collab, kitty
+skin_Pusheenicornskin	pusheen, cat, cute, kawaii, collab, unicorn, rainbow
+skin_Slothskin	innersloth, animal, lazy
+skin_D2Hunter	destiny 2, destiny, bungie, guardian, collab
+skin_D2Osiris	destiny 2, destiny, bungie, guardian, collab, warlock
+skin_D2Saint14	destiny 2, destiny, bungie, guardian, collab, titan
+skin_D2Shaxx	destiny 2, destiny, bungie, guardian, collab, titan, crucible
+skin_D2Titan	destiny 2, destiny, bungie, guardian, collab
+skin_D2Warlock	destiny 2, destiny, bungie, guardian, collab
+skin_greedygrampaskin	christmas, holiday, winter, festive, scrooge, old man, robe
+skin_presentskin	christmas, holiday, winter, festive, gift box
+skin_scarfskin	christmas, holiday, winter, festive, cozy
+skin_uglysweaterskin	christmas, holiday, winter, festive, ugly christmas sweater, knit, cozy, clothes, animal, lazy
+skin_benoit	knives out, glass onion, netflix, detective, collab, suit, movie
+skin_Box1skin	cardboard box
+skin_BubbleWrapskin	bubble wrap
+skin_Burlapskin	sack
+skin_BushSign1skin	plant, hiding, camouflage
+skin_Horse1skin	horse skull, mari lwyd, pony, animal
+skin_Sack1skin	potato sack, bag, potato
+skin_hl_fubuki	hololive, vtuber, anime, collab, fox, white
+skin_hl_gura	hololive, vtuber, anime, collab, shark, blue
+skin_hl_korone	hololive, vtuber, anime, collab, dog
+skin_hl_marine	hololive, vtuber, anime, collab, pirate, captain
+skin_hl_mio	hololive, vtuber, anime, collab, wolf
+skin_hl_moona	hololive, vtuber, anime, collab, moon
+skin_hl_okayu	hololive, vtuber, anime, collab, cat
+skin_hl_pekora	hololive, vtuber, anime, collab, rabbit, bunny
+skin_hl_risu	hololive, vtuber, anime, collab, squirrel
+skin_hl_watson	hololive, vtuber, anime, collab, detective
+skin_Bananaskin	food, snack, yummy, banana costume, banana
+skin_BlueApronskin	food, snack, yummy, apron, store clerk
+skin_ApronGreen	food, snack, yummy, barista, coffee, cooking, waiter
+skin_PinkApronskin	food, snack, yummy, apron, bakery, dessert
+skin_YellowApronskin	food, snack, yummy, apron, bartender
+skin_BlueSuspskin	food, snack, yummy, suspenders
+skin_OrangeSuspskin	food, snack, yummy, suspenders
+skin_PinkSuspskin	food, snack, yummy, suspenders, formal
+skin_YellowSuspskin	food, snack, yummy, suspenders, fruit, sour
+skin_ChefBlackskin	food, snack, yummy, chef coat, cook, cooking, kitchen
+skin_ChefBlue	food, snack, yummy, chef coat, cook, cooking, kitchen
+skin_ChefRed	food, snack, yummy, chef coat, cook, cooking, kitchen
+skin_Hotdogskin	food, snack, yummy, hot dog costume, hot dog
+skin_screamghostface	ghostface, horror, movie, slasher, collab, robe
+skin_halospartan	halo, xbox, master chief, collab, soldier
+skin_ratchet	ratchet and clank, playstation, collab, ratchet & clank, lombax
+skin_w21_deer	winter, christmas, holiday, 2021, festive, reindeer costume, reindeer, antlers, animal
+skin_w21_elf	winter, christmas, holiday, 2021, festive, elf costume, santa's helper
+skin_w21_msclaus	winter, christmas, holiday, 2021, festive, mrs claus, dress, santa
+skin_w21_nutcracker	winter, christmas, holiday, 2021, festive, soldier uniform, soldier, ballet, toy
+skin_w21_santa	winter, christmas, holiday, 2021, festive, santa suit, santa claus, red
+skin_w21_snowmate	winter, christmas, holiday, 2021, festive, snowman costume, snow, snowman, cold
+skin_w21_tree	winter, christmas, holiday, 2021, festive, christmas tree costume, nature
+skin_caitlin	arcane, league of legends, netflix, collab, riot, sheriff
+skin_enforcer	arcane, league of legends, netflix, collab, police
+skin_heim	arcane, league of legends, netflix, collab, formal, yordle
+skin_jayce	arcane, league of legends, netflix, collab, formal
+skin_jinx	arcane, league of legends, netflix, collab
+skin_vi	arcane, league of legends, netflix, collab
+skin_clown	halloween, spooky, trick or treat, clown costume, circus, funny
+skin_fairy	halloween, spooky, trick or treat, wings, wand, magic
+skin_fishmonger	halloween, spooky, trick or treat, fish, apron
+skin_pumpkin	halloween, spooky, trick or treat, pumpkin costume, jack o lantern, orange, fall, autumn
+skin_vampire	halloween, spooky, trick or treat, vampire cape, dracula, fangs, monster
+skin_witch	halloween, spooky, trick or treat, witch robe, magic, witch hat
+skin_mummy	halloween, spooky, trick or treat, mummy wrap, bandages, egypt, monster
+skin_D2Cskin	innersloth, innersloth games, overalls
+skin_Janitorskin	innersloth, innersloth games, janitor uniform
+skin_SportsBlueskin	jersey, blue team
+skin_SportsRedskin	jersey, red team
+skin_Bling	gold chain, gold, chain, rich
+skin_General	henry stickmin, toppat clan, innersloth, general uniform, military
+skin_ToppatSuitFem	henry stickmin, toppat clan, innersloth, top hat, thief, formal
+skin_ToppatVest	henry stickmin, toppat clan, innersloth, top hat, thief
+skin_CCC	henry stickmin, toppat clan, innersloth, armor, suit, among us, chaos containment
+skin_prisoner	prison jumpsuit, stripes, jail, prison
+skin_PrisonerTanskin	prison jumpsuit, stripes, jail, prison
+skin_PrisonerBlue	prison jumpsuit, stripes, jail, prison
+skin_rhm	henry stickmin, toppat clan, innersloth, suit, robot arm, right hand man
+skin_Bushskin	bush, camouflage, hiding
+skin_BusinessFemskin	business skirt, suit, office, work
+skin_BusinessFem-Tanskin	business skirt, suit, office, work
+skin_BusinessFem-Aquaskin	business skirt, suit, office, work
+skin_Hazmat	hazmat suit, toxic, protective suit
+skin_Hazmat-Blackskin	hazmat suit, toxic, protective suit
+skin_Hazmat-Blueskin	hazmat suit, toxic, protective suit
+skin_Hazmat-Greenskin	hazmat suit, toxic, protective suit
+skin_Hazmat-Pinkskin	hazmat suit, toxic, protective suit
+skin_Hazmat-Redskin	hazmat suit, toxic, protective suit
+skin_Hazmat-Whiteskin	hazmat suit, toxic, protective suit
+skin_Security	security uniform, guard
+skin_Tarmac	airport, safety vest, ground crew
+skin_Abominalskin	polus, among us map, snow, cold, yeti, abominable snowman, winter, snowman
+skin_RockLavaskin	polus, among us map, snow, cold, lava, stone
+skin_RockIceskin	polus, among us map, snow, cold, stone, frozen, winter
+skin_Sweaterskin	polus, among us map, snow, cold, knit, winter, clothes
+skin_SweaterPinkskin	polus, among us map, snow, cold, knit, winter, clothes
+skin_SweaterBlueskin	polus, among us map, snow, cold, knit, winter, clothes
+skin_SweaterYellowskin	polus, among us map, snow, cold, knit, winter, clothes
+skin_Archae	polus, among us map, snow, cold, archaeologist, explorer
+skin_Miner	polus, among us map, snow, cold, mining, helmet, cave
+skin_MinerBlackskin	polus, among us map, snow, cold, mining, helmet, cave
+skin_Winter	polus, among us map, snow, cold, winter jacket, parka, coat
+skin_JacketYellowskin	polus, among us map, snow, cold, winter jacket, parka, coat
+skin_JacketGreenskin	polus, among us map, snow, cold, winter jacket, parka, coat
+skin_JacketPurpleskin	polus, among us map, snow, cold, winter jacket, parka, coat
+skin_Astro	astronaut suit, spacesuit, astronaut, space
+skin_Astronaut-Blueskin	astronaut suit, spacesuit, space, nasa
+skin_Astronaut-Cyanskin	astronaut suit, spacesuit, space, nasa
+skin_Astronaut-Orangeskin	astronaut suit, spacesuit, space, nasa
+skin_Capt	pilot uniform, captain, pilot
+skin_Mech	mechanic, overalls, repair, wrench
+skin_MechanicRed	henry stickmin, toppat clan, innersloth, repair, the airship, map, among us map
+skin_Military	military uniform, army, soldier, camo
+skin_MilitaryDesert	military uniform, army, soldier, camo
+skin_MilitarySnowskin	military uniform, winter, cold, white, army, soldier, camo
+skin_Police	police uniform, cop, military, law
+skin_Science	lab coat, scientist, lab
+skin_Scientist-Blueskin	lab coat, medical, science
+skin_Scientist-Darkskin	lab coat, science
+skin_SuitB	black suit, tuxedo, formal
+skin_SuitW	white suit, formal
+skin_Skin_SuitRedskin	red suit, henry stickmin, toppat clan, innersloth, top hat, thief, formal
+skin_Wall	henry stickmin, toppat clan, innersloth, guard uniform
+visor_EmptyVisor	nothing, no visor
+visor_2027nye	new years, new year's eve, party, celebration, glasses
+visor_atla_tagah	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, facial hair, cartoon, water tribe
+visor_atla_zuko	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, firebender, fire nation, prince
+visor_impostorShine	sparkle, imposter, among us, red, sus
+visor_cosmic_alien	space, outer space, galaxy, sci-fi, alien eyes, ufo, extraterrestrial, stars, astronomy
+visor_cosmic_infinity	space, outer space, galaxy, sci-fi, eyes, stars, astronomy
+visor_cosmic_nebula	space, outer space, galaxy, sci-fi, eyes, stars, astronomy
+visor_cosmic_stars	space, outer space, galaxy, sci-fi, starry eyes, dizzy, astronomy
+visor_cosmic_sunglasses	space, outer space, galaxy, sci-fi, sun, stars, astronomy, shades, cool, eyewear
+visor_cosmic_threeEyes	space, outer space, galaxy, sci-fi, three eyes, third eye, stars, astronomy
+visor_parasite_Black	showbiz, among us show, animated series, tv, makeup, cartoon
+visor_parasite_Lime	showbiz, among us show, animated series, tv, wrinkles, cartoon
+visor_hanami_petal	cherry blossom, sakura, spring, japan, japanese, flower petal, flowers, picnic, festival
+visor_stardew_grandpa	stardew valley, farming, collab, facial hair, farm, concernedape
+visor_stardew_lewis	stardew valley, farming, collab, mustache, facial hair, farm, concernedape
+visor_stardew_linus	stardew valley, farming, collab, facial hair, farm, concernedape
+visor_stardew_mrqi	stardew valley, farming, collab, farm, concernedape, sunglasses, cool
+visor_racing_goggles	race, car, motorsport, racing goggles, racer, team, speed, eyewear, glasses
+visor_bsb2_bandage	bean shop, band aid
+visor_bsb2_noteSad	bean shop, sticky note
+visor_bsb2_noteSmile	bean shop, sticky note
+visor_bsb2_heartGlassesRed	bean shop, heart glasses, heart sunglasses, love, valentine, eyewear, spectacles
+visor_bsb2_starGlassesPurple	bean shop, star glasses, star sunglasses, eyewear, spectacles
+visor_kamurocho_eyepatch	yakuza, like a dragon, sega, japan, collab, pirate, ryu ga gotoku
+visor_kamurocho_glasses	yakuza, like a dragon, sega, japan, collab, eyewear, spectacles, ryu ga gotoku
+visor_slothMask	sloth mask, animal, lazy
+visor_paws_sacabambaspis	animal, animals, critter, fish, meme, creature
+visor_paws_parrotBeak	animal, animals, critter, parrot beak, bird, creature
+visor_paws_bone	animal, animals, critter, dog bone, bones, skeleton, spooky, creature
+visor_paws_carrot	animal, animals, critter, vegetable, food, creature
+visor_paws_raccoon	animal, animals, critter, raccoon mask, bandit mask, trash panda, creature
+visor_claws_knife	animal, animals, critter, weapon, stab, creature
+visor_claws_smallMuzzle	animal, animals, critter, dog nose, creature
+visor_claws_whiskers	animal, animals, critter, cat, creature
+visor_claws_bullRing	animal, animals, critter, nose ring, horns, creature
+visor_artagan	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, eyebrows
+visor_chetney	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, werewolf, toymaker
+visor_nott	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, goblin
+visor_happyMouthNote	smile, happy mouth, sticky note
+visor_henry	henry stickmin, toppat clan, innersloth, smug face, smirk
+visor_thatFace	hello
+visor_lny_dragon	lunar new year, chinese new year, zodiac, festival, dragon whiskers, mythical, fantasy, animal, new year, celebration
+visor_lny_pig	lunar new year, chinese new year, zodiac, festival, pig nose, snout, animal, new year, celebration, food
+visor_lny_rat	lunar new year, chinese new year, zodiac, festival, food, new year, celebration, mouse, animal
+visor_lny_snake	lunar new year, chinese new year, zodiac, festival, tongue, animal, new year, celebration
+visor_lny_tiger	lunar new year, chinese new year, zodiac, festival, tiger stripes, new year, celebration, big cat, stripes, animal
+visor_mustachegirl	a hat in time, indie game, indie, collab, villain, moustache, facial hair
+visor_alienHominid	alien hominid, the behemoth, indie game, indie, collab, teeth, space, ufo, extraterrestrial
+visor_hattyHattington	battleblock theater, the behemoth, indie game, indie, collab, crying, sad
+visor_king	castle crashers, the behemoth, indie game, indie, collab, mustache, beard, royal
+visor_theobeard	celeste, indie game, indie, collab, facial hair
+visor_shopkeeper	crypt of the necrodancer, necrodancer, indie game, indie, collab, beard, facial hair
+visor_gardenernose	untitled goose game, goose, indie game, indie, collab, big nose
+visor_goose	untitled goose game, indie game, indie, collab, goose beak, bird, honk
+visor_wimpglasses	untitled goose game, goose, indie game, indie, collab, eyewear, spectacles
+visor_animesunglassesVisor	the fungle, fungle, among us map, jungle, island, beach, anime sunglasses, sunglasses
+visor_heartsunglassesgoldVisor	the fungle, fungle, among us map, jungle, island, beach, heart sunglasses
+visor_mushroomeyesVisor	the fungle, fungle, among us map, jungle, island, beach, mushroom eyes, trippy
+visor_starsunglassesmintVisor	the fungle, fungle, among us map, jungle, island, beach, star sunglasses
+visor_doubleeyepatch	the fungle, fungle, among us map, jungle, island, beach, eyepatches, pirate
+visor_fishhook	the fungle, fungle, among us map, jungle, island, beach, fish hook, hook
+visor_marshmallow	the fungle, fungle, among us map, jungle, island, beach, smores, roasting, camping
+visor_starfish	the fungle, fungle, among us map, jungle, island, beach, sea star
+visor_sunscreenv	the fungle, fungle, among us map, jungle, island, beach, sunscreen, sunblock, zinc
+visor_pusheenGorgeousVisor	cat, cute, kawaii, collab, sparkle eyes, kitty
+visor_pusheenKissyVisor	cat, cute, kawaii, collab, kiss, kissy face, animal
+visor_pusheenKoolKatVisor	cat, cute, kawaii, collab, sunglasses, cool cat, kitty
+visor_pusheenOmNomNomVisor	cat, cute, kawaii, collab, eating, food, kitty
+visor_pusheenSmileVisor	cat, cute, kawaii, collab, kitty
+visor_pusheenYaaaaaayVisor	cat, cute, kawaii, collab, yay, happy, kitty
+visor_shuttershadesBlue	sunglasses, shutter shades, party, cool
+visor_shuttershadesLime	sunglasses, shutter shades, party, cool
+visor_shuttershadesPink	sunglasses, shutter shades, party, cool
+visor_shuttershadesPurple	sunglasses, shutter shades, party, cool
+visor_shuttershadesWhite	sunglasses, shutter shades, party, cool
+visor_shuttershadesYellow	sunglasses, shutter shades, party, cool
+visor_chimkin	chicken
+visor_eliksni	destiny 2, destiny, bungie, guardian, collab, mask, fallen
+visor_erisBandage	destiny 2, destiny, bungie, guardian, collab, blindfold
+visor_savathun	destiny 2, destiny, bungie, guardian, collab, witch queen, hive
+visor_Candycane	christmas, holiday, winter, festive, candy cane, sweet, dessert, peppermint, striped
+visor_IceBeard	christmas, holiday, winter, festive, ice beard, icicles, facial hair, frozen, cold
+visor_Rudolph	christmas, holiday, winter, festive, red nose, reindeer
+visor_anime	anime eye, sparkle eye
+visor_beautyMark	beauty mark, mole
+visor_Plsno	no please, face
+visor_Stealthgoggles	stealth goggles, night vision
+visor_teary	tears, crying, innocent, sad
+visor_tvColorTest	tv test pattern, color bars, television, screen
+visor_wash	dirt, dirty
+visor_vr_Vr-Black	vr headset, virtual reality, headset, tech
+visor_vr_Vr-White	vr headset, virtual reality, headset, tech
+visor_hl_ah	hololive, vtuber, anime, collab, face
+visor_hl_bored	hololive, vtuber, anime, collab, bored face
+visor_hl_hmph	hololive, vtuber, anime, collab, pout, angry face
+visor_hl_marine	hololive, vtuber, anime, collab, pirate, captain
+visor_hl_nothoughts	hololive, vtuber, anime, collab, blank face, empty
+visor_hl_nudge	hololive, vtuber, anime, collab, wink
+visor_hl_smug	hololive, vtuber, anime, collab, smug face
+visor_hl_sweepy	hololive, vtuber, anime, collab, sleepy, tired
+visor_hl_teehee	hololive, vtuber, anime, collab, giggle, tongue out
+visor_hl_wrong	hololive, vtuber, anime, collab, nervous, sweat
+visor_BaconVisor	food, snack, yummy, eggs, breakfast
+visor_BananaVisor	food, snack, yummy, banana peel, fruit
+visor_BubbleBumVisor	food, snack, candy, bubblegum
+visor_CucumberVisor	food, snack, yummy, cucumber slices, spa, vegetable
+visor_IceCreamChocolateVisor	food, snack, yummy, ice cream, melting, dessert, frozen, cold, winter, sweet
+visor_IceCreamMintVisor	food, snack, yummy, ice cream, melting, dessert, frozen, cold, winter
+visor_IceCreamStrawberryVisor	food, snack, yummy, ice cream, melting, dessert, frozen, cold, winter, fruit
+visor_IceCreamUbeVisor	food, snack, yummy, ice cream, melting, dessert, purple yam, frozen, cold, winter
+visor_PizzaVisor	food, snack, yummy, pizza slice
+visor_ToastVisor	food, snack, yummy, toast in mouth, bread, breakfast
+visor_w21_carrot	winter, christmas, holiday, 2021, festive, carrot nose, snowman, vegetable, food
+visor_w21_nutstache	winter, christmas, holiday, 2021, festive, nutcracker mustache, mustache, moustache, facial hair
+visor_w21_santabeard	winter, christmas, holiday, 2021, festive, santa beard, white beard, facial hair
+visor_w21_nye	winter, christmas, holiday, festive, new years, new year's eve, party, celebration, new years glasses
+visor_heim	arcane, league of legends, netflix, collab, mustache, facial hair, yordle
+visor_jinx	arcane, league of legends, netflix, collab, eyewear, glasses
+visor_clownnose	halloween, spooky, trick or treat, clown nose, red nose
+visor_eyeball	halloween, spooky, trick or treat
+visor_masque_blue	halloween, spooky, trick or treat, masquerade mask, masquerade, mask, fancy
+visor_masque_white	halloween, spooky, trick or treat, masquerade mask, masquerade, mask, fancy
+visor_masque_red	halloween, spooky, trick or treat, masquerade mask, masquerade, mask, fancy
+visor_masque_green	halloween, spooky, trick or treat, masquerade mask, masquerade, mask, fancy
+visor_mummy	halloween, spooky, trick or treat, mummy wrap, bandages, egypt, monster
+visor_D2CGoggles	innersloth, innersloth games, goggles, digging
+visor_is_beard	innersloth, innersloth games, facial hair
+visor_JanitorStache	innersloth, innersloth games, mustache, ghost, facial hair, cleaner
+visor_Mouth	worm
+visor_shopglasses	glasses
+visor_BillyG	henry stickmin, toppat clan, innersloth, mustache, glasses
+visor_Krieghaus	henry stickmin, toppat clan, innersloth, mustache
+visor_Reginald	henry stickmin, toppat clan, innersloth, mustache, moustache, facial hair
+visor_WinstonStache	henry stickmin, toppat clan, innersloth, mustache, moustache, facial hair, government
+visor_pk01_MonoclesVisor	monocle, fancy, gentleman
+visor_pk01_RHMVisor	henry stickmin, toppat clan, innersloth, mustache, moustache, facial hair
+visor_Galeforce	henry stickmin, toppat clan, innersloth, mustache, general, cat, animal
+visor_mira_card_blue	mira hq, among us map, keycard, id card, pass card, map
+visor_mira_card_red	mira hq, among us map, keycard, id card, map
+visor_mira_glasses	mira hq, among us map, map, eyewear
+visor_pk01_HazmatVisor	gas mask, respirator, toxic, protective suit
+visor_mira_mask_red	mira hq, among us map, face mask, gas mask, map
+visor_mira_mask_white	mira hq, among us map, face mask, map
+visor_mira_mask_purple	mira hq, among us map, face mask, map
+visor_mira_mask_green	mira hq, among us map, face mask, map
+visor_mira_mask_blue	mira hq, among us map, face mask, map
+visor_mira_mask_black	mira hq, among us map, face mask, map
+visor_pk01_Security1Visor	sunglasses, guard, cool
+visor_Lava	polus, among us map, snow, cold, melting helmet, volcano, fire, hot
+visor_polus_ice	among us map, snow, cold, icicles, frozen, crying, sad, winter, map, planet, lava
+visor_SkiGoggleBlack	polus, among us map, snow, cold, ski goggles
+visor_SKiGogglesOrange	polus, among us map, snow, cold, ski goggles, eyewear, glasses
+visor_SkiGogglesWhite	polus, among us map, snow, cold, ski goggles, eyewear, glasses
+visor_pk01_FredVisor	hockey mask, goalie mask
+visor_pk01_PaperMaskVisor	face mask, surgical mask
+visor_pk01_PlagueVisor	plague doctor mask, beak, plague doctor, halloween, mask, spooky
+hat_geoff	henry stickmin, toppat clan, innersloth
+visor_Blush	cheeks, cute, shy
+visor_Bomba	cheeks, puffed
+visor_Carrot	carrot nose, happy, vegetable, food
+visor_Crack	cracked visor
+visor_Dirty	dirt, wash me
+visor_Dotdot	dots, ellipsis
+visor_EyepatchL	left, pirate
+visor_EyepatchR	right, pirate
+visor_LolliRed	candy, sweet
+visor_LolliBlue	candy, sweet
+visor_LolliOrange	candy, sweet
+visor_LolliBrown	candy, sweet
+visor_lollipopLemon	fruit, sour, candy, sweet, food
+visor_lollipopLime	candy, sweet
+visor_lollipopCrew	candy, sweet
+visor_PiercingL	eyebrow piercing
+visor_PiercingR	eyebrow piercing
+visor_pk01_AngeryVisor	angry, mad face
+visor_pk01_DumStickerVisor	sticky note
+visor_Stickynote_Purple	sticky note, dum
+visor_Stickynote_Cyan	sticky note, dum
+visor_Stickynote_Green	sticky note, dum
+visor_Stickynote_Orange	food, snack, yummy, sticky note, dum
+visor_Stickynote_Pink	sticky note, dum
+visor_SciGoggles	safety goggles, science, eyewear, glasses
+visor_SmallGlasses	small glasses, tiny glasses, eyewear, spectacles
+visor_SmallGlassesBlue	small glasses, eyewear, spectacles
+visor_SmallGlassesRed	small glasses, eyewear, spectacles
+visor_Straw	hay, farmer, straw hat, summer, farm
+pet_EmptyPet	nothing, no pet
+pet_atla_appa	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, flying bison, bison, flying, fluffy, animal, cartoon
+pet_atla_momo	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, lemur, flying lemur, animal, cartoon
+pet_cosmic_cat	outer space, galaxy, sci-fi, alien cat, ufo, extraterrestrial, stars, astronomy, kitty, kitten, animal
+pet_parasite_Stressball	showbiz, among us show, animated series, tv, stress ball, cartoon
+pet_stardew_junimo	stardew valley, farming, collab, forest spirit, cute, farm, concernedape
+pet_stardew_krobus	stardew valley, farming, collab, shadow, monster, farm, concernedape
+pet_racing_beanCar	race, motorsport, race car, racer, team, speed
+pet_kamurocho_nancy	yakuza, like a dragon, sega, japan, collab, cat, ryu ga gotoku
+pet_kamurocho_car	yakuza, like a dragon, sega, japan, collab, toy car, race car, ryu ga gotoku
+pet_claws_spaceCat	animal, animals, critter, creature, kitty, kitten
+pet_Pate	innersloth, sloth, cat
+pet_Mister	innersloth, sloth, cat
+pet_lny_dragon	lunar new year, chinese new year, zodiac, festival, the skeld, map, among us map, spaceship, mythical, fantasy, animal, new year, celebration
+pet_Crow	bird, animal
+pet_Rammy	ram, sheep
+pet_Strawb	celeste, indie game, indie, collab, wings, fruit, food
+pet_DancingSkeletonPet	crypt of the necrodancer, necrodancer, indie game, indie, collab, bones, spooky, halloween
+pet_napstamate	undertale, toby fox, indie game, indie, collab, ghost, napstablook
+pet_GoosePet	untitled goose game, indie game, indie, collab, bird, honk
+pet_Creb	innersloth, sloth, crab
+pet_Pip	innersloth, sloth, tiny crewmate
+pet_Pusheen	cat, cute, kawaii, collab, kitty
+pet_Stormy	pusheen, cat, cute, kawaii, collab, unicorn
+pet_D2GhostPet	destiny 2, destiny, bungie, guardian, collab, robot, halloween, spooky, boo
+pet_D2PoukaPet	destiny 2, destiny, bungie, guardian, collab, fish
+pet_D2WormPet	destiny 2, destiny, bungie, guardian, collab
+pet_coaltonpet	christmas, holiday, winter, festive, coal, lump of coal
+pet_HolidayHamPet	food, snack, yummy, christmas, winter, festive, hamster, pig
+pet_nuggetPet	food, snack, yummy, chicken nugget
+pet_YuleGoatPet	christmas, holiday, winter, festive, straw goat, yule goat, animal
+pet_BredPet	food, snack, yummy, bread
+pet_HamPet	food, snack, yummy, pig
+pet_GuiltySpark	halo, xbox, master chief, collab, robot, orb, monitor
+pet_clank	ratchet and clank, playstation, collab, ratchet & clank, robot
+pet_poro	arcane, league of legends, netflix, collab, fluffy, animal
+pet_Cube	innersloth, innersloth games, deity, deities
+pet_Charles	henry stickmin, toppat clan, innersloth, helicopter, pilot
+pet_Charles_Red	henry stickmin, toppat clan, innersloth, helicopter, top hat, thief, pilot
+pet_Bush	plant, hiding, camouflage
+pet_Lava	polus, among us map, snow, cold, magma, rock, volcano, fire, hot
+pet_Snow	polus, among us map, cold, snowman, winter, white
+pet_Alien	slug, parasite, half-life, space, ufo, extraterrestrial
+pet_UFO	flying saucer, alien, space
+pet_Bedcrab	crab, bed
+pet_Squig	squid
+pet_Crewmate	mini crewmate, among us
+pet_ChewiePet	dog
+pet_Robot	machine, tech
+pet_Doggy	dog, puppy, animal
+pet_frankendog	halloween, spooky, trick or treat, dog, frankenstein
+pet_Hamster	rodent, animal
+pet_Stickmin	henry stickmin, toppat clan, innersloth, henry
+pet_Ellie	henry stickmin, toppat clan, innersloth, ellie rose
+pet_test	bug, error
+nameplate_NoPlate	empty, nothing, no nameplate
+nameplate_atla_air	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, air nomads, cartoon, element, bending
+nameplate_atla_earth	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, earth kingdom, cartoon, element, bending
+nameplate_atla_fire	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, fire nation, cartoon, element, bending
+nameplate_atla_water	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, water tribe, cartoon, element, bending
+nameplate_cosmic_launch	space, outer space, galaxy, sci-fi, rocket launch, rocket, stars, astronomy
+nameplate_cosmic_nebula	space, outer space, galaxy, sci-fi, stars, astronomy
+nameplate_cosmic_rings	space, outer space, galaxy, sci-fi, planet rings, saturn, planet, stars, astronomy
+nameplate_parasite_Impostor	showbiz, among us show, animated series, tv, scary, cartoon, imposter, among us, red, sus
+nameplate_hanami_viewing	cherry blossom, sakura, japan, japanese, picnic, flowers, festival
+nameplate_hanami_furoshiki	cherry blossom, sakura, spring, japan, japanese, cloth, flowers, festival
+nameplate_stardew_jellies	stardew valley, farming, collab, jellyfish, farm, concernedape
+nameplate_stardew_night	stardew valley, farming, collab, farm, concernedape
+nameplate_stardew_title	stardew valley, farming, collab, title screen, logo, farm, concernedape
+nameplate_paimonstars	genshin impact, hoyoverse, collab, stars, paimon
+nameplate_racing_beanCar	race, motorsport, race car, racer, team, speed
+nameplate_bsb2_error	bean shop, glitch
+nameplate_bsb2_frame	bean shop, picture frame
+nameplate_bsb2_breach	bean shop, hole
+nameplate_bsb2_notes	bean shop, sticky notes
+nameplate_kamurocho_hero	yakuza, like a dragon, sega, japan, collab, city, ryu ga gotoku
+nameplate_kamurocho_dragon	yakuza, like a dragon, sega, japan, collab, tattoo, mythical, fantasy, animal, ryu ga gotoku
+nameplate_kamurocho_welcome	yakuza, like a dragon, sega, japan, collab, city, neon, ryu ga gotoku
+nameplate_kamurocho_shimano	yakuza, like a dragon, sega, japan, collab, mad dog, snake, ryu ga gotoku, puppy, animal
+nameplate_kamurocho_neon	yakuza, like a dragon, sega, japan, collab, city, ryu ga gotoku
+nameplate_kamurocho_nights	yakuza, like a dragon, sega, japan, collab, night, city, ryu ga gotoku
+nameplate_paws_fur	animal, animals, critter, creature
+nameplate_paws_jaguar	animal, animals, critter, jaguar print, leopard print, spots, creature, big cat
+nameplate_paws_feathers	animal, animals, critter, bird, creature
+nameplate_claws_spaceCat	animal, animals, critter, creature, kitty, kitten, pet
+nameplate_paws_scales	animal, animals, critter, reptile, creature
+nameplate_claws_spaceDog	animal, animals, critter, creature, puppy
+nameplate_claws_tigerPrint	animal, animals, critter, tiger print, stripes, creature, big cat
+nameplate_claws_lilypad	animal, animals, critter, lily pad, pond, frog, creature
+nameplate_cupcake	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, dessert
+nameplate_eyes	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab
+nameplate_moons	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, night, stars, moon
+nameplate_tea	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, teapot, drink
+nameplate_horseHeaven	clouds, pony, animal
+nameplate_horsemateField	horse
+nameplate_bb1_disco	bean shop, dance
+nameplate_bb1_hackerman	bean shop, hacker, computer, matrix, code
+nameplate_bb1_ram	bean shop, computer memory
+nameplate_bb1_rave	bean shop, party, neon
+nameplate_bb1_zen	bean shop, calm, meditation
+nameplate_lny_boar	lunar new year, chinese new year, zodiac, festival, pig, animal, new year, celebration
+nameplate_lny_cat	lunar new year, chinese new year, zodiac, festival, new year, celebration, kitty, kitten, animal, pet
+nameplate_lny_dog	lunar new year, chinese new year, zodiac, festival, new year, celebration, puppy, animal
+nameplate_lny_dragon	lunar new year, chinese new year, zodiac, festival, mythical, fantasy, animal, new year, celebration
+nameplate_lny_goat	lunar new year, chinese new year, zodiac, festival, animal, new year, celebration
+nameplate_lny_horse	lunar new year, chinese new year, zodiac, festival, pony, animal, new year, celebration
+nameplate_lny_monkey	lunar new year, chinese new year, zodiac, festival, animal, new year, celebration
+nameplate_lny_ox	lunar new year, chinese new year, zodiac, festival, new year, celebration, bull, animal
+nameplate_lny_rabbit	lunar new year, chinese new year, zodiac, festival, new year, celebration, bunny, animal
+nameplate_lny_rat	lunar new year, chinese new year, zodiac, festival, new year, celebration, mouse, animal
+nameplate_lny_rooster	lunar new year, chinese new year, zodiac, festival, new year, celebration, chicken, bird, animal
+nameplate_lny_snake	lunar new year, chinese new year, zodiac, festival, animal, new year, celebration
+nameplate_lny_tiger	lunar new year, chinese new year, zodiac, festival, new year, celebration, big cat, stripes, animal
+nameplate_lny_beanDragon	lunar new year, chinese new year, zodiac, festival, mythical, fantasy, animal, new year, celebration
+nameplate_lny_clouds	lunar new year, chinese new year, zodiac, festival, gold, new year, celebration
+nameplate_lny_incense	lunar new year, chinese new year, zodiac, festival, new year, celebration
+nameplate_lny_lanterns	lunar new year, chinese new year, zodiac, festival, new year, celebration, christmas lights
+nameplate_lny_redPackets	lunar new year, chinese new year, zodiac, festival, red envelopes, money, red packets, new year, celebration
+nameplate_lny_goldCrewmate	lunar new year, chinese new year, zodiac, festival, fortune, among us, golden, shiny, new year, celebration
+nameplate_lny_goldImpostor	lunar new year, chinese new year, zodiac, festival, golden, shiny, imposter, among us, red, sus, new year, celebration
+nameplate_hourglass	a hat in time, indie game, indie, collab
+nameplate_shadows	a hat in time, indie game, indie, collab
+nameplate_battlefield	castle crashers, the behemoth, indie game, indie, collab, battle
+nameplate_hominid	alien hominid, the behemoth, indie game, indie, collab, alien
+nameplate_Celeste	indie game, indie, collab, mountain
+nameplate_flyingStrawberry	celeste, indie game, indie, collab, wings, fruit, food
+nameplate_dungeonFloor	crypt of the necrodancer, necrodancer, indie game, indie, collab, disco floor
+nameplate_torch	crypt of the necrodancer, necrodancer, indie game, indie, collab, fire
+nameplate_fight	undertale, toby fox, indie game, indie, collab, battle
+nameplate_flowers	undertale, toby fox, indie game, indie, collab, plant, nature, floral
+nameplate_honk	untitled goose game, goose, indie game, indie, collab
+nameplate_knife	untitled goose game, goose, indie game, indie, collab, meme, weapon, stab
+nameplate_binocularsNameplate	the fungle, among us map, jungle, island, beach, map, mushroom
+nameplate_DeadSunsetNameplate	the fungle, fungle, among us map, jungle, island, beach
+nameplate_cliffs	the fungle, fungle, among us map, jungle, island, beach, rocks
+nameplate_grill	the fungle, fungle, among us map, jungle, island, beach, bbq, barbecue
+nameplate_plant	the fungle, fungle, among us map, jungle, island, beach, plants, nature, green
+nameplate_sandcastle	the fungle, fungle, among us map, jungle, island, beach, sand castle, summer
+nameplate_zipline	the fungle, fungle, among us map, jungle, island, beach
+nameplate_pusheen_01	cat, cute, kawaii, collab, colorful, kitty
+nameplate_pusheen_02	cat, cute, kawaii, collab, strawberries, kitty, fruit, food
+nameplate_pusheen_03	cat, cute, kawaii, collab, kitty, dessert
+nameplate_pusheen_04	cat, cute, kawaii, collab, snacks, kitty
+nameplate_flagAro	lgbt, lgbtq, pride month, rainbow
+nameplate_flagMlm	lgbt, lgbtq, pride month, rainbow
+nameplate_hunter	destiny 2, destiny, bungie, guardian, collab, lgbt, lgbtq, flag, rainbow
+nameplate_lightfall	destiny 2, destiny, bungie, guardian, collab
+nameplate_titan	destiny 2, destiny, bungie, guardian, collab, lgbt, lgbtq, flag, rainbow
+nameplate_warlock	destiny 2, destiny, bungie, guardian, collab, lgbt, lgbtq, flag, rainbow
+nameplate_candyCanePlate	holiday, winter, festive, candy cane, stripes, sweet, dessert
+nameplate_SnowmiesPlate	christmas, holiday, winter, festive, snowmen, snowman
+nameplate_winterForestPlate	christmas, holiday, festive, pine trees, cold, snow
+nameplate_WrappingPaperPlate	christmas, holiday, winter, festive, wrapping paper, gift
+nameplate_ballPit	ball pit, play
+nameplate_cafeteria	lunch
+nameplate_deadbodyfound	dead body, report
+nameplate_ejected	space, vote
+nameplate_flagAce	lgbt, lgbtq, pride month, rainbow
+nameplate_flagAgend	lgbt, lgbtq, pride month, rainbow
+nameplate_flagBi	lgbt, lgbtq, pride month, rainbow
+nameplate_flagGendF	lgbt, lgbtq, pride month, rainbow
+nameplate_flagGendQ	lgbt, lgbtq, pride month, rainbow
+nameplate_flagLesbian	lgbt, lgbtq, pride month, rainbow
+nameplate_flagNonbinary	lgbt, lgbtq, pride month, rainbow
+nameplate_flagPan	lgbt, lgbtq, pride month, rainbow
+nameplate_flagPride	lgbt, lgbtq, pride month, rainbow
+nameplate_flagRainbow	lgbt, lgbtq, pride month, colorful
+nameplate_flagTrans	lgbt, lgbtq, pride month, rainbow
+nameplate_flashlight	dark
+nameplate_impostor	imposter, among us, red, sus
+nameplate_polus	among us map, snow, cold, map, planet, lava
+nameplate_reactor	meltdown, sabotage
+nameplate_ripple	water
+nameplate_seeker	hide and seek
+nameplate_shhh	quiet, impostor
+nameplate_BlimeyPlate	british
+nameplate_BreadPlate	food, snack, yummy, bakery
+nameplate_EggPlate	food, snack, yummy, breakfast
+nameplate_PizzaPlate	food, snack, yummy
+nameplate_PlatePlate	food, snack, yummy, dish
+nameplate_Croissant	food, snack, yummy, bread, french
+nameplate_Lemon	food, snack, yummy, fruit, sour
+nameplate_Orange	food, snack, yummy, fruit
+nameplate_w21_fireplace	winter, christmas, holiday, 2021, festive, stockings
+nameplate_w21_snow	winter, christmas, holiday, 2021, festive, cold, white
+nameplate_w21_tree	winter, christmas, holiday, 2021, festive, christmas tree, nature, space
+nameplate_hw_candy	halloween, spooky, trick or treat, sweet, dessert
+nameplate_hw_pumpkin	halloween, spooky, trick or treat, jack o lantern, orange, fall, autumn
+nameplate_hw_woods	halloween, trick or treat, forest
+nameplate_is_dig	innersloth, innersloth games, digging, dig 2 china
+nameplate_is_game	innersloth, innersloth games, team
+nameplate_is_ghost	innersloth, innersloth games, halloween, spooky, boo
+nameplate_is_green	innersloth, innersloth games, grass
+nameplate_is_sand	innersloth, innersloth games
+nameplate_is_trees	innersloth, innersloth games, forest
+nameplate_is_yard	innersloth, innersloth games, dig site
+nameplate_airship_CCC	henry stickmin, toppat clan, innersloth, chaos containment, the airship, map, among us map
+nameplate_airship_Diamond	henry stickmin, toppat clan, innersloth, the airship, map, among us map, gem, jewel
+nameplate_airship_Emerald	henry stickmin, toppat clan, innersloth, the airship, map, among us map, gem, green
+nameplate_airship_Gems	henry stickmin, toppat clan, innersloth, the airship, map, among us map
+nameplate_airship_government	henry stickmin, toppat clan, innersloth, the airship, map, among us map
+nameplate_Airship_Hull	metal, the airship, map, among us map
+nameplate_airship_Ruby	henry stickmin, toppat clan, innersloth, the airship, map, among us map, gem, red
+nameplate_airship_Sky	henry stickmin, toppat clan, innersloth, above the clouds, the airship, map, among us map
+nameplate_airship_Toppat	henry stickmin, toppat clan, innersloth, top hat, thief, the airship, map, among us map
+nameplate_Mira_Cafeteria	mira hq, among us map, map, food
+nameplate_Mira_Glass	mira hq, among us map, clouds, map
+nameplate_Mira_Tiles	mira hq, among us map, honeycomb, map
+nameplate_Mira_Vines	mira hq, among us map, plant, jungle, map
+nameplate_Mira_Wood	mira hq, among us map, map
+nameplate_Polus_Colors	among us map, snow, cold, map, planet, lava
+nameplate_Polus_DVD	among us map, snow, cold, map, planet, lava
+nameplate_Polus_Ground	among us map, snow, cold, map, lava
+nameplate_Polus_Lava	among us map, snow, cold, volcano, fire, hot, map, planet
+nameplate_Polus_Planet	among us map, snow, cold, map, lava
+nameplate_Polus_Snow	among us map, cold, winter, white, map, planet, lava
+nameplate_Polus_SpecimenBlue	among us map, snow, cold, map, planet, lava
+nameplate_Polus_SpecimenGreen	among us map, snow, cold, map, planet, lava
+nameplate_Polus_SpecimenPurple	among us map, snow, cold, map, planet, lava
+nameplate_Polus-Skyline	among us map, snow, cold, map, planet, lava
+nameplate_Polus-Snowmates	among us map, snow, cold, snowmen, map, planet, lava
+pods/empty	cube, pod, unlock
+cube_airship	the airship, map, among us map, pod, unlock
+airship	the airship, map, among us map, cube, pod, unlock
+cube_arcane	league of legends, netflix, collab, pod, unlock
+arcane	league of legends, netflix, collab, cube, pod, unlock
+cube_claws	animal, animals, critter, creature, pod, unlock
+claws	animal, animals, critter, creature, cube, pod, unlock
+cube_cosmic	space, outer space, galaxy, sci-fi, stars, astronomy, pod, unlock
+cosmic	space, outer space, galaxy, sci-fi, stars, astronomy, cube, pod, unlock
+cube_critrole	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, pod, unlock
+critrole	critical role, mighty nein, vox machina, d&d, dnd, dungeons and dragons, fantasy, collab, cube, pod, unlock
+cube_destiny2_2023_free	destiny 2, bungie, collab, pod, unlock
+destiny2_2023_free	destiny 2, bungie, collab, cube, pod, unlock
+cube_food_free	yummy, pod, unlock
+food_free	cube, pod, unlock
+cube_food_paid	snack, yummy, pod, unlock
+food_paid	cube, pod, unlock
+cube_fungle	the fungle, among us map, jungle, island, beach, map, mushroom, pod, unlock
+fungle	the fungle, among us map, jungle, island, beach, map, mushroom, cube, pod, unlock
+cube_hw21_free	winter, christmas, holiday, 2021, festive, halloween, spooky, trick or treat, pod, unlock
+hw21_free	winter, christmas, holiday, 2021, festive, halloween, spooky, trick or treat, cube, pod, unlock
+cube_hw21_paid	winter, christmas, holiday, 2021, festive, halloween, spooky, trick or treat, pod, unlock
+hw21_paid	winter, christmas, holiday, 2021, festive, halloween, spooky, trick or treat, cube, pod, unlock
+cube_hanami	cherry blossom, sakura, spring, japan, japanese, flowers, picnic, festival, pod, unlock
+hanami	cherry blossom, sakura, spring, japan, japanese, flowers, picnic, festival, cube, pod, unlock
+cube_hololive_1	vtuber, anime, collab, pod, unlock
+hololive_1	vtuber, anime, collab, cube, pod, unlock
+cube_innersloth	innersloth games, developer, pod, unlock
+innersloth	innersloth games, developer, cube, pod, unlock
+cube_indie	pod, unlock
+indie	cube, pod, unlock
+cube_kamurocho_2025	yakuza, like a dragon, sega, japan, collab, ryu ga gotoku, pod, unlock
+kamurocho_2025	yakuza, like a dragon, sega, ryu ga gotoku, japan, collab, cube, pod, unlock
+cube_lny24	lunar new year, chinese new year, zodiac, festival, new year, celebration, pod, unlock
+lny24	lunar new year, chinese new year, zodiac, festival, new year, celebration, cube, pod, unlock
+cube_mira	mira hq, among us map, map, pod, unlock
+mira	mira hq, among us map, map, cube, pod, unlock
+cube_paws	animal, animals, critter, creature, pod, unlock
+paws	animal, animals, critter, creature, cube, pod, unlock
+cube_polus	among us map, snow, cold, map, planet, lava, pod, unlock
+polus	among us map, snow, cold, map, planet, lava, cube, pod, unlock
+cube_parasite	among us show, animated series, tv, cartoon, pod, unlock
+parasite	among us show, animated series, tv, cartoon, cube, pod, unlock
+cube_pusheen_2023	cat, cute, kawaii, collab, kitty, pod, unlock
+pusheen_2023	cat, cute, kawaii, collab, kitty, cube, pod, unlock
+cube_racing	race, car, motorsport, racer, team, speed, pod, unlock
+racing	race, car, motorsport, racer, team, speed, cube, pod, unlock
+cube_stardew	stardew valley, farming, farm, concernedape, collab, pod, unlock
+stardew	stardew valley, farming, farm, concernedape, collab, cube, pod, unlock
+cube_w21_free	winter, christmas, holiday, 2021, festive, pod, unlock
+w21_free	winter, christmas, holiday, 2021, festive, cube, pod, unlock
+cube_w21_paid	winter, christmas, holiday, 2021, festive, pod, unlock
+w21_paid	winter, christmas, holiday, 2021, festive, cube, pod, unlock
+cube_winter2022_free	christmas, holiday, festive, cold, snow, pod, unlock
+winter2022_free	christmas, holiday, festive, cold, snow, pod, unlock
+cube_atla	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, pod, unlock
+atla	avatar, the last airbender, avatar the last airbender, nickelodeon, collab, cartoon, cube, pod, unlock

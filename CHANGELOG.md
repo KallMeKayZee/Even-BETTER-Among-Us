@@ -10,6 +10,20 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.18.6] - 2026-12-14
+
+### Fixed
+
+- **Auto Farm settings no longer leak into your own games.** In `1.18.5` the farm stayed armed in every private lobby you host, so whatever the last farm run left on carried into normal games with the farm off: the start countdown was cut to 1 second, the round was held open and never ended (not even for a reactor meltdown), the end screen was clicked through, vote kicks were blocked, role effects and the join sound were hidden, and PlayStation mode stayed on. Now every farm feature only works while the Auto Farm is actually in use: a routine is running, or you armed the farm yourself. With the farm off, lobbies behave like normal Among Us: the countdown is the normal 5 seconds and games end the normal way. Your farm settings and presets are kept and come back the next time you run the farm.
+
+### Added
+
+- **Search bar in the cosmetics screen.** Hats, Skins, Visors, Pets, Nameplates and Cosmicubes have a search box at the top right, level with the tab's title, in the same place on every tab. Results show as you type: the items that match move up to the first places of the grid, with a count like "6 of 420" beside the box (or "No matches"). `Esc` clears it, the search stays when you switch tabs, and it starts empty each time the screen opens.
+- **Every cosmetic has search tags.** All 1,281 hats, skins, visors, pets, nameplates and cosmicubes can be found by their name, what they are ("santa hat", "cat ears", "hard hat"), where they come from (the collab or game, such as Avatar, Destiny 2, Undertale, Henry Stickmin or hololive; the event, such as Halloween 2019 or Christmas 2021; the map; the bundle; the cosmicube they unlock from), what they look like (colours, animals, food, horns ...) and how they are bought (free, beans, stars). A cosmicube is also found by the items inside it, so "krampus" finds the cube that gives it.
+- **Smart matching.** Words can match inside longer words ("bender" finds airbender), whole phrases match ("last airbender", "like a dragon"), words that mean the same are understood ("xmas", "gray", "imposter", "atla", "shades"), and if nothing matches, a search with one wrong letter still finds it ("avtar", "pumpkn"). Your own extra tags can go in `Better_Data\cosmetic-tags.tsv`; they are read again when the file changes.
+- **By Seanneverleft shimmers too.** The credit on the main menu now moves through the same green gradient as the EvenBAU version, lighter and underlined under the mouse. Clicking it still opens the Discord server.
+- **Solo games last 30 seconds.** With the Auto Farm off, a game you start alone in your own private lobby would end the moment it begins. It is now kept going for 30 seconds and then ends the normal way, so you always reach the end screen and get its XP. Nothing else is changed in that game.
+
 ## [1.18.5] - 2026-12-13
 
 ### Changed
@@ -433,7 +447,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.18.5...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.18.6...HEAD
+[1.18.6]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.6
 [1.18.5]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.5
 [1.17.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.17.1
 [1.17.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.17.0

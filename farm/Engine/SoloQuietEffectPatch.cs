@@ -27,7 +27,7 @@ internal static class SoloQuietEffectPatch
 			{
 				return;
 			}
-			if (FarmConfig.MuteJoinSound.Value)
+			if (FarmConfig.MuteJoinSound.Value && !Lock.Inert)
 			{
 				LobbyBehaviour instance = LobbyBehaviour.Instance;
 				AudioClip clip = __result.clip;

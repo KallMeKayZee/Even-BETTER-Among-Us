@@ -18,6 +18,8 @@ internal sealed class AutoFarmRunner : MonoBehaviour
         SpoofIp.Tick();
         FarmMenu.Update();
         FarmHud.Update();
+        BetterAmongUs.Managers.WardrobeSearch.Tick();
+        BetterAmongUs.Managers.WardrobeSelfTest.Tick();
         BetterAmongUs.Managers.MenuVersionFx.Tick();
     }
 

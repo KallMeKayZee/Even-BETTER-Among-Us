@@ -2,6 +2,8 @@
 
 The **Auto Farm** farms XP (and beans) in a lobby you host alone, on its own, round after round. Since `1.18.5` it is a completely new farm: it earns XP from shield cracks, runs whole nights by itself through **routines** you can edit with blocks, and drains the banked XP between rounds. It replaces the kill-count farm of `1.14.0` to `1.17.1`.
 
+The farm only acts while it is in use: while a routine is running, or after you arm it yourself. With the farm off, your own lobbies play like normal Among Us (normal 5 second countdown, games end the normal way) whatever the farm's settings are. A game you start alone with the farm off is kept going for 30 seconds and then ends, so the end screen and its XP always show.
+
 It relies on bugs in Innersloth's servers (glitched lobbies) and sends a lot of game packets. Innersloth can break it or act against accounts that use it at any time. Use an account you can afford to lose.
 
 ## Opening it

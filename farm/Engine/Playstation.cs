@@ -30,7 +30,7 @@ internal static class Playstation
 		{
 			if (FarmConfig.PlaystationMode != null)
 			{
-				return FarmConfig.PlaystationMode.Value;
+				return FarmConfig.PlaystationMode.Value && Lock.Engaged;
 			}
 			return false;
 		}

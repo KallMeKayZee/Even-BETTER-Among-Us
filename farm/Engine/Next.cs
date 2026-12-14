@@ -207,7 +207,7 @@ internal static class Next
 	{
 		try
 		{
-			if (FarmConfig.AutoNext.Value && !((Object)(object)manager == (Object)null) && _started != manager)
+			if (FarmConfig.AutoNext.Value && !Lock.Inert && !((Object)(object)manager == (Object)null) && _started != manager)
 			{
 				if (Window.Missing)
 				{

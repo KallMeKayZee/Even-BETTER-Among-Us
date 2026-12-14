@@ -20,7 +20,7 @@ internal static class VoteKickPatch
 		bool flag = default(bool);
 		try
 		{
-			if (!FarmConfig.DisableVoteKick.Value)
+			if (!FarmConfig.DisableVoteKick.Value || Lock.Inert)
 			{
 				return true;
 			}

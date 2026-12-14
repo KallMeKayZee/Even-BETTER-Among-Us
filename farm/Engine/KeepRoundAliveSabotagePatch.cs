@@ -11,6 +11,10 @@ internal static class KeepRoundAliveSabotagePatch
 	[HarmonyPrefix]
 	public static bool Prefix()
 	{
+		if (SoloRound.Hold())
+		{
+			return false;
+		}
 		if (Lock.Inert)
 		{
 			return true;

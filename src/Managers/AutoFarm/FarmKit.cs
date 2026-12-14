@@ -429,6 +429,8 @@ internal sealed class KEdit : FarmWidget
     private readonly bool _pill;
     private readonly bool _game;
     private readonly Color _ink;
+    /// <summary>Called with the text on every keystroke while editing (and with an empty text on Escape).</summary>
+    internal Action<string>? Live;
     internal Color? FillTint;
     internal Color? EdgeTint;
     private string _typed = "";
@@ -538,7 +540,10 @@ internal sealed class KEdit : FarmWidget
                 if (c == '\b')
                 {
                     if (_typed.Length > 0)
+                    {
                         _typed = _typed.Substring(0, _typed.Length - 1);
+                        Live?.Invoke(_typed);
+                    }
                 }
                 else if (c == '\n' || c == '\r')
                 {
@@ -548,12 +553,14 @@ internal sealed class KEdit : FarmWidget
                 else if (_typed.Length < _max && _allowed(c))
                 {
                     _typed += c;
+                    Live?.Invoke(_typed);
                 }
             }
             if (Focused == this && Input.GetKeyDown(KeyCode.Escape))
             {
                 _typed = "";
                 Focused = null;
+                Live?.Invoke("");
             }
         }
 

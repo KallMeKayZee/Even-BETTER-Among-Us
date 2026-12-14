@@ -13,7 +13,7 @@ internal static class SoloHideEffectPatch
 	{
 		try
 		{
-			if (FarmConfig.SoloHideEffect.Value)
+			if (FarmConfig.SoloHideEffect.Value && !Lock.Inert)
 			{
 				return false;
 			}

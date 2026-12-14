@@ -13,7 +13,7 @@ internal static class LeavePenaltyPatch
 
 	private static bool Prefix(PlayerBanData __instance, ref bool __result)
 	{
-		if (!FarmConfig.NoLeavePenalty.Value || OtherHasIt)
+		if (!FarmConfig.NoLeavePenalty.Value || OtherHasIt || Lock.Inert)
 		{
 			return true;
 		}
