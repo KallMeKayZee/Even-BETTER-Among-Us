@@ -1,3 +1,4 @@
+using System.Globalization;
 using BetterAmongUs.Farm.Client;
 using UnityEngine;
 
@@ -271,7 +272,7 @@ internal static class DrainClock
             return;
         _ticked = Time.unscaledTime;
 
-        string settings = FarmClient.I("drainSpeed") + "|" + FarmClient.I("countdownSeconds") + "|" + FarmClient.I("nextDelayMs") + "|" + FarmClient.I("startDelayMs");
+        string settings = FarmClient.I("roundSeconds") + "|" + FarmClient.I("countdownSeconds") + "|" + FarmClient.I("nextDelayMs") + "|" + FarmClient.I("startDelayMs");
         if (settings != _settings)
         {
             _settings = settings;
@@ -297,7 +298,8 @@ internal static class DrainClock
             double each = (now - _lastAt).TotalSeconds / Math.Max(1, level - _lastLevel);
             _lastLevel = level;
             _lastAt = now;
-            if (each >= 0.05 && each <= 30.0)
+            // A drain level is a whole round: 30 seconds of play plus the start and the end screen
+            if (each >= 0.05 && each <= 300.0)
             {
                 _gaps.Add(each);
                 while (_gaps.Count > 12)
@@ -327,10 +329,11 @@ internal static class DrainClock
             _endsAt = now.AddSeconds(left * per);
         }
         double seconds = Math.Max(0.0, (_endsAt - now).TotalSeconds);
-        Eta = Mins(seconds) + (unsure ? "+" : "");
+        string at = DateTime.Now.AddSeconds(seconds).ToString("h:mm tt", CultureInfo.InvariantCulture);
+        Eta = Mins(seconds) + (unsure ? "+" : "") + (seconds > 0.5 ? "  ~" + at : "");
         Progress = LevelProgress();
-        Tip = $"{left}{(unsure ? "+" : "")} {(left == 1 ? "level" : "levels")} left to drain.  " +
-            (_gaps.Count == 0 ? $"Estimated at {per:0.0}s a level until this drain has been timed." : $"Measured over {_gaps.Count} {(_gaps.Count == 1 ? "level" : "levels")}: {per:0.0}s each.");
+        Tip = $"Draining ends in about {Mins(seconds)}{(unsure ? "+" : "")}, around {at}. {left}{(unsure ? "+" : "")} {(left == 1 ? "level" : "levels")} left, one a round.  " +
+            (_gaps.Count == 0 ? $"Estimated at {per:0}s a round until this drain has been timed." : $"Measured over {_gaps.Count} {(_gaps.Count == 1 ? "round" : "rounds")}: {per:0.0}s each.");
     }
 
     /// <summary>
@@ -351,13 +354,11 @@ internal static class DrainClock
     {
         if (_gaps.Count == 0)
         {
-            return FarmClient.I("drainSpeed") switch
-            {
-                1 => 4.0,
-                2 => 3.3,
-                3 => 0.7,
-                _ => 4.7,
-            };
+            // One level a round: the round, its countdown, the idle wait, the end screen and about 4.5 s of loading
+            double round = FarmClient.I("roundSeconds");
+            if (round <= 0)
+                round = 30;
+            return round + FarmClient.I("countdownSeconds") + (FarmClient.I("startDelayMs") + FarmClient.I("nextDelayMs")) / 1000.0 + 4.5;
         }
         var sorted = _gaps.OrderBy(g => g).ToList();
         return sorted[sorted.Count / 2];

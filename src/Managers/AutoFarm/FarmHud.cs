@@ -108,7 +108,7 @@ internal static class FarmHud
     private static (float Fraction, string Label) HudTurn()
     {
         if (!FarmClient.B("armed"))
-            return (0f, "actions paused");
+            return (0f, "0:00");
         float kill = (FarmClient.B("autoKill") || FarmClient.B("soloFarming")) && FarmClient.F("killLeft", -1f) >= 0f ? FarmClient.F("killLeft") : -1f;
         float round = FarmClient.F("roundLeft", -1f);
         float left = kill, total = FarmClient.F("killSeconds");

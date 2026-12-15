@@ -97,6 +97,9 @@ public sealed class FarmSettings
 	public bool Blocky { get; set; }
 
 	public int Version { get; set; } = 1;
+
+	/// <summary>Which set of built-in presets and routines these settings were brought up to.</summary>
+	public int DefaultsVersion { get; set; }
 }
 
 /// <summary>
@@ -201,6 +204,11 @@ public static class FarmClient
 		{
 			S.Routines = DefaultRoutines();
 		}
+		BringDefaultsUp();
+		foreach (Preset preset in S.Presets)
+		{
+			preset.Complete();
+		}
 		if (S.Keys == null)
 		{
 			S.Keys = new FarmSettings().Keys;
@@ -270,90 +278,105 @@ public static class FarmClient
 	{
 		return new List<Routine>
 		{
-			new Routine
+			LevelFarm("Automatic Level Farm", "Drain"),
+			LevelFarm("Bean Farm", "Bean Drain")
+		};
+	}
+
+	/// <summary>
+	/// Banks XP in a glitch lobby with Solo Farm, then plays 30 second rounds back to back with the drain preset
+	/// until the XP is spent, and starts again. The Bean Farm drains as a crewmate who finishes every task.
+	/// </summary>
+	private static Routine LevelFarm(string name, string drainPreset)
+	{
+		return new Routine
+		{
+			Name = name,
+			AutoArm = false,
+			Sides = Quiet(),
+			Steps = new List<RoutineStep>
 			{
-				Name = "Automatic Level Farm",
-				AutoArm = false,
-				Sides = Quiet(),
-				Steps = new List<RoutineStep>
-				{
-					St("set", "playstation 1"),
-					St("leave"),
-					St("region", "Europe"),
-					St("create", "", 15),
-					St("testround", "", 0, 5),
-					St("preset", "Solo Farm"),
-					St("wait", "", 1),
-					St("set", "startcountdown 2"),
-					St("begin"),
-					St("wait", "", 7),
-					St("arm"),
-					St("wait", "", 3, 0, flag: true),
-					St("preset", "Drain"),
-					St("drained", "", 40),
-					St("drainrounds", "", 80),
-					St("drainrounds", "", 80),
-					St("repeat")
-				}
-			},
-			new Routine
-			{
-				Name = "Level Farm (glitched servers)",
-				AutoArm = false,
-				Sides = Quiet(),
-				Steps = new List<RoutineStep>
-				{
-					St("leave"),
-					St("waitgl"),
-					St("region", "Europe"),
-					St("leave"),
-					St("server", "auto"),
-					St("create", "", 15),
-					St("until", "", 999, 20, flag: true),
-					St("testround", "", 0, 10),
-					St("preset", "Solo Farm"),
-					St("wait", "", 1),
-					St("begin"),
-					St("wait", "", 7),
-					St("arm"),
-					St("wait", "", 8, 0, flag: true),
-					St("preset", "Drain"),
-					St("drained", "", 3),
-					St("repeat")
-				}
-			},
-			new Routine
-			{
-				Name = "Bean Farm",
-				AutoArm = false,
-				Sides = Quiet(),
-				Steps = new List<RoutineStep>
-				{
-					St("leave"),
-					St("region", "Europe"),
-					St("create", "", 15),
-					St("set", "sololoop 0"),
-					St("set", "autokill 0"),
-					St("set", "arm 0"),
-					St("set", "drainspeed 3"),
-					St("set", "roundseconds 0"),
-					St("set", "keepalive 0"),
-					St("set", "endonturn 0"),
-					St("set", "endatalive 0"),
-					St("set", "forceroles 1"),
-					St("set", "autostart 1"),
-					St("set", "autonext 1"),
-					St("set", "startdelay 0"),
-					St("set", "countdown 0"),
-					St("set", "skipcutscene 1"),
-					St("set", "fastgap 0"),
-					St("set", "nextdelay 0"),
-					St("set", "disablevotekick 1"),
-					St("drainrounds", "", 500),
-					St("repeat")
-				}
+				St("set", "playstation 1"),
+				St("leave"),
+				St("region", "Europe"),
+				St("create", "", 4),
+				St("testround", "", 0, 5),
+				St("preset", "Solo Farm"),
+				St("set", "startcountdown 1"),
+				St("begin"),
+				St("wait", "", 1),
+				St("arm"),
+				St("wait", "", 3, 0, flag: true),
+				St("preset", drainPreset),
+				St("drained", "", 40),
+				St("repeat")
 			}
 		};
+	}
+
+	private static readonly string[] RetiredRoutines = new string[1] { "Level Farm (glitched servers)" };
+
+	/// <summary>
+	/// Once, on the first start of 1.18.7: the built-in presets and routines become the ones that run as they come,
+	/// and the ones a player made are kept. The old settings file is copied aside first.
+	/// </summary>
+	private static void BringDefaultsUp()
+	{
+		if (S.DefaultsVersion >= 2)
+		{
+			return;
+		}
+		try
+		{
+			if (File.Exists(FilePath))
+			{
+				File.Copy(FilePath, Path.Combine(Path.GetDirectoryName(FilePath) ?? "", "ebau.farm.before-1.18.7.json"), true);
+			}
+		}
+		catch (Exception ex)
+		{
+			FarmConfig.Logger.LogWarning((object)("Auto Farm: the old settings could not be copied aside: " + ex.Message));
+		}
+		foreach (Preset fresh in Preset.Defaults())
+		{
+			int at = S.Presets.FindIndex((Preset x) => x.Name == fresh.Name);
+			if (at >= 0)
+			{
+				fresh.Favourite = S.Presets[at].Favourite;
+				fresh.IconFile = S.Presets[at].IconFile;
+				S.Presets[at] = fresh;
+				continue;
+			}
+			int drain = S.Presets.FindIndex((Preset x) => x.Name == "Drain");
+			if (drain >= 0)
+			{
+				S.Presets.Insert(drain + 1, fresh);
+			}
+			else
+			{
+				S.Presets.Add(fresh);
+			}
+		}
+		S.Routines.RemoveAll((Routine r) => Array.IndexOf(RetiredRoutines, r.Name) >= 0);
+		foreach (Routine fresh in DefaultRoutines())
+		{
+			int at = S.Routines.FindIndex((Routine x) => x.Name == fresh.Name);
+			if (at >= 0)
+			{
+				fresh.Key = S.Routines[at].Key;
+				S.Routines[at] = fresh;
+			}
+			else
+			{
+				S.Routines.Add(fresh);
+			}
+		}
+		if (FindRoutine(S.LastRoutine) == null)
+		{
+			S.LastRoutine = "Automatic Level Farm";
+		}
+		S.DefaultsVersion = 2;
+		FarmConfig.Logger.LogInfo((object)"Auto Farm: the built-in presets and routines were updated for 1.18.7 (your own are kept; the old file is ebau.farm.before-1.18.7.json).");
 	}
 
 	// ---------- engine link ----------
@@ -959,12 +982,23 @@ public static class FarmClient
 		}
 	}
 
-	public static bool LobbyReading()
+	/// <summary>The last lobby was a glitch lobby and its level reading is known.</summary>
+	public static bool GlitchKnown()
 	{
 		if (B("glitched") && I("realLevel") > 0 && I("level") > 0)
 		{
 			int num = I("glitchFloor");
 			return I("level") < ((num <= 0) ? 101 : num);
+		}
+		return false;
+	}
+
+	/// <summary>In a glitch lobby right now: in it or in one of its rounds, not back at the menus.</summary>
+	public static bool LobbyReading()
+	{
+		if (GlitchKnown())
+		{
+			return B("inRound") || T("lobbyCode").Length > 0;
 		}
 		return false;
 	}
@@ -994,7 +1028,7 @@ public static class FarmClient
 	/// <summary>The level reached so far: in a glitch lobby, the real level plus what has drained in, without what is still to come.</summary>
 	public static int LevelNow()
 	{
-		if (!LobbyReading())
+		if (!GlitchKnown())
 		{
 			return I("level");
 		}
@@ -1005,7 +1039,7 @@ public static class FarmClient
 	{
 		if (!LobbyReading())
 		{
-			return I("level");
+			return LevelNow();
 		}
 		bool unsure;
 		return I("realLevel") + I("carriedLevels") + Math.Max(0, I("level") - 1) + ToDrain(out unsure);

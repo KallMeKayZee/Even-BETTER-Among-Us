@@ -23,7 +23,6 @@ internal static class MenuTickPatch
 		try
 		{
 			float realtimeSinceStartup = Time.realtimeSinceStartup;
-			Fast.Tick();
 			GameLog.Tick();
 			Adaptive.Tick();
 			ShownLevel.Tick();

@@ -13,6 +13,7 @@ internal sealed class AutoFarmRunner : MonoBehaviour
 {
     private void Update()
     {
+        BetterAmongUs.Modules.CrashLog.Beat();
         BetterAmongUs.Modules.HitchLog.Tick();
         FarmBridge.Tick();
         SpoofIp.Tick();
@@ -20,6 +21,9 @@ internal sealed class AutoFarmRunner : MonoBehaviour
         FarmHud.Update();
         BetterAmongUs.Managers.WardrobeSearch.Tick();
         BetterAmongUs.Managers.WardrobeSelfTest.Tick();
+        BetterAmongUs.Managers.NewsSelfTest.Tick();
+        BetterAmongUs.Modules.AntiCheat.SelfGuard.Tick();
+        BetterAmongUs.Modules.AntiCheat.NcauList.Tick();
         BetterAmongUs.Managers.MenuVersionFx.Tick();
     }
 
@@ -30,6 +34,7 @@ internal sealed class AutoFarmRunner : MonoBehaviour
 
     private void OnApplicationQuit()
     {
+        BetterAmongUs.Modules.CrashLog.CleanExit();
         FarmBridge.OnQuit();
     }
 }

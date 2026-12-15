@@ -133,7 +133,7 @@ internal static class BetterNotificationManager
         if (player.IsCheater())
             return false;
 
-        if (player.IsLocalPlayer())
+        if (BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(player))
         {
             /*
             FileChecker.SetHasUnauthorizedFileOrMod();

@@ -47,6 +47,9 @@ internal static class BetterAntiCheat
         {
             foreach (var player in BAUPlugin.AllPlayerControls)
             {
+                if (SelfGuard.IsSelf(player))
+                    continue;
+
                 if (BetterDataManager.Files.BetterDataFile.SickoData.Any(info => info.CheckPlayerData(player.Data)))
                 {
                     string reason = TranslationStrings.AntiCheat_Reason_SickoMenuUser.LocalizedString;

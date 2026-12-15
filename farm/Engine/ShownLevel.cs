@@ -34,7 +34,7 @@ internal static class ShownLevel
 		{
 			if (Routine.Active)
 			{
-				if (Fast.PlayedHere((InnerNetClient)(object)AmongUsClient.Instance))
+				if (LobbyRounds.PlayedHere((InnerNetClient)(object)AmongUsClient.Instance))
 				{
 					return 0;
 				}
@@ -136,7 +136,7 @@ internal static class ShownLevel
 		{
 			return false;
 		}
-		return Fast.PlayedHere((InnerNetClient)(object)AmongUsClient.Instance);
+		return LobbyRounds.PlayedHere((InnerNetClient)(object)AmongUsClient.Instance);
 	}
 
 	internal static void Lend(string where)

@@ -4,6 +4,7 @@ using BetterAmongUs.Data;
 using BetterAmongUs.Data.Json;
 using BetterAmongUs.Generated;
 using BetterAmongUs.Modules;
+using BetterAmongUs.Modules.AntiCheat;
 using BetterAmongUs.MonoScripts.Extended;
 using BetterAmongUs.Structs;
 using BetterAmongUs.Utilities;
@@ -16,8 +17,9 @@ namespace BetterAmongUs.Commands;
 /// </summary>
 /// <remarks>
 /// It uses what the anti-cheat already knows: the saved cheater lists (cheat menu users and players flagged
-/// by the anti-cheat in earlier games) and the players flagged in this game. A cheat that has not done
-/// anything detectable yet can not be seen, so a clean scan is not a guarantee.
+/// by the anti-cheat in earlier games) and the players flagged in this game, plus the community cheater list
+/// at ncau.net, matched by friend code. A cheat that has not done anything detectable yet can not be seen,
+/// so a clean scan is not a guarantee.
 /// </remarks>
 [RegisterCommand]
 internal sealed class ScanCommand : BaseCommand
@@ -48,7 +50,7 @@ internal sealed class ScanCommand : BaseCommand
     private readonly StringArgument _modeArgument;
 
     /// <summary>A player that matched one of the cheater lists.</summary>
-    private sealed class Finding(PlayerControl player, string title, string color, string reason, bool idConfirmed)
+    private sealed class Finding(PlayerControl player, string title, string color, string reason, bool idConfirmed, string detail = "", bool? removable = null)
     {
         internal PlayerControl Player { get; } = player;
         internal string Title { get; } = title;
@@ -60,6 +62,12 @@ internal sealed class ScanCommand : BaseCommand
         /// who simply picked the same name, so those are shown but never removed.
         /// </summary>
         internal bool IdConfirmed { get; } = idConfirmed;
+
+        /// <summary>A second, smaller line under the finding.</summary>
+        internal string Detail { get; } = detail;
+
+        /// <summary>Whether /scan kick and /scan ban remove this player.</summary>
+        internal bool Removable { get; } = removable ?? idConfirmed;
     }
 
     internal override void Run()
@@ -90,17 +98,39 @@ internal sealed class ScanCommand : BaseCommand
                 findings.Add(finding);
         }
 
+        // The community list at ncau.net is checked in the background; the result is posted when it is in
+        var codes = players.Select(player => player.Data.FriendCode ?? string.Empty).Where(code => code.Length > 0).ToList();
+        if (NcauList.NeedsDownload())
+            CommandResultText("<color=#c1c1c1>Scanning... downloading the NCAU cheater list from ncau.net first (about 15 seconds, then it is saved for 6 hours).</color>");
+        NcauList.Check(codes, (hits, note) => Report(players, findings, hits, note, mode));
+    }
+
+    private static void Report(List<PlayerControl> scanned, List<Finding> local, Dictionary<string, NcauList.Entry> ncau, string note, string mode)
+    {
+        if (!GameState.IsInGame)
+            return;
+
+        // Players who left while the list was checked are dropped
+        var players = scanned.Where(player => player != null && player.Data != null).ToList();
+        var findings = local.Where(finding => finding.Player != null && finding.Player.Data != null).ToList();
+        foreach (var player in players)
+        {
+            if (ncau.TryGetValue(player.Data.FriendCode ?? string.Empty, out var entry))
+                findings.Add(NcauFinding(player, entry));
+        }
+
         var sb = new StringBuilder();
         sb.Append($"<b>Lobby scan</b> - {players.Count} other player{(players.Count == 1 ? "" : "s")} checked\n");
 
+        var flagged = findings.Select(finding => finding.Player).Distinct().Count();
         if (findings.Count == 0)
         {
             sb.Append("<color=#0dff00>No known cheaters found.</color>\n");
         }
         else
         {
-            sb.Append($"<color=#fc0000><b>{findings.Count} flagged</b></color>\n");
-            foreach (var finding in findings)
+            sb.Append($"<color=#fc0000><b>{flagged} flagged</b></color>\n");
+            foreach (var finding in findings.OrderBy(finding => finding.Player.PlayerId))
             {
                 sb.Append($"<color={GetPlayerHex(finding.Player)}>{finding.Player.Data.PlayerName}</color> - <color={finding.Color}>{finding.Title}</color>");
                 if (!string.IsNullOrEmpty(finding.Reason))
@@ -108,6 +138,8 @@ internal sealed class ScanCommand : BaseCommand
                 if (!finding.IdConfirmed)
                     sb.Append(" <color=#c1c1c1>[same name only]</color>");
                 sb.Append('\n');
+                if (!string.IsNullOrEmpty(finding.Detail))
+                    sb.Append($"<size=80%>{finding.Detail}</size>\n");
             }
         }
 
@@ -121,16 +153,34 @@ internal sealed class ScanCommand : BaseCommand
         {
             AppendRemoval(sb, findings, ban: mode == "ban");
         }
-        else if (findings.Any(finding => finding.IdConfirmed))
+        else if (findings.Any(finding => finding.Removable))
         {
             sb.Append(GameState.IsHost
                 ? "<color=#c1c1c1>Use /scan kick (or /scan ban) to remove the flagged players.</color>\n"
                 : "<color=#c1c1c1>Only the host can remove players.</color>\n");
         }
 
-        sb.Append("<color=#c1c1c1>This checks your saved cheater lists and what the anti-cheat caught in this game. A cheat that has not done anything detectable yet can not be seen.</color>");
+        sb.Append($"<color=#c1c1c1>{note}</color>\n");
+        sb.Append("<color=#c1c1c1>This checks your saved cheater lists, what the anti-cheat caught in this game and the NCAU community list. A cheat that has not done anything detectable yet can not be seen.</color>");
 
         CommandResultText(sb.ToString());
+    }
+
+    /// <summary>A player whose friend code is on the NCAU list, with what the site says about them now.</summary>
+    private static Finding NcauFinding(PlayerControl player, NcauList.Entry entry)
+    {
+        string cheats = string.IsNullOrEmpty(entry.Cheats) ? "" : entry.Cheats;
+        var detail = new StringBuilder();
+        detail.Append($"<color=#ffb3b3>Last seen cheating: {entry.LastSeen()}</color>");
+        if (!string.IsNullOrEmpty(entry.Names))
+            detail.Append($"\n<color=#c1c1c1>Also known as: {entry.Names}</color>");
+        if (entry.Alt)
+            detail.Append("\n<color=#c1c1c1>Listed as an alt account</color>");
+        detail.Append($"\n<color=#7fb8ff>{entry.Link.Replace("https://", "")}</color>");
+
+        return entry.Reformed
+            ? new Finding(player, "On the NCAU list, marked as stopped cheating", "#ffc400", cheats, true, detail.ToString(), removable: false)
+            : new Finding(player, "NCAU listed cheater", "#ff3b3b", cheats, true, detail.ToString(), removable: true);
     }
 
     private static void AppendRemoval(StringBuilder sb, List<Finding> findings, bool ban)
@@ -142,10 +192,12 @@ internal sealed class ScanCommand : BaseCommand
         }
 
         var targets = findings
-            .Where(finding => finding.IdConfirmed && !finding.Player.IsHost())
+            .Where(finding => finding.Removable && !finding.Player.IsHost())
+            .GroupBy(finding => finding.Player.PlayerId)
+            .Select(group => group.First())
             .ToList();
 
-        int skipped = findings.Count - targets.Count;
+        int skipped = findings.Select(finding => finding.Player.PlayerId).Distinct().Count() - targets.Count;
 
         if (targets.Count == 0)
         {
@@ -164,7 +216,7 @@ internal sealed class ScanCommand : BaseCommand
 
         if (skipped > 0)
         {
-            sb.Append($"<color=#c1c1c1>{skipped} skipped (same name only, or the host).</color>\n");
+            sb.Append($"<color=#c1c1c1>{skipped} skipped (same name only, marked as stopped cheating, or the host).</color>\n");
         }
     }
 

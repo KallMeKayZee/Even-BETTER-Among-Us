@@ -47,7 +47,7 @@ internal static class Drain
 		{
 			return;
 		}
-		float num = (Fast.On(1) ? 1f : ((NextCountdown >= 0f) ? NextCountdown : ((float)FarmConfig.CountdownSeconds.Value)));
+		float num = ((NextCountdown >= 0f) ? NextCountdown : ((float)FarmConfig.CountdownSeconds.Value));
 		if (num <= 0f)
 		{
 			return;
@@ -111,17 +111,11 @@ internal static class Drain
 			_idleSince = -1f;
 			return;
 		}
-		if (Fast.Blitzing)
-		{
-			Status = "fast drain";
-			_idleSince = -1f;
-			return;
-		}
 		if (_idleSince < 0f)
 		{
 			_idleSince = Time.time;
 		}
-		float num = (Fast.On(1) ? Fast.Gap : ((float)FarmConfig.AutoStartDelayMs.Value / 1000f)) - (Time.time - _idleSince);
+		float num = (float)FarmConfig.AutoStartDelayMs.Value / 1000f - (Time.time - _idleSince);
 		if (num > 0f)
 		{
 			Status = "starting in " + Json.Num(num) + "s";
@@ -131,7 +125,7 @@ internal static class Drain
 		Started++;
 		manager.BeginGame();
 		Status = "start sent";
-		if (!Fast.On(1) || Started % 50 == 1)
+		if (Started > 0)
 		{
 			ManualLogSource logger = FarmConfig.Logger;
 			bool flag = default(bool);

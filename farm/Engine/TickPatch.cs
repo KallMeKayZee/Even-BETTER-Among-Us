@@ -29,12 +29,13 @@ internal static class TickPatch
 				Solo.NewRound();
 				Capacity.NewGame();
 				Round.NewRound();
+				CrewTasks.NewRound();
 				Roles.NewRound();
 				Bots.NewRound();
 				Background.NewRound();
 				Bypass.NewRound();
 				Next.NewRound();
-				Fast.RoundStarted();
+				LobbyRounds.RoundStarted();
 				Lock.NewRound();
 				Gatekeeper.NewRound();
 				Deaths.NewRound();
@@ -79,6 +80,7 @@ internal static class TickPatch
 			Regions.Refresh();
 			Pace.Tick();
 			Round.Tick();
+			CrewTasks.Tick();
 			Hud.Tick();
 			Deaths.Tick();
 			Routine.Tick();

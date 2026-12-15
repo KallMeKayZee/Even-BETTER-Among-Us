@@ -4,7 +4,7 @@ Everything you need is in one zip: the BepInEx mod loader, the original BetterAm
 
 > **Not tested yet.** The author only plays on Steam. The original BetterAmongUs says its zip works for Steam, Epic Games and Microsoft Store, and the same loader files are used here, but this mod has not been tried on the Epic version. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
 
-> Other stores: [Steam](steam.md) · [Microsoft Store / Xbox app](microsoft-store.md)
+> Other stores: [Steam](steam.md) · [Microsoft Store / Xbox app](microsoft-store.md) · [itch.io](itch-io.md)
 
 ## What you need
 
@@ -16,8 +16,8 @@ Everything you need is in one zip: the BepInEx mod loader, the original BetterAm
 
 1. **Download and extract.** Extract the zip anywhere, for example your Downloads folder. Do **not** extract it into the game folder.
 2. **Close Among Us** and the Epic Games Launcher's game window if it is running.
-3. **Run the installer.** Open the extracted folder, right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**.
-   - It looks for the Epic Games copy of Among Us by itself (the launcher's own list of installed games, then `C:\Program Files\Epic Games\AmongUs`). If it finds more than one copy of the game, for example Steam and Epic, it asks which one.
+3. **Run the installer.** Open the extracted folder and double-click `Install EBAU.bat`. If Windows shows "Windows protected your PC", click **More info** and **Run anyway**. The installer asks which version of Among Us you have; pick this store. If it can not find the game, a window opens to pick your Among Us folder (the one with `Among Us.exe`).
+   - It looks for the Epic Games copy of Among Us by itself (the launcher's own list of installed games, then `C:\Program Files\Epic Games\AmongUs`). If it finds more than one Epic copy, it asks which one. If the folder needs administrator rights (Program Files), Windows asks for them and the install carries on in a new window.
    - It saves your current `BetterAmongUs.dll` as `BetterAmongUs.dll.backup` (once), keeps your existing `BepInEx.cfg`, and copies everything from the `game-files` folder into the game folder.
 4. **Start the game from the Epic Games Launcher** with the normal **Launch** button. The first start takes longer while BepInEx prepares itself.
 

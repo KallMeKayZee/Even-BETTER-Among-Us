@@ -6,7 +6,7 @@ namespace BetterAmongUs.Farm.Client;
 
 public sealed class PresetField
 {
-	public static readonly PresetField[] All = new PresetField[32]
+	public static readonly PresetField[] All = new PresetField[31]
 	{
 		F("killgap", "Kill rate limit", "", "", PresetKind.Millis, 0.0, 2000.0, 10.0, null, 120.0, 5.0, 100.0, hidden: true),
 		F("minshieldage", "Shield settle", "", "", PresetKind.Millis, 0.0, 2000.0, 5.0, null, 60.0, 0.0, 0.0, hidden: true),
@@ -14,7 +14,7 @@ public sealed class PresetField
 		F("killguard", "Kill guard", "", "", PresetKind.Toggle, 0.0, 0.0, 1.0, null, 1.0, 0.0, 0.0, hidden: true),
 		F("autokill", "Auto-kill", "", "", PresetKind.Toggle, 0.0, 0.0, 1.0, null, 0.0, 0.0, 0.0, hidden: true),
 		F("sololoop", "Crack Loop", "Solo", "", PresetKind.Toggle),
-		F("sologap", "Crack Interval", "Solo", "", PresetKind.Millis, 0.0, 200.0, 5.0, null, 25.0),
+		F("sologap", "Crack Interval", "Solo", "", PresetKind.Millis, 0.0, 200.0, 5.0, null, 5.0),
 		F("map", "Map", "Rounds", "", PresetKind.Choice, 0.0, 5.0, 1.0, new string[6] { "Skeld", "Mira HQ", "Polus", "dlekS", "Airship", "Fungle" }),
 		F("soloburst", "Packet Size", "Solo", "", PresetKind.Count, 1.0, 1000000.0, 1.0, null, 1.0),
 		F("solopack", "Pack the Packets", "Solo", "", PresetKind.Toggle),
@@ -32,9 +32,8 @@ public sealed class PresetField
 		F("startdelay", "Idle wait", "Drain", "", PresetKind.Millis, 0.0, 10000.0, 250.0, null, 2000.0),
 		F("countdown", "Start countdown", "Drain", "", PresetKind.Beats, 0.0, 10.0),
 		F("skipcutscene", "Intro Skip", "Drain", "", PresetKind.Toggle),
-		F("drainspeed", "Fast drain", "Drain", "", PresetKind.Choice, 0.0, 3.0, 1.0, new string[4] { "Off", "Low", "Mid", "Max" }),
-		F("drainstop", "Stop draining at level", "Drain", "", PresetKind.Count, 0.0, 299.0, 5.0, null, 100.0),
-		F("fastgap", "Fast drain gap", "Drain", "", PresetKind.Millis, 0.0, 5000.0, 50.0, null, 500.0),
+		F("crewtasks", "Do tasks", "Drain", "", PresetKind.Toggle),
+		F("drainstop", "Stop draining at level", "Drain", "", PresetKind.Count, 0.0, 299.0, 5.0, null, 80.0),
 		F("nextdelay", "Wait on Endscreen", "Drain", "", PresetKind.Millis, 0.0, 10000.0, 250.0, null, 2500.0),
 		F("killrange", "Kill range", "", "", PresetKind.Units, 0.0, 10.0, 0.25, null, 0.0, 0.0, 0.0, hidden: true),
 		F("ultrarange", "Ultra distance", "", "", PresetKind.Toggle, 0.0, 0.0, 1.0, null, 0.0, 0.0, 0.0, hidden: true),

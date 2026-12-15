@@ -20,8 +20,12 @@ internal static class AnnouncementPanelPatch
         // Load and process mod news from github
         ModNews.ProcessModNewsFiles();
 
-        // Sort mod news by date, newest first (higher number = newer date)
-        ModNews.AllModNews.Sort((a1, a2) => DateTime.Compare(DateTime.Parse(a2.Date), DateTime.Parse(a1.Date)));
+        // Sort mod news by date, newest first; on the same day the higher number (the later version) first
+        ModNews.AllModNews.Sort((a1, a2) =>
+        {
+            int byDate = DateTime.Compare(DateTime.Parse(a2.Date), DateTime.Parse(a1.Date));
+            return byDate != 0 ? byDate : a2.Number.CompareTo(a1.Number);
+        });
 
         // Convert all mod news to Announcement objects
         var finalAllNews = ModNews.AllModNews.Select(n => n.ToAnnouncement()).ToList();
@@ -35,12 +39,14 @@ internal static class AnnouncementPanelPatch
             }
         }
 
-        // Sort combined list by date (newest first) using proper date parsing
+        // Sort combined list by date (newest first) using proper date parsing; same day: the higher number first
         finalAllNews.Sort((a1, a2) =>
-            DateTime.Compare(
+        {
+            int byDate = DateTime.Compare(
                 DateTime.Parse(a2.Date, null, DateTimeStyles.RoundtripKind),
-                DateTime.Parse(a1.Date, null, DateTimeStyles.RoundtripKind)
-            ));
+                DateTime.Parse(a1.Date, null, DateTimeStyles.RoundtripKind));
+            return byDate != 0 ? byDate : a2.Number.CompareTo(a1.Number);
+        });
 
         // Convert List<Announcement> back to Il2CppReferenceArray<Announcement> for game compatibility
         aRange = new Il2CppReferenceArray<Announcement>(finalAllNews.Count);
@@ -54,33 +60,29 @@ internal static class AnnouncementPanelPatch
     [HarmonyPostfix]
     private static void AnnouncementPanel_SetUpPanel_Postfix(AnnouncementPanel __instance, Announcement announcement)
     {
-        // Check if this is a mod announcement (mod news have numbers >= 100000)
-        if (announcement.Number >= 100000)
+        // The EBAU logo goes on Even BETTER Among Us news only; the original BetterAmongUs news shows none.
+        // A list item can be set up again for another announcement, so an old logo is taken off first.
+        var old = __instance.transform.Find("ModLabel");
+        bool ebau = announcement.Number >= 100000
+            && ModNews.AllModNews.Find(a => a.Number == announcement.Number) is { NewsType: NewsTypes.EBAU };
+        if (!ebau)
         {
-            // Create a GameObject to display the mod icon/label
-            var obj = new GameObject("ModLabel");
-            obj.transform.SetParent(__instance.transform);
-            // Position in top-left corner of announcement panel
-            obj.transform.localPosition = new Vector3(-0.8f, 0.13f, 0.5f);
-            obj.transform.localScale = new Vector3(0.9f, 0.9f, 0.9f);
-
-            // Add SpriteRenderer to display the icon
-            var renderer = obj.AddComponent<SpriteRenderer>();
-            var modNews = ModNews.AllModNews.Find(a => a.Number == announcement.Number);
-
-            if (modNews != null)
-            {
-                // Load appropriate icon based on mod type
-                switch (modNews.NewsType)
-                {
-                    case NewsTypes.BAU:
-                        renderer.sprite = Utils.LoadSprite("BetterAmongUs.Resources.Images.BetterAmongUs-Icon.png", 1225f);
-                        break;
-                }
-
-                // Ensure icon stays within announcement panel bounds
-                renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-            }
+            if (old != null)
+                UnityEngine.Object.Destroy(old.gameObject);
+            return;
         }
+        if (old != null)
+            return;
+
+        var obj = new GameObject("ModLabel");
+        obj.transform.SetParent(__instance.transform);
+        // Top-left corner of the list item, beside the date
+        obj.transform.localPosition = new Vector3(-0.8f, 0.13f, 0.5f);
+        obj.transform.localScale = new Vector3(0.9f, 0.9f, 0.9f);
+
+        var renderer = obj.AddComponent<SpriteRenderer>();
+        renderer.sprite = Utils.LoadSprite("BetterAmongUs.Resources.Images.BetterAmongUs-Icon.png", 1225f);
+        // Stay inside the list's scroll area
+        renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
     }
 }

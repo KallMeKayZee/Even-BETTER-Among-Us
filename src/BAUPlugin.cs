@@ -83,6 +83,7 @@ internal partial class BAUPlugin : BasePlugin
     public override void Load()
     {
         Instance = this;
+        CrashLog.Init();
 
         try
         {

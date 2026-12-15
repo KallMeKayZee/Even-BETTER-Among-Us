@@ -328,9 +328,9 @@ internal static class Snapshot
 		Json.Str(stringBuilder, Solo.Status ?? "");
 		stringBuilder.Append(",\"soloGapMs\":").Append(FarmConfig.SoloGapMs.Value);
 		stringBuilder.Append(",\"soloBurst\":").Append(FarmConfig.SoloBurst.Value);
-		stringBuilder.Append(",\"drainSpeed\":").Append(FarmConfig.DrainSpeed.Value);
-		stringBuilder.Append(",\"drainSpeedNote\":");
-		Json.Str(stringBuilder, Fast.Note ?? "");
+		stringBuilder.Append(",\"doTasks\":").Append(FarmConfig.DoTasks.Value ? "true" : "false");
+		stringBuilder.Append(",\"tasksStatus\":");
+		Json.Str(stringBuilder, CrewTasks.Status ?? "");
 		stringBuilder.Append(",\"soloPack\":").Append(FarmConfig.SoloPack.Value ? "true" : "false");
 		stringBuilder.Append(",\"soloPackNote\":");
 		Json.Str(stringBuilder, Solo.Pack.Note ?? "");

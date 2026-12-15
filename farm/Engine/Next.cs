@@ -21,8 +21,7 @@ internal static class Next
 
 	internal static IEnumerator Advance(EndGameManager manager, bool force = false)
 	{
-		bool fast = Fast.On(1);
-		float num = (fast ? 0f : Mathf.Max(0f, (float)FarmConfig.AutoNextDelayMs.Value / 1000f));
+		float num = Mathf.Max(0f, (float)FarmConfig.AutoNextDelayMs.Value / 1000f);
 		if (num > 0f)
 		{
 			yield return (object)new WaitForSeconds(num);
@@ -81,7 +80,7 @@ internal static class Next
 			}
 			logger.LogWarning(val);
 		}
-		yield return (object)new WaitForSeconds(fast ? 0.05f : 0.35f);
+		yield return (object)new WaitForSeconds(0.35f);
 		if ((Object)(object)manager == (Object)null || (!force && !FarmConfig.AutoNext.Value) || Lock.Locked)
 		{
 			yield break;

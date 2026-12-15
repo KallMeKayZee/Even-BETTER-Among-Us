@@ -281,6 +281,9 @@ internal static class Routine
 
 	internal static void Stop()
 	{
+		// The bars start again from what the account has now
+		Pace.ResetSession();
+		Beans.ResetSession();
 		if (Active)
 		{
 			StandDown("the stop");
@@ -571,63 +574,8 @@ internal static class Routine
 			WaitGl(instruction.Arg, now);
 			break;
 		case "faketest":
-			if (_sub == 0)
-			{
-				if (Phase == "lobby" && Fast.Once())
-				{
-					_quickTestFrom = Fast.OnceDone;
-					_sub = 1;
-					_since = now;
-					Status = "test round: quick";
-					Wait(0.25f);
-				}
-				else
-				{
-					Status = "fake test round skipped";
-					Next();
-				}
-			}
-			else if (Fast.OnceDone != _quickTestFrom)
-			{
-				Status = "fake test round done";
-				ManualLogSource logger2 = FarmConfig.Logger;
-				BepInExInfoLogInterpolatedStringHandler val2 = new BepInExInfoLogInterpolatedStringHandler(35, 2, out flag);
-				if (flag)
-				{
-					((BepInExLogInterpolatedStringHandler)val2).AppendLiteral("Routine '");
-					((BepInExLogInterpolatedStringHandler)val2).AppendFormatted<string>(Name);
-					((BepInExLogInterpolatedStringHandler)val2).AppendLiteral("': ");
-					((BepInExLogInterpolatedStringHandler)val2).AppendFormatted<string>(Status);
-					((BepInExLogInterpolatedStringHandler)val2).AppendLiteral(" - nothing was checked.");
-				}
-				logger2.LogInfo(val2);
-				Next();
-			}
-			else if (Phase == "menu")
-			{
-				Fail("the fake test round lost the lobby");
-			}
-			else if (now - _since > 10f)
-			{
-				Fast.CancelOnce();
-				Status = "fake test round did not come back";
-				ManualLogSource logger3 = FarmConfig.Logger;
-				BepInExWarningLogInterpolatedStringHandler val = new BepInExWarningLogInterpolatedStringHandler(24, 2, out flag);
-				if (flag)
-				{
-					((BepInExLogInterpolatedStringHandler)val).AppendLiteral("Routine '");
-					((BepInExLogInterpolatedStringHandler)val).AppendFormatted<string>(Name);
-					((BepInExLogInterpolatedStringHandler)val).AppendLiteral("': ");
-					((BepInExLogInterpolatedStringHandler)val).AppendFormatted<string>(Status);
-					((BepInExLogInterpolatedStringHandler)val).AppendLiteral(" - going on.");
-				}
-				logger3.LogWarning(val);
-				Next();
-			}
-			else
-			{
-				Wait(0.25f);
-			}
+			Status = "fake test round skipped";
+			Next();
 			break;
 		case "drained":
 			Drained(instruction.Arg, now);
@@ -640,12 +588,12 @@ internal static class Routine
 			{
 				_sub = 1;
 				_since = now;
-				_roundsFrom = Fast.Rounds + _ends;
+				_roundsFrom = _ends;
 			}
-			int num = Fast.Rounds + _ends - _roundsFrom;
+			int num = _ends - _roundsFrom;
 			if (num >= result)
 			{
-				Status = "drain rounds done (" + result + ")";
+				Status = "rounds played (" + result + ")";
 				ManualLogSource logger5 = FarmConfig.Logger;
 				BepInExInfoLogInterpolatedStringHandler val2 = new BepInExInfoLogInterpolatedStringHandler(13, 2, out flag);
 				if (flag)
@@ -659,13 +607,13 @@ internal static class Routine
 				logger5.LogInfo(val2);
 				Next();
 			}
-			else if (now - _since > (float)result * 6f + 60f)
+			else if (now - _since > (float)result * 120f + 60f)
 			{
-				Fail("only " + num + " of " + result + " drain rounds were played");
+				Fail("only " + num + " of " + result + " rounds were played");
 			}
 			else
 			{
-				Status = "draining, round " + Math.Min(result, num + 1) + " of " + result;
+				Status = "playing round " + Math.Min(result, num + 1) + " of " + result;
 				Wait(0.25f);
 			}
 			break;
@@ -831,7 +779,6 @@ internal static class Routine
 			}
 			Status = "leaving the lobby";
 			_expectDrop = true;
-			Fast.Stand();
 			try
 			{
 				AmongUsClient.Instance.ExitGame((DisconnectReasons)0);
@@ -1262,16 +1209,6 @@ internal static class Routine
 				Retry("no lobby screen to test from", max);
 				break;
 			}
-			if (_quickTestedIn != ((InnerNetClient)instance).GameId && Fast.Once())
-			{
-				_quickTestedIn = ((InnerNetClient)instance).GameId;
-				_quickTestFrom = Fast.OnceDone;
-				Status = "test round: quick";
-				_sub = 10;
-				_since = now;
-				Wait(0.25f);
-				break;
-			}
 			Status = "test round: starting";
 			try
 			{
@@ -1331,38 +1268,6 @@ internal static class Routine
 			else
 			{
 				Wait(0.5f);
-			}
-			break;
-		case 10:
-			if (Fast.OnceDone != _quickTestFrom)
-			{
-				_quickTest = true;
-				_sub = 3;
-				_since = now;
-				Wait(0.5f);
-			}
-			else if (Phase == "menu")
-			{
-				Retry("the quick test round lost the lobby", max);
-			}
-			else if (now - _since > 10f)
-			{
-				Fast.CancelOnce();
-				ManualLogSource logger = FarmConfig.Logger;
-				BepInExWarningLogInterpolatedStringHandler val2 = new BepInExWarningLogInterpolatedStringHandler(83, 1, out flag);
-				if (flag)
-				{
-					((BepInExLogInterpolatedStringHandler)val2).AppendLiteral("Routine '");
-					((BepInExLogInterpolatedStringHandler)val2).AppendFormatted<string>(Name);
-					((BepInExLogInterpolatedStringHandler)val2).AppendLiteral("': the quick test round did not come back in 10 s - doing an ordinary one.");
-				}
-				logger.LogWarning(val2);
-				_sub = 0;
-				Wait(0.5f);
-			}
-			else
-			{
-				Wait(0.25f);
 			}
 			break;
 		case 3:

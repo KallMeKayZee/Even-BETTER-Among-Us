@@ -2,7 +2,7 @@
 
 This is the version the mod is made and tested on. Everything you need is in one zip: the BepInEx mod loader, the original BetterAmongUs `v1.3.4` files, Even BETTER Among Us and CustomRoleTimers. You do not need to download anything else.
 
-> Other stores: [Epic Games](epic-games.md) · [Microsoft Store / Xbox app](microsoft-store.md)
+> Other stores: [Epic Games](epic-games.md) · [Microsoft Store / Xbox app](microsoft-store.md) · [itch.io](itch-io.md)
 
 ## What you need
 
@@ -13,8 +13,8 @@ This is the version the mod is made and tested on. Everything you need is in one
 
 1. **Download and extract.** Extract the zip anywhere, for example your Downloads folder. Do **not** extract it into the game folder.
 2. **Close Among Us.** Also close it in Steam if it shows as running.
-3. **Run the installer.** Open the extracted folder, right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**.
-   - It finds your Steam copy of Among Us by itself, including a copy on another drive or in another Steam library. If it finds more than one copy, it asks which one.
+3. **Run the installer.** Open the extracted folder and double-click `Install EBAU.bat`. If Windows shows "Windows protected your PC", click **More info** and **Run anyway**. The installer asks which version of Among Us you have; pick this store. If it can not find the game, a window opens to pick your Among Us folder (the one with `Among Us.exe`).
+   - It finds your Steam copy of Among Us by itself, including a copy on another drive or in another Steam library. If it finds more than one copy, it asks which one. The window stays open until you press Enter, so you can read what it did.
    - It saves your current `BetterAmongUs.dll` as `BetterAmongUs.dll.backup` (once), keeps your existing `BepInEx.cfg`, and copies everything from the `game-files` folder into the game folder.
 4. **Start the game from Steam** as usual. The first start takes longer while BepInEx prepares itself.
 

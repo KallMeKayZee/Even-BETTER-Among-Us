@@ -69,6 +69,12 @@ internal sealed class ExtendedPlayerInfo : MonoBehaviour, IMonoExtension<Network
             }
         }
 
+        if (AntiCheatInfo.RPCSentPS > 0 && BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(BaseMono.Object))
+        {
+            // The user's own messages (the Auto Farm sends many) are never treated as spam
+            AntiCheatInfo.RPCSentPS = 0;
+        }
+
         if (AntiCheatInfo.RPCSentPS > 0)
         {
             if (BetterGameSettings.RpcRateLimiting.GetBool())

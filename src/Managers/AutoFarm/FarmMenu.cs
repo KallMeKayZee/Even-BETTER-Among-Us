@@ -591,7 +591,7 @@ internal static class FarmMenu
         if (DrainClock.Showing())
             return DrainClock.Eta;
         if (!FarmClient.B("armed"))
-            return "actions paused";
+            return "0:00";
         var r = RunsFor();
         return r.Left < 0f ? "no limit" : MinSec(r.Left);
     }
@@ -622,9 +622,11 @@ internal static class FarmMenu
         if (FarmClient.LobbyReading())
         {
             int n = FarmClient.ToDrain(out bool unsure);
-            return $"Pocket {FarmClient.I("pocket"):N0} XP, {n}{(unsure ? "+" : "")} {(n == 1 ? "level" : "levels")} still to come, one a round. This lobby has added {Math.Max(0, FarmClient.I("level") - 1)} so far.{(DrainClock.Eta.Length > 0 ? " About " + DrainClock.Eta + "." : "")}";
+            return $"Pocket {FarmClient.I("pocket"):N0} XP, {n}{(unsure ? "+" : "")} {(n == 1 ? "level" : "levels")} still to come, one a round. This lobby has added {Math.Max(0, FarmClient.I("level") - 1)} so far.{(DrainClock.Eta.Length > 0 ? " Ends in about " + DrainClock.Eta + "." : "")}";
         }
         string goal = FarmClient.S.XpGoal > 0 ? $" Goal: level {FarmClient.S.XpGoal:N0}." : "";
+        if (FarmClient.GlitchKnown())
+            return $"Level {FarmClient.LevelNow():N0}.{goal}";
         return $"Level {FarmClient.I("level"):N0}: {FarmClient.I("xp"):N0} / {FarmClient.I("xpForNext"):N0} XP to the next. {FarmClient.F("xpPerMinute"):N0} XP a minute.{goal}";
     }
 

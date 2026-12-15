@@ -14,4 +14,9 @@ internal enum NewsTypes
     /// BetterAmongUs-specific news.
     /// </summary>
     BAU,
+
+    /// <summary>
+    /// Even BETTER Among Us news: one item for every version in the changelog.
+    /// </summary>
+    EBAU,
 }

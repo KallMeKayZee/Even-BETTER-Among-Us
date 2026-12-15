@@ -35,6 +35,10 @@ The tabs:
 
 In a glitch lobby the level shows **+N** next to it: the levels still to come. As each level lands, the level counts up and +N counts down. During a drain the level bar fills with the levels gained out of the whole drain: empty at the start, 5/80 full after 5 of 80 levels, and all but full with one level to go.
 
+### The drain timer
+
+While a glitch lobby drains, the turn bar becomes an orange hourglass bar that counts down to the end of the drain, with the time of day it should end beside it (for example `45m 30s ~2:39 PM`). Each level is one whole round (the 30 second round, its countdown, the wait in the lobby and the end screen, about 36 seconds), so the first estimate comes from those settings and then from the real rounds as they are timed. Hover the bar for the levels left and the measured time a round.
+
 ### Phase colours
 
 The routine on LIVE, its card on RUN and the farm bar all show which phase the farm is in:
@@ -55,11 +59,10 @@ A routine is a list of steps the farm runs by itself, again and again. On **RUN*
 - **Stop** ends it and takes you back to the main menu, from a lobby or a round.
 - **Click the card itself** to open its block editor.
 
-Three routines come ready:
+Two routines come ready, set up to run as they are: install EBAU, press **Run**, and nothing needs changing.
 
-- **Automatic Level Farm**: turns on PlayStation mode, makes a lobby, tests it with a short round, farms with the Solo Farm preset, then drains the banked levels with the Drain preset, and starts over.
-- **Level Farm (glitched servers)**: waits for a server from the glitched-server list (SETUP), makes lobbies there until one is glitched, farms, drains and starts over.
-- **Bean Farm**: farms beans with rounds that start and end by themselves.
+- **Automatic Level Farm**: turns on PlayStation mode, makes a 4-player lobby on Europe, tests it with a short round, farms with the Solo Farm preset, then drains the banked levels with the Drain preset (30 second rounds back to back, one level each) until the drain is done, and starts over.
+- **Bean Farm**: the same farm, built for beans. It banks XP the same way, then drains with the **Bean Drain** preset: every 30 second round is played as a crewmate, the lobby is set to the most tasks the game allows, and your tasks are finished one after another across the round, so each round ends in a win with every task done. Beans at the end of a round grow with the tasks you finished and with a win, and the level-up bonus multiplies them; a drain levels you up every round, so every round pays the bonus.
 
 Routines can be renamed, reset to how they came, duplicated and deleted.
 
@@ -76,13 +79,18 @@ Click **Done** when you are finished, then **Run** on the card. The editor is on
 
 ## Presets
 
-A preset is a set of farm settings you can apply in one click, by hand or from a routine block. On **RUN**, click a preset to apply it; its sliders button opens the preset editor. Three come ready (**Solo Farm**, **Drain** and **OFF**) and you can add your own.
+A preset is a set of farm settings you can apply in one click, by hand or from a routine block. On **RUN**, click a preset to apply it; its sliders button opens the preset editor. Four come ready and you can add your own:
+
+- **Solo Farm**: banks XP in a glitch lobby. The crack loop runs (5 ms interval, packets of 40, packed), the round is held open, roles are forced and the intro is skipped.
+- **Drain**: 30 second rounds back to back: auto-start after 0.25 s, a 1 second countdown, intro skip, 0.25 s on the end screen, and the drain stops at level 80.
+- **Bean Drain**: Drain played as a crewmate with **do tasks** on (roles are not forced).
+- **OFF**: everything off, an ordinary game.
 
 The preset editor has three groups:
 
 - **ACTION**: crack loop, crack interval, packet size, pack the packets.
 - **ROUNDS**: map, round duration, end at alive, end on turn end, force roles, don't end round, disable vote kick.
-- **DRAIN**: auto-start, quick next, idle wait, start countdown, intro skip, fast drain, stop draining at level, fast drain gap, wait on end screen.
+- **DRAIN**: auto-start, quick next, idle wait, start countdown, intro skip, do tasks, stop draining at level, wait on end screen.
 
 A lit **keep** next to a setting leaves it as it is when the preset is applied.
 
@@ -103,7 +111,9 @@ They work even when the game is not the window in front, and every one can be ch
 
 ## The farm bar
 
-While the farm works and the window is hidden, a small card in the bottom left shows the routine and its phase in colour, the cracks, turn (or drain) and level bars, and your beans. **Menu** opens the window and **Stop** stops the farm and goes back to the main menu.
+While the farm works and the window is hidden, a small card in the bottom left shows the routine and its phase in colour, the cracks, turn (or drain time) and level bars, and your beans. **Menu** opens the window and **Stop** stops the farm and goes back to the main menu.
+
+After **Stop** the bars start over from where your account is: your current level and beans, the timer at 0:00, cracks a second at 0, and no +N or drain time.
 
 ## Stopping and your real level
 
@@ -126,6 +136,15 @@ Everything the Auto Farm saves stays inside the Among Us folder, so **EBAU OFF /
 - `BepInEx\config\ebau.farm.cfg`, `ebau.farm.json` (routines, presets, theme, keys) and `ebau.farm.xp.json`
 - `Better_Data\AutoFarm\` (the real-level record and the sounds folder)
 
+## Crash logs
+
+Two plain text files sit in the Among Us folder, next to `Among Us.exe`:
+
+- **`crash log.txt`** keeps every crash, freeze and error from every session, newest at the bottom.
+- **`latest crash log.txt`** is started fresh each time the game opens and holds only that session. It always exists; if nothing went wrong it says so when the game closes.
+
+Each entry has the time, how long the session had run, the screen you were on, what the Auto Farm was doing, the memory in use and the error itself. A freeze is written when the game stops responding for 12 seconds (and again when it comes back). If a session never closes normally (the game crashed, froze and was closed, or the PC went down), the next start writes it up with the last lines it logged, the game's own log from then and any crash report Unity left behind. The same error is written at most three times a session. Send these files when you report a problem.
+
 ## Stutter when moving the mouse
 
 If the game stutters (the crewmates in the background freeze for a moment) when you move the mouse quickly, for example in circles over the Find Game, Create Game and Enter Code buttons, the cause is almost certainly outside Among Us. This was measured in December 2026 on the author's PC:
@@ -140,11 +159,13 @@ To measure stutters inside the game, set `HitchLog = true` in the `Diagnostics` 
 
 ## Removed
 
+- **Fast drain** (`1.18.5` to `1.18.6`): the fast drain setting, the fast drain gap and the quick test round behind them are gone; they did not make the drain faster. Routines and presets that still set them keep working and the settings are ignored. The "use fast drain N times" block is now "play N rounds".
+- **Level Farm (glitched servers)** (`1.18.5` to `1.18.6`): no longer comes ready. A copy you changed yourself is removed by the 1.18.7 update too; your old settings file is kept as `BepInEx\config\ebau.farm.before-1.18.7.json`.
 - **The old Auto Farm** (`1.14.0` to `1.17.1`): its Level Farm, Settings and Platform tabs, the kill-count learning and `matches.csv` are gone. PlayStation mode replaces the platform spoof. Its old settings are no longer read.
 - **Find GL** (`1.11.0` to `1.13.0`): removed in `1.14.0`. Its settings in the `GlitchedLobbyFinder` section of the config are no longer read and can be deleted.
 
 ## Limits
 
 - Tested on Steam for Windows only.
-- Glitched lobbies and their servers come and go. When none is glitched, Level Farm (glitched servers) waits.
+- Glitched lobbies and their servers come and go.
 - It plays real rounds on your account and sends far more packets than a normal game. Innersloth can act against accounts that do this.

@@ -125,6 +125,9 @@ internal sealed class ModNews
             ParseModNewsContent(config, _nextAnnouncementNumber);
             _nextAnnouncementNumber++;
         }
+
+        // Even BETTER Among Us: every version in the changelog, each with a number of its own for good
+        EbauNews.AddAll();
     }
 
     /// <summary>

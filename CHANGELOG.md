@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to **Even BETTER Among Us** are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version numbers follow [Semantic Versioning](https://semver.org/): a new feature raises the middle number, a bug fix raises the last number.
 
@@ -9,6 +9,38 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 ## [Unreleased]
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
+
+## [1.18.7] - 2026-12-15
+
+### Fixed
+
+- **The installer works when you run it.** Windows blocks `.ps1` scripts by default, so right-clicking `Install-EvenBetter.ps1` and choosing **Run with PowerShell** opened a window that closed at once without installing anything. The release now has **`Install EBAU.bat`**: double-click it and the installer runs. The installer window also stays open until you press Enter, so its messages (and any error) can be read.
+- **EBAU no longer flags you as a cheater.** While the Auto Farm left and re-hosted lobbies, the anti-cheat could keep counting your own packets against the player you had just been, decide that was "RPC Spam" and save your own account to its cheater list. From then on **Flagged Player** showed over your own name in every lobby. EBAU now never checks, flags or saves your own account (matched by player, friend code and account id), and an entry about you that was already saved is removed the next time the game starts.
+- **The drain timer shows the real time left.** The orange hourglass bar threw away every drain level that took longer than 30 seconds (which is all of them) and guessed about 5 seconds a level, so a 45 minute drain showed as 5 minutes. A level is now counted as one whole round (the round, its countdown, the wait in the lobby and the end screen), the real rounds are timed as they come, and the bar shows the time left with the time of day the drain should end, for example `45m 30s ~2:39 PM`.
+- **Stop resets the bars.** After **Stop**, the farm bar and LIVE went on showing the last glitch lobby's +N levels and drain time from the main menu. They now show your current level and beans, the timer reads 0:00 and cracks a second 0, and the session counts (+beans this session, cracks a second) start again from zero.
+
+### Changed
+
+- **The Auto Farm runs as it comes.** The built-in presets and routines are now the tuned ones the farm is run with, so installing EBAU and pressing **Run** on Automatic Level Farm is all it takes, with nothing to change.
+  - **Automatic Level Farm**: PlayStation mode, a 4-player lobby on Europe, a short test round, Solo Farm with a 1 second start countdown, then Drain until the drain is done, and over again.
+  - **Solo Farm**: crack loop on with a 5 ms interval, packets of 40, packed; kill gap 85 ms, shield settle 20 ms, kill range 10 with ultra distance; round held open and ended when the turn ends; roles forced; intro skipped.
+  - **Drain**: 30 second rounds, auto-start after 0.25 s, a 1 second countdown, intro skip, 0.25 s on the end screen, round held open for the 30 seconds, roles forced, and the drain stops at level 80.
+  - The game-wide defaults follow them (round 30 s, idle wait 0.25 s, end screen 0.25 s, countdown 1 s, stop draining at 80, crack interval 5 ms, kill gap 80 ms, shield settle 20 ms, auto-kill and auto-protect off, turns of 60 s, vote kicks ignored in your lobby).
+  - On the first start of 1.18.7 the built-in presets (Solo Farm, Drain, OFF) and routines (Automatic Level Farm, Bean Farm) are replaced with these. Presets and routines you made yourself are kept, and your old settings are saved as `BepInEx\config\ebau.farm.before-1.18.7.json`.
+- **A new Bean Farm.** It is now the Automatic Level Farm built for beans: it banks XP the same way, then drains with 30 second rounds back to back as fast as they can start, each played as a **crewmate** who finishes every task. Beans at the end of a round grow with the tasks you finished and with a win, and the level-up bonus multiplies them; a drain levels you up every round, so every round pays the bonus, and as a crewmate with every task done the round also counts as a win.
+
+### Added
+
+- **EBAU news in the game's announcements.** The announcements on the main menu now have an item for every Even BETTER Among Us version, from `1.0.0` to this one, each with its date, a headline and the full list of changes from this changelog, plus a link to the release. New versions bring their own news with them. Like the game's own news, an EBAU item has the "new" mark until you open it once, and it never comes back after that. The EBAU logo now sits beside these EBAU items instead of beside the original BetterAmongUs news.
+- **NCAU cheater list in `/scan`.** `/scan` now also checks every player's friend code against the community cheater list at [ncau.net](https://ncau.net/cheaters) (No Cheaters Among Us). A player on it is shown with what the site says about them now: the cheats used, when they were last seen cheating (date and how long ago), the names they are known by, whether it is an alt account, and a link to their entry. The host can remove them with `/scan kick` or `/scan ban`; players NCAU marks as stopped cheating are shown but not removed. The list is downloaded on the first scan (about 15 seconds) and kept for 6 hours in `Better_Data\ncau-cheaters.json`; only the cheaters the site itself shows are used, and only what `/scan` displays is kept.
+- **The installer asks which Among Us you have.** Before it does anything it asks: Steam, Epic Games, Microsoft Store (Xbox app) or itch.io, then looks for the game in that store's usual places (every Steam library; the Epic launcher's list and `Program Files\Epic Games`; `XboxGames\Among Us\Content` on every drive; the itch app's games folder, Downloads and Desktop). If it can not find it, a window opens to pick your Among Us folder (picking the folder above it works too). It asks Windows for administrator rights when the game folder needs them (Epic Games installs to Program Files), waits for you to close Among Us instead of stopping, and run from GitHub's source code download (no game files next to it) it offers to download the latest release and install that. A new install guide covers itch.io.
+- **Bean Drain preset and "do tasks".** A new preset for the Bean Farm: Drain without forced roles (alone in your lobby you are a crewmate) and with the new **do tasks** setting on (DRAIN group). Do tasks sets the lobby you host to the most tasks the game allows (2 common, 3 long, 5 short) and finishes a crewmate's tasks one by one, spread across the round.
+- **Crash logs.** Two plain text files in the Among Us folder: `crash log.txt` keeps every crash, freeze and error from every session, and `latest crash log.txt` is started fresh each time the game opens and holds only that session. Each entry has the time, the screen, what the Auto Farm was doing, the memory in use and the error. A freeze is written when the game stops responding for 12 seconds. A session that never closed normally is written up at the next start with its last log lines, the game's own log and any crash report Unity left behind.
+
+### Removed
+
+- **Fast drain.** The fast drain setting (Off, Low, Mid, Max), the fast drain gap and the quick test round behind them are removed: they did not make the drain faster. Routines and presets that still set them keep working and the settings are ignored. The "use fast drain N times" block is now "play N rounds", and the test round is always an ordinary round.
+- **Level Farm (glitched servers)** no longer comes ready.
 
 ## [1.18.6] - 2026-12-14
 
@@ -447,7 +479,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.18.6...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.18.7...HEAD
+[1.18.7]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.7
 [1.18.6]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.6
 [1.18.5]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.5
 [1.17.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.17.1

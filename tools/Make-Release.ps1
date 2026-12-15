@@ -103,6 +103,7 @@ Copy-Item (Join-Path $root 'tools\EBAU-Switch') (Join-Path $game 'EBAU Switch') 
 
 # 3. Installer, license, notices, readme
 Copy-Item (Join-Path $root 'tools\Install-EvenBetter.ps1') $pkg
+Copy-Item -LiteralPath (Join-Path $root 'tools\Install EBAU.bat') -Destination $pkg
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $pkg 'LICENSE')
 Copy-Item (Join-Path $root 'vendor\THIRD-PARTY-NOTICES.txt') $pkg
 Copy-Item (Join-Path $root 'docs\install') (Join-Path $pkg 'install-guides') -Recurse
@@ -117,12 +118,16 @@ Even BETTER Among Us with CustomRoleTimers. You do not need to download anything
 Based on BetterAmongUs v$upstreamVersion by D1GQ (GPL-3.0). Unofficial fan-made mod, not affiliated with Innersloth.
 Made for Among Us v19.0.0 / 2026.9.29, played on v19.1.0 / 2026.12.1 (Steam, Windows).
 
-Install (Steam, Epic Games or Microsoft Store, Windows)
-  1. Extract this zip anywhere and close Among Us.
-  2. Right-click Install-EvenBetter.ps1 and choose "Run with PowerShell".
-     It finds your copy of Among Us (Steam, Epic Games or Xbox app / Microsoft Store; it asks if it finds
-     several or none), keeps a backup of your current
-     BetterAmongUs.dll, and copies everything in "game-files" into the game folder.
+Install (Steam, Epic Games, Microsoft Store or itch.io, Windows)
+  1. Extract this zip anywhere (right-click > Extract All) and close Among Us.
+  2. Double-click "Install EBAU.bat".
+     It asks which version of Among Us you have (Steam, Epic Games, Microsoft Store or itch.io) and looks
+     for it. If it can not find it, a window opens to pick your Among Us folder (the one with Among Us.exe).
+     It keeps a backup of your current BetterAmongUs.dll and copies everything in "game-files" into the
+     game folder. If the folder needs administrator rights (Epic Games), Windows asks for them.
+     Windows may show "Windows protected your PC" for a downloaded .bat: click More info > Run anyway.
+     (Install-EvenBetter.ps1 is the installer itself. Windows blocks .ps1 scripts by default, which is why
+     "Run with PowerShell" on it can open a window that closes at once; the .bat starts it properly.)
      Or do it by hand: copy everything inside the "game-files" folder into your Among Us folder
      (the one with Among Us.exe) and let it overwrite.
   3. Start the game. The first start takes longer than usual while BepInEx prepares itself.
@@ -146,7 +151,8 @@ Contents
   game-files\EBAU Switch\                          EBAU ON.bat and EBAU OFF.bat (turn the mod off without uninstalling),
                                                     EBAU FARM WATCHDOG.bat (keeps the Auto Farm going overnight)
                                                     and MOUSE LAG TEST.bat
-  Install-EvenBetter.ps1                            installer
+  Install EBAU.bat                                  double-click this to install
+  Install-EvenBetter.ps1                            the installer the .bat starts
   install-guides\                                   step by step guides for each store
   BetterAmongUs-original-changelog.txt              changelog of the original BetterAmongUs v$upstreamVersion
   LICENSE                                           GPL-3.0

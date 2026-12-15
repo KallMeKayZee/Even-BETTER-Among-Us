@@ -453,7 +453,7 @@ internal static class NetworkManager
     /// </summary>
     private static bool PlayerRpc(PlayerControl player, byte callId, MessageReader reader)
     {
-        if (player.ExtendedData() != null && BetterGameSettings.RpcRateLimiting.GetBool())
+        if (player.ExtendedData() != null && BetterGameSettings.RpcRateLimiting.GetBool() && !BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(player))
         {
             player.ExtendedData().AntiCheatInfo.RPCSentPS++;
             if (player.ExtendedData().AntiCheatInfo.RPCSentPS >= BetterGameSettings.RpcRateLimit.GetInt())
@@ -495,7 +495,7 @@ internal static class NetworkManager
         [HarmonyPrefix]
         internal static bool ShipStatus_UpdateSystem_Prefix(SystemTypes systemType, PlayerControl player, MessageReader msgReader)
         {
-            if (BetterGameSettings.RpcRateLimiting.GetBool())
+            if (BetterGameSettings.RpcRateLimiting.GetBool() && !BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(player))
             {
                 player.ExtendedData().AntiCheatInfo.RPCSentPS++;
                 if (player.ExtendedData().AntiCheatInfo.RPCSentPS >= BetterGameSettings.RpcRateLimit.GetInt())

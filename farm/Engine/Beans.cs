@@ -58,6 +58,14 @@ internal static class Beans
 
 	internal static float LastGrantRoundSeconds { get; private set; }
 
+	/// <summary>Stop: the session count starts again from the balance the account has now.</summary>
+	internal static void ResetSession()
+	{
+		SessionBeans = 0;
+		SessionGrants = 0;
+		_firstGrantAt = 0f;
+	}
+
 	internal static void RoundEnded()
 	{
 		_roundsSinceGrant++;

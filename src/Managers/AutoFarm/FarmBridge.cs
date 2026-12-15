@@ -93,14 +93,6 @@ internal static class FarmBridge
             var client = AmongUsClient.Instance;
             if (client != null && client.GameState != InnerNet.InnerNetClient.GameStates.NotJoined)
             {
-                try
-                {
-                    BetterAmongUs.Farm.Fast.Stand();
-                }
-                catch
-                {
-                    // Nothing to stand down
-                }
                 client.ExitGame(DisconnectReasons.ExitGame);
                 Log("Stop: left the game, going back to the main menu.");
                 return;

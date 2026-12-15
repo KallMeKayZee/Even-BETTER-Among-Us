@@ -113,15 +113,41 @@ public sealed class Preset
 	public void Complete()
 	{
 		PresetField[] all = PresetField.All;
+		HashSet<string> known = new HashSet<string>();
 		foreach (PresetField presetField in all)
 		{
+			known.Add(presetField.Command);
 			if (!Values.ContainsKey(presetField.Command))
 			{
 				Values[presetField.Command] = presetField.Default;
 			}
 		}
+		// Settings that no longer exist are dropped
+		List<string> gone = new List<string>();
+		foreach (string key in Values.Keys)
+		{
+			if (!known.Contains(key))
+			{
+				gone.Add(key);
+			}
+		}
+		foreach (string key in gone)
+		{
+			Values.Remove(key);
+		}
+		if (Leave != null)
+		{
+			Leave.RemoveAll((string c) => !known.Contains(c));
+		}
 	}
 
+	/// <summary>True for the presets EBAU ships with.</summary>
+	public static bool IsBuiltIn(string name)
+	{
+		return name == "Solo Farm" || name == "Drain" || name == "Bean Drain" || name == "OFF";
+	}
+
+	/// <summary>Banks XP in a glitch lobby: kills on a loop, the round kept open.</summary>
 	public static Preset SoloFarm()
 	{
 		return new Preset
@@ -136,7 +162,7 @@ public sealed class Preset
 				["killguard"] = 1.0,
 				["autokill"] = 1.0,
 				["sololoop"] = 1.0,
-				["sologap"] = 25.0,
+				["sologap"] = 5.0,
 				["soloburst"] = 40.0,
 				["solopack"] = 1.0,
 				["protectseconds"] = 60.0,
@@ -150,19 +176,21 @@ public sealed class Preset
 				["autonext"] = 0.0,
 				["startdelay"] = 2000.0,
 				["countdown"] = 0.0,
-				["skipcutscene"] = 0.0,
+				["skipcutscene"] = 1.0,
 				["nextdelay"] = 2500.0,
 				["killrange"] = 10.0,
 				["ultrarange"] = 1.0,
 				["autokickmode"] = 0.0,
 				["disablevotekick"] = 1.0,
-				["drainspeed"] = 0.0,
-				["fastgap"] = 500.0,
-				["drainstop"] = 100.0
+				["crewtasks"] = 0.0,
+				["drainstop"] = 80.0,
+				["map"] = 0.0,
+				["soloadaptive"] = 0.0,
+				["solotarget"] = 1400.0
 			}
 		};
 	}
-
+	/// <summary>Plays 30 second rounds back to back, one level each.</summary>
 	public static Preset Drain()
 	{
 		return new Preset
@@ -177,16 +205,16 @@ public sealed class Preset
 				["killguard"] = 0.0,
 				["autokill"] = 0.0,
 				["sololoop"] = 0.0,
-				["sologap"] = 40.0,
+				["sologap"] = 5.0,
 				["soloburst"] = 1.0,
 				["solopack"] = 0.0,
 				["protectseconds"] = 300.0,
 				["autoprotect"] = 0.0,
-				["roundseconds"] = 300.0,
+				["roundseconds"] = 30.0,
 				["endatalive"] = 0.0,
-				["endonturn"] = 0.0,
+				["endonturn"] = 1.0,
 				["forceroles"] = 1.0,
-				["keepalive"] = 0.0,
+				["keepalive"] = 1.0,
 				["autostart"] = 1.0,
 				["autonext"] = 1.0,
 				["startdelay"] = 250.0,
@@ -197,13 +225,58 @@ public sealed class Preset
 				["ultrarange"] = 0.0,
 				["autokickmode"] = 0.0,
 				["disablevotekick"] = 1.0,
-				["drainspeed"] = 3.0,
-				["fastgap"] = 200.0,
-				["drainstop"] = 100.0
+				["crewtasks"] = 0.0,
+				["drainstop"] = 80.0,
+				["map"] = 0.0,
+				["soloadaptive"] = 0.0,
+				["solotarget"] = 1400.0
 			}
 		};
 	}
-
+	/// <summary>Drain as a crewmate who finishes every task, for the most beans a round.</summary>
+	public static Preset BeanDrain()
+	{
+		return new Preset
+		{
+			Name = "Bean Drain",
+			Icon = "au_task",
+			Values = 
+			{
+				["killgap"] = 80.0,
+				["minshieldage"] = 20.0,
+				["killseconds"] = 300.0,
+				["killguard"] = 0.0,
+				["autokill"] = 0.0,
+				["sololoop"] = 0.0,
+				["sologap"] = 5.0,
+				["soloburst"] = 1.0,
+				["solopack"] = 0.0,
+				["protectseconds"] = 300.0,
+				["autoprotect"] = 0.0,
+				["roundseconds"] = 30.0,
+				["endatalive"] = 0.0,
+				["endonturn"] = 1.0,
+				["forceroles"] = 0.0,
+				["keepalive"] = 1.0,
+				["autostart"] = 1.0,
+				["autonext"] = 1.0,
+				["startdelay"] = 250.0,
+				["countdown"] = 1.0,
+				["skipcutscene"] = 1.0,
+				["nextdelay"] = 250.0,
+				["killrange"] = 10.0,
+				["ultrarange"] = 0.0,
+				["autokickmode"] = 0.0,
+				["disablevotekick"] = 1.0,
+				["crewtasks"] = 1.0,
+				["drainstop"] = 80.0,
+				["map"] = 0.0,
+				["soloadaptive"] = 0.0,
+				["solotarget"] = 1400.0
+			}
+		};
+	}
+	/// <summary>Everything off - an ordinary game.</summary>
 	public static Preset Off()
 	{
 		return new Preset
@@ -238,19 +311,18 @@ public sealed class Preset
 				["ultrarange"] = 0.0,
 				["autokickmode"] = 0.0,
 				["disablevotekick"] = 1.0,
-				["drainspeed"] = 0.0,
-				["fastgap"] = 500.0,
+				["crewtasks"] = 0.0,
 				["drainstop"] = 100.0
 			}
 		};
 	}
-
 	public static List<Preset> Defaults()
 	{
 		return new List<Preset>
 		{
 			SoloFarm(),
 			Drain(),
+			BeanDrain(),
 			Off()
 		};
 	}

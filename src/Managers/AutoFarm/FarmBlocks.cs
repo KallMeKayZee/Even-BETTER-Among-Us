@@ -238,7 +238,7 @@ internal static class FarmBlocks
         new() { Group = "Control", Words = "wait 3 seconds", Make = () => new[] { S("wait", "", 3) } },
         new() { Group = "Control", Words = "wait  farm turn  + 8 s", Make = () => new[] { S("wait", "", 8, 0, true) } },
         new() { Group = "Control", Words = "wait until  # glitch lobbies > 0  max 0", Make = () => new[] { S("waitgl") } },
-        new() { Group = "Control", Words = "use fast drain 80 times", Make = () => new[] { S("drainrounds", "", 80) } },
+        new() { Group = "Control", Words = "play 80 rounds", Make = () => new[] { S("drainrounds", "", 80) } },
         new() { Group = "Control", Words = "wait until  not draining  max 10", Make = () => new[] { S("drained", "", 10) } },
         new() { Group = "Control", Words = "stop if the code is not glitched", Make = () => new[] { S("checkgl") } },
         new() { Group = "Lobby", Words = "leave the lobby", Make = () => new[] { S("leave") } },
@@ -258,7 +258,7 @@ internal static class FarmBlocks
         new() { Group = "Basic", Words = "reset the counters", Make = () => new[] { S("set", "resetsession") } },
         new() { Group = "Settings", Words = "turn  setting  on", Make = () => new[] { S("set", "sololoop 1") }, Side = true },
         new() { Group = "Settings", Words = "set  setting  to 40", Make = () => new[] { S("set", "soloburst 40") }, Side = true },
-        new() { Group = "Settings", Words = "choose  setting  value", Make = () => new[] { S("set", "drainspeed 3") }, Side = true },
+        new() { Group = "Settings", Words = "choose  setting  value", Make = () => new[] { S("set", "map 0") }, Side = true },
         new() { Group = "Settings", Words = "turn Client Side Glitch Lobby spoof on", Make = () => new[] { S("set", "playstation 1") }, Side = true },
         new() { Group = "Settings", Words = "keep the round going on", Make = () => new[] { S("set", "keepalive 1") }, Side = true },
         new() { Group = "Settings", Words = "make me impostor on", Make = () => new[] { S("set", "forceroles 1") }, Side = true },
@@ -722,9 +722,9 @@ internal static class FarmBlocks
                 break;
             case "drainrounds":
                 group = "Control";
-                segs.Add(Word("use fast drain"));
+                segs.Add(Word("play"));
                 segs.Add(Num(() => st.Number <= 0 ? 80 : st.Number, v => st.Number = v, 1, 100000));
-                segs.Add(Word("times"));
+                segs.Add(Word("rounds"));
                 break;
             case "repeat": group = "Control"; segs.Add(Word("repeat forever")); break;
             case "set": SetBlock(st, segs, out group); break;

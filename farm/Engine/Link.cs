@@ -105,44 +105,19 @@ internal static class Link
 			Solo.Set(flag);
 			break;
 		case "drainspeed":
-		{
-			if (int.TryParse(text2, out var result39))
-			{
-				FarmConfig.DrainSpeed.Value = Math.Max(0, Math.Min(3, result39));
-				ManualLogSource logger16 = FarmConfig.Logger;
-				logger16.LogInfo(FarmConfig.DrainSpeed.Value switch
-				{
-					0 => "Fast drain off - the ordinary drain.", 
-					1 => "Fast drain 1 - no waits in the lobby or on the end screen.", 
-					2 => "Fast drain 2 - no waits, and no end screen.", 
-					_ => "Fast drain 3 - no waits, no end screen and no round. Experimental.", 
-				});
-			}
+		case "fastgap":
+			// No longer used; old routines may still send them
 			break;
-		}
+		case "crewtasks":
+			FarmConfig.DoTasks.Value = flag;
+			FarmConfig.Logger.LogInfo((object)(flag ? "Do tasks ON - most tasks in the lobby, and a crewmate's tasks are finished over the round." : "Do tasks off."));
+			break;
 		case "drainstop":
 		{
 			if (int.TryParse(text2, out var result36))
 			{
 				FarmConfig.DrainStopLevel.Value = Math.Max(0, Math.Min(299, result36));
 				FarmConfig.Logger.LogInfo((object)((FarmConfig.DrainStopLevel.Value == 0) ? "Drain runs to the end of the pocket." : $"Drain stops at lobby level {FarmConfig.DrainStopLevel.Value}."));
-			}
-			break;
-		}
-		case "fastgap":
-		{
-			if (int.TryParse(text2, out var result22))
-			{
-				FarmConfig.FastGapMs.Value = Math.Max(0, Math.Min(5000, result22));
-				ManualLogSource logger7 = FarmConfig.Logger;
-				BepInExInfoLogInterpolatedStringHandler val2 = new BepInExInfoLogInterpolatedStringHandler(56, 1, out flag2);
-				if (flag2)
-				{
-					((BepInExLogInterpolatedStringHandler)val2).AppendLiteral("Fast drain gap set to ");
-					((BepInExLogInterpolatedStringHandler)val2).AppendFormatted<int>(FarmConfig.FastGapMs.Value);
-					((BepInExLogInterpolatedStringHandler)val2).AppendLiteral("ms in the lobby before each start.");
-				}
-				logger7.LogInfo(val2);
 			}
 			break;
 		}

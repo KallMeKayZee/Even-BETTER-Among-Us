@@ -4,7 +4,7 @@ Everything you need is in one zip: the BepInEx mod loader, the original BetterAm
 
 > **Not tested yet.** The author only plays on Steam. The original BetterAmongUs says its zip works for Steam, Epic Games and Microsoft Store, and the same loader files are used here, but this mod has not been tried on the Microsoft Store version. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
 
-> Other stores: [Steam](steam.md) · [Epic Games](epic-games.md)
+> Other stores: [Steam](steam.md) · [Epic Games](epic-games.md) · [itch.io](itch-io.md)
 
 ## What you need
 
@@ -17,10 +17,10 @@ Everything you need is in one zip: the BepInEx mod loader, the original BetterAm
 
 1. **Download and extract.** Extract the zip anywhere, for example your Downloads folder. Do **not** extract it into the game folder.
 2. **Close Among Us.**
-3. **Run the installer.** Open the extracted folder, right-click `Install-EvenBetter.ps1` and choose **Run with PowerShell**.
+3. **Run the installer.** Open the extracted folder and double-click `Install EBAU.bat`. If Windows shows "Windows protected your PC", click **More info** and **Run anyway**. The installer asks which version of Among Us you have; pick this store. If it can not find the game, a window opens to pick your Among Us folder (the one with `Among Us.exe`).
    - It looks for the Xbox app copy of Among Us by itself (the `XboxGames\Among Us\Content` folder on each drive). If it finds more than one copy of the game, it asks which one.
    - It saves your current `BetterAmongUs.dll` as `BetterAmongUs.dll.backup` (once), keeps your existing `BepInEx.cfg`, and copies everything from the `game-files` folder into the game folder.
-   - If it says it could not find the game, type the folder path when it asks. Use the folder from the steps below.
+   - If it can not find the game, a window opens to pick the folder. Use the folder from the steps below (the `Content` folder; picking `Among Us` above it also works).
 4. **Start the game from the Xbox app** with the normal **Play** button. The first start takes longer while BepInEx prepares itself.
 
 ### Doing it by hand instead
