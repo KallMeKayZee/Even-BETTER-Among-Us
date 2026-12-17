@@ -150,7 +150,7 @@ internal static class ShownLevel
 		{
 			return;
 		}
-		PlayerData player = DataManager.Player;
+		PlayerData player = (DataManager.IsPlayerLoaded ? DataManager.Player : null);
 		PlayerStatsData val = ((player != null) ? player.Stats : null);
 		if (val != null)
 		{
@@ -183,7 +183,7 @@ internal static class ShownLevel
 		_swapped = false;
 		try
 		{
-			PlayerData player = DataManager.Player;
+			PlayerData player = (DataManager.IsPlayerLoaded ? DataManager.Player : null);
 			PlayerStatsData val = ((player != null) ? player.Stats : null);
 			if (val != null)
 			{

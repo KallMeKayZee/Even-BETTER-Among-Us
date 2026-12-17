@@ -47,7 +47,7 @@ internal static class BetterAntiCheat
         {
             foreach (var player in BAUPlugin.AllPlayerControls)
             {
-                if (SelfGuard.IsSelf(player))
+                if (SelfGuard.IsSelf(player) || AntiCheatWhitelist.Contains(player))
                     continue;
 
                 if (BetterDataManager.Files.BetterDataFile.SickoData.Any(info => info.CheckPlayerData(player.Data)))
@@ -95,6 +95,9 @@ internal static class BetterAntiCheat
         if (!IsEnabled)
             return;
 
+        if (AntiCheatWhitelist.Contains(player))
+            return;
+
         MessageReader reader = MessageReader.Get(oldReader);
         RPCHandler.HandleRPC(callId, player, reader, HandlerFlag.CheatRpcCheck);
         reader.Recycle();
@@ -124,6 +127,9 @@ internal static class BetterAntiCheat
         if (player.IsLocalPlayer() && player.IsHost())
             return;
 
+        if (AntiCheatWhitelist.Contains(player))
+            return;
+
         MessageReader reader = MessageReader.Get(oldReader);
         RPCHandler.HandleRPC(callId, player, reader, HandlerFlag.AntiCheat);
         reader.Recycle();
@@ -143,6 +149,7 @@ internal static class BetterAntiCheat
             if (player == null || player.Data == null) return true;
             if (!IsEnabled || !BAUConfigs.AntiCheat.Value || BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Anticheat) || !BetterGameSettings.DetectInvalidRpcs.GetBool()) return true;
             if (player.IsLocalPlayer() && player.IsHost()) return true;
+            if (AntiCheatWhitelist.Contains(player)) return true;
 
             MessageReader reader = MessageReader.Get(oldReader);
 

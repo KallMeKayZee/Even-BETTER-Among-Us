@@ -57,6 +57,11 @@ internal static class FarmMenu
 
     internal static void Show()
     {
+        if (BetterAmongUs.Farm.StoreBlock.Blocked)
+        {
+            BetterNotificationManager.Notify("<b>Auto Farm</b>: " + BetterAmongUs.Farm.StoreBlock.Why, 10f);
+            return;
+        }
         _shown = true;
         FarmBridge.EnsureRunner();
     }

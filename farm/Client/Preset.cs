@@ -183,7 +183,6 @@ public sealed class Preset
 				["autokickmode"] = 0.0,
 				["disablevotekick"] = 1.0,
 				["crewtasks"] = 0.0,
-				["drainstop"] = 80.0,
 				["map"] = 0.0,
 				["soloadaptive"] = 0.0,
 				["solotarget"] = 1400.0
@@ -226,7 +225,6 @@ public sealed class Preset
 				["autokickmode"] = 0.0,
 				["disablevotekick"] = 1.0,
 				["crewtasks"] = 0.0,
-				["drainstop"] = 80.0,
 				["map"] = 0.0,
 				["soloadaptive"] = 0.0,
 				["solotarget"] = 1400.0
@@ -269,7 +267,6 @@ public sealed class Preset
 				["autokickmode"] = 0.0,
 				["disablevotekick"] = 1.0,
 				["crewtasks"] = 1.0,
-				["drainstop"] = 80.0,
 				["map"] = 0.0,
 				["soloadaptive"] = 0.0,
 				["solotarget"] = 1400.0
@@ -311,8 +308,7 @@ public sealed class Preset
 				["ultrarange"] = 0.0,
 				["autokickmode"] = 0.0,
 				["disablevotekick"] = 1.0,
-				["crewtasks"] = 0.0,
-				["drainstop"] = 100.0
+				["crewtasks"] = 0.0
 			}
 		};
 	}

@@ -155,7 +155,8 @@ internal static class EbauNews
         }
 
         // Links use the game's own form, [address]text[], which it turns into a link that can be clicked
-        sb.Append($"\n<size=85%><#5f6b66>Full release: </color>[{Repo}/releases/tag/v{version}]v{version} on GitHub[]</size>");
+        // The game's link markup eats the "<" of a tag right after it, so the link goes last, outside the size tag
+        sb.Append($"\n<size=85%><#5f6b66>Full release: </color></size>[{Repo}/releases/tag/v{version}]v{version} on GitHub[]");
 
         return new Item(FirstNumber + major * 10000 + minor * 100 + patch, version, date, subTitle, sb.ToString().Trim('\n'));
     }

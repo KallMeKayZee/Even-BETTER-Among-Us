@@ -109,6 +109,16 @@ function Find-Epic {
             } catch { }
         }
     }
+    # The newer Epic Games Launcher keeps its list of installed games here instead (one JSON object a line)
+    $eglv2 = Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2\installations.jsonl'
+    if (Test-Path -LiteralPath $eglv2) {
+        foreach ($line in (Get-Content -LiteralPath $eglv2 -ErrorAction SilentlyContinue)) {
+            try {
+                $j = $line | ConvertFrom-Json
+                if ($j.dir -and ($j.artifactId -eq '963137e4c29d4c79a81323b8fab03a40' -or $j.namespace -eq '33956bcb55d4452d8c47e16b94e294bd' -or $j.dir -match 'AmongUs|Among Us')) { $dirs.Add($j.dir) }
+            } catch { }
+        }
+    }
     $dirs.Add('C:\Program Files\Epic Games\AmongUs')
     $dirs.Add('C:\Program Files\Epic Games\Among Us')
     return $dirs

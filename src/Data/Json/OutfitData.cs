@@ -98,12 +98,32 @@ internal sealed class OutfitData
     }
 
     private static bool ignoreChange;
+    private static bool _initPending;
+
+    /// <summary>
+    /// Finishes <see cref="Initialize"/> once the game has loaded the player data (checked every frame).
+    /// </summary>
+    internal static void InitializeWhenLoaded()
+    {
+        if (_initPending && DataManager.IsPlayerLoaded)
+            Initialize();
+    }
 
     /// <summary>
     /// Initializes the outfit data system and sets up change listeners.
     /// </summary>
     internal static void Initialize()
     {
+        // Wait until the game has loaded the player data itself. On the Microsoft Store version that data is the
+        // Xbox save, which is only there once the game has signed in; reading it before then makes the game start a
+        // new, empty profile (age check again, all news unread) instead of loading the real one.
+        if (!DataManager.IsPlayerLoaded)
+        {
+            _initPending = true;
+            return;
+        }
+        _initPending = false;
+
         FindCurrentPreset();
 
         var Save = () =>

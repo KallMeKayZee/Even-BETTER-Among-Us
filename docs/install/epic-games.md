@@ -2,7 +2,7 @@
 
 Everything you need is in one zip: the BepInEx mod loader, the original BetterAmongUs `v1.3.4` files, Even BETTER Among Us and CustomRoleTimers. You do not need to download anything else.
 
-> **Not tested yet.** The author only plays on Steam. The original BetterAmongUs says its zip works for Steam, Epic Games and Microsoft Store, and the same loader files are used here, but this mod has not been tried on the Epic version. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
+> **Tested on the Epic Games version** (`v1.19.0`, Among Us `2026.12.1`): the mod, the Auto Farm and its restarts work the same as on Steam. Always start the game from the Epic Games Launcher: Epic only signs the game in when its launcher starts it, and started from `Among Us.exe` it stops at "Unable to get Epic Account ID". The Auto Farm's own restarts go through the launcher too. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
 
 > Other stores: [Steam](steam.md) · [Microsoft Store / Xbox app](microsoft-store.md) · [itch.io](itch-io.md)
 

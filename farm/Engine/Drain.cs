@@ -123,7 +123,7 @@ internal static class Drain
 		}
 		_idleSince = -1f;
 		Started++;
-		manager.BeginGame();
+		LobbyStart.Begin(manager);
 		Status = "start sent";
 		if (Started > 0)
 		{

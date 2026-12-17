@@ -82,7 +82,7 @@ Click **Done** when you are finished, then **Run** on the card. The editor is on
 A preset is a set of farm settings you can apply in one click, by hand or from a routine block. On **RUN**, click a preset to apply it; its sliders button opens the preset editor. Four come ready and you can add your own:
 
 - **Solo Farm**: banks XP in a glitch lobby. The crack loop runs (5 ms interval, packets of 40, packed), the round is held open, roles are forced and the intro is skipped.
-- **Drain**: 30 second rounds back to back: auto-start after 0.25 s, a 1 second countdown, intro skip, 0.25 s on the end screen, and the drain stops at level 80.
+- **Drain**: 30 second rounds back to back: auto-start after 0.25 s, a 1 second countdown, intro skip and 0.25 s on the end screen. The drain always takes every level the farm banked: it runs until the pocket is empty or a round no longer adds a level.
 - **Bean Drain**: Drain played as a crewmate with **do tasks** on (roles are not forced).
 - **OFF**: everything off, an ordinary game.
 
@@ -90,7 +90,7 @@ The preset editor has three groups:
 
 - **ACTION**: crack loop, crack interval, packet size, pack the packets.
 - **ROUNDS**: map, round duration, end at alive, end on turn end, force roles, don't end round, disable vote kick.
-- **DRAIN**: auto-start, quick next, idle wait, start countdown, intro skip, do tasks, stop draining at level, wait on end screen.
+- **DRAIN**: auto-start, quick next, idle wait, start countdown, intro skip, do tasks, wait on end screen.
 
 A lit **keep** next to a setting leaves it as it is when the preset is applied.
 
@@ -159,6 +159,7 @@ To measure stutters inside the game, set `HitchLog = true` in the `Diagnostics` 
 
 ## Removed
 
+- **Stop draining at level** (`1.18.5` to `1.18.7`): the drain used to stop when the glitch lobby reached a set level (80 by default). It now always drains every level the farm banked. Routines and presets that still set it keep working and the value is ignored.
 - **Fast drain** (`1.18.5` to `1.18.6`): the fast drain setting, the fast drain gap and the quick test round behind them are gone; they did not make the drain faster. Routines and presets that still set them keep working and the settings are ignored. The "use fast drain N times" block is now "play N rounds".
 - **Level Farm (glitched servers)** (`1.18.5` to `1.18.6`): no longer comes ready. A copy you changed yourself is removed by the 1.18.7 update too; your old settings file is kept as `BepInEx\config\ebau.farm.before-1.18.7.json`.
 - **The old Auto Farm** (`1.14.0` to `1.17.1`): its Level Farm, Settings and Platform tabs, the kill-count learning and `matches.csv` are gone. PlayStation mode replaces the platform spoof. Its old settings are no longer read.
@@ -166,6 +167,7 @@ To measure stutters inside the game, set `HitchLog = true` in the `Diagnostics` 
 
 ## Limits
 
-- Tested on Steam for Windows only.
+- Works on the Steam, Epic Games and itch.io versions for Windows. Start the Epic Games version from the Epic Games Launcher; the farm's own restarts do the same.
+- **Off on the Microsoft Store version.** Farming there can leave an account stuck, so that every glitch lobby starts at level 100 and drains add no levels, and nothing on the player's side clears it. On that version the farm menu does not open and routines do not start.
 - Glitched lobbies and their servers come and go.
 - It plays real rounds on your account and sends far more packets than a normal game. Innersloth can act against accounts that do this.

@@ -39,7 +39,7 @@ internal static class LevelRestore
 			{
 				return;
 			}
-			PlayerData player = DataManager.Player;
+			PlayerData player = (DataManager.IsPlayerLoaded ? DataManager.Player : null);
 			PlayerStatsData val = ((player != null) ? player.Stats : null);
 			if (val == null)
 			{
@@ -114,7 +114,7 @@ internal static class LevelRestore
 		}
 		try
 		{
-			PlayerData player = DataManager.Player;
+			PlayerData player = (DataManager.IsPlayerLoaded ? DataManager.Player : null);
 			PlayerStatsData val = ((player != null) ? player.Stats : null);
 			if (val == null)
 			{
@@ -127,8 +127,9 @@ internal static class LevelRestore
 			uint old = val.Level + 1;
 			val.Level = (uint)(level - 1);
 			// The glitch lobby's pocket is not progress at the real level
-			int cost = BetterAmongUs.Farm.Client.XpTable.CostOf(level);
-			if (cost > 0)
+			// The level table only goes so far; past it the formula overflows, so the game's own figure is kept
+			int cost = (level < 299) ? BetterAmongUs.Farm.Client.XpTable.CostOf(level) : 0;
+			if (cost > 0 && cost < int.MaxValue)
 			{
 				val.XpForNextLevel = (uint)cost;
 			}

@@ -2,7 +2,7 @@
 
 Everything you need is in one zip: the BepInEx mod loader, the original BetterAmongUs `v1.3.4` files, Even BETTER Among Us and CustomRoleTimers. You do not need to download anything else.
 
-> **Not tested yet.** The author only plays on Steam. The original BetterAmongUs says its zip works for Steam, Epic Games and Microsoft Store, and the same loader files are used here, but this mod has not been tried on the Microsoft Store version. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
+> **Tested on the Microsoft Store version** (`v1.19.1`, Among Us `2026.12.1`): the mod works the same as on Steam, **except the Auto Farm, which is off on this version** (farming here can leave your account stuck at level 100 in glitch lobbies; farm on the Steam, Epic Games or itch.io version). Start the game from the Xbox app or the Start menu, not from `Among Us.exe`: only then does it sign in to Xbox and load your save. Coming from an older EBAU, the first start asks for your date of birth one more time (older versions never got to save it); after that it is remembered, and so is the news you have read. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
 
 > Other stores: [Steam](steam.md) · [Epic Games](epic-games.md) · [itch.io](itch-io.md)
 

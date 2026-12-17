@@ -406,6 +406,21 @@ internal static class Farm
 
 	internal static void Tick()
 	{
+		if (StoreBlock.Blocked)
+		{
+			if (Armed)
+			{
+				Armed = false;
+				ClearTimers();
+			}
+			if (Routine.Active)
+			{
+				Routine.Stop();
+			}
+			StoreBlock.Announce();
+			Idle("off on the Microsoft Store version of Among Us");
+			return;
+		}
 		if (Lock.Locked)
 		{
 			if (Armed)

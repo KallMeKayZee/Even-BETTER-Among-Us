@@ -825,6 +825,13 @@ public static class FarmClient
 		{
 			return;
 		}
+		if (StoreBlock.Blocked)
+		{
+			S.ResumeRoutine = "";
+			Save();
+			Say(StoreBlock.Why);
+			return;
+		}
 		if (AtLevelLimit(out var why))
 		{
 			Say(why);
@@ -987,6 +994,11 @@ public static class FarmClient
 	{
 		if (B("glitched") && I("realLevel") > 0 && I("level") > 0)
 		{
+			// The engine keeps a glitch lobby glitched when a long drain takes its level past the floor
+			if (B("lobbyGlitched"))
+			{
+				return true;
+			}
 			int num = I("glitchFloor");
 			return I("level") < ((num <= 0) ? 101 : num);
 		}
@@ -1032,7 +1044,14 @@ public static class FarmClient
 		{
 			return I("level");
 		}
-		return I("realLevel") + I("carriedLevels") + Math.Max(0, I("level") - 1);
+		return I("realLevel") + I("carriedLevels") + Math.Max(0, I("level") - GlitchBase());
+	}
+
+	/// <summary>The level the glitch lobby started at (1 unless the server handed it a higher one).</summary>
+	private static int GlitchBase()
+	{
+		int num = I("glitchBase");
+		return (num <= 0) ? 1 : num;
 	}
 
 	public static int ShownLevel()
@@ -1042,7 +1061,7 @@ public static class FarmClient
 			return LevelNow();
 		}
 		bool unsure;
-		return I("realLevel") + I("carriedLevels") + Math.Max(0, I("level") - 1) + ToDrain(out unsure);
+		return I("realLevel") + I("carriedLevels") + Math.Max(0, I("level") - GlitchBase()) + ToDrain(out unsure);
 	}
 
 	private static void PushDrain()

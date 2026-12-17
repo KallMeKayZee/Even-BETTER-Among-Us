@@ -2,7 +2,7 @@
 
 Everything you need is in one zip: the BepInEx mod loader, the original BetterAmongUs `v1.3.4` files, Even BETTER Among Us and CustomRoleTimers. You do not need to download anything else.
 
-> **Not tested yet.** The author only plays on Steam. The itch.io version is the same Windows game, so the same loader files should work, but this mod has not been tried on it. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
+> **Tested on the itch.io version** (`v1.19.0`, Among Us `2026.12.1`): the mod and the Auto Farm work the same as on Steam. If something goes wrong, please open an [issue](https://github.com/KallMeKayZee/Even-BETTER-Among-Us/issues) with your `BepInEx\LogOutput.log`.
 
 > Other stores: [Steam](steam.md) · [Epic Games](epic-games.md) · [Microsoft Store / Xbox app](microsoft-store.md)
 

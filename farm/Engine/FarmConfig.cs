@@ -57,10 +57,7 @@ internal static class FarmConfig
 
 	internal static ConfigEntry<int> CountdownSeconds;
 
-
 	internal static ConfigEntry<bool> DoTasks;
-
-	internal static ConfigEntry<int> DrainStopLevel;
 
 	internal static ConfigEntry<bool> LiftMinPlayers;
 
@@ -228,7 +225,6 @@ internal static class FarmConfig
 		AutoStart = Cfg.Bind<bool>("Draining", "AutoStart", false, "Start the lobby again every time it falls idle, so matches can be run back to back.");
 		AutoStartDelayMs = Cfg.Bind<int>("Draining", "AutoStartDelayMs", 250, "How long the lobby must sit idle before it is started, in milliseconds.");
 		CountdownSeconds = Cfg.Bind<int>("Draining", "CountdownSeconds", 1, "How long the lobby countdown runs once BEGIN is pressed, in seconds.");
-		DrainStopLevel = Cfg.Bind<int>("Draining", "DrainStopLevel", 80, "A routine's 'until drained' step also finishes when the glitch lobby's level reaches this, even with XP left in the pocket.");
 		DoTasks = Cfg.Bind<bool>("Draining", "DoTasks", false, "Bean Farm: the lobby gets the most tasks, and in a round where you are a crewmate your tasks are finished one by one over the round (tasks and a win add beans).");
 		LiftMinPlayers = Cfg.Bind<bool>("Draining", "LiftMinPlayers", true, "Let a lobby you host start with fewer than four players.");
 		SkipCutscene = Cfg.Bind<bool>("Draining", "SkipCutscene", true, "Skip the Shhh card, the team reveal and the role screen at the start of a round.");
@@ -347,7 +343,6 @@ internal static class FarmConfig
 		Patch(val3, typeof(FixedServerPatch));
 		Patch(val3, typeof(ModdedVersionPatch));
 		Patch(val3, typeof(ModdedFlagPatch));
-		Patch(val3, typeof(PlaystationTypePatch));
 		Patch(val3, typeof(PlaystationHelloPatch));
 		Patch(val3, typeof(PlaystationSerializePatch));
 		Patch(val3, typeof(ShownLevelPatch));

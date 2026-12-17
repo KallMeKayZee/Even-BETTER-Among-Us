@@ -57,14 +57,31 @@ internal static class InnerNetClientPatch
     [HarmonyPrefix]
     private static void InnerNetClient_KickPlayer_Prefix(ref int clientId, ref bool ban)
     {
-        // When banning a player, add them to BAU's custom ban list if enabled
-        if (ban && BetterGameSettings.UseBanPlayerList.GetBool())
-        {
-            // Get player info from client ID
-            NetworkedPlayerInfo info = Utils.PlayerFromClientId(clientId).Data;
+        if (!ban)
+            return;
 
+        NetworkedPlayerInfo? info = null;
+        try
+        {
+            info = Utils.PlayerFromClientId(clientId)?.Data;
+        }
+        catch
+        {
+            // Left already
+        }
+
+        // When banning a player, add them to BAU's custom ban list if enabled
+        if (info != null && BetterGameSettings.UseBanPlayerList.GetBool())
+        {
             // Add player to ban list using both friend code and PUID
             BetterDataManager.AddToBanList(info.FriendCode, info.Puid);
+        }
+
+        // A ban from your own lobby is kept by EBAU (so /unban can lift it) and the server is asked for a kick
+        if (info != null && GameState.IsHost)
+        {
+            BetterAmongUs.Modules.AntiCheat.LobbyBans.Add(info);
+            ban = false;
         }
     }
 }

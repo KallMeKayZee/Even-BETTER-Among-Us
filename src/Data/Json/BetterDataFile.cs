@@ -56,8 +56,8 @@ internal sealed class BetterDataFile : AbstractJsonFile
     {
         info = ("", "");
 
-        // Never about the user of this game
-        if (BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(data))
+        // Never about the user of this game, or a player on the whitelist
+        if (BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(data) || BetterAmongUs.Modules.AntiCheat.AntiCheatWhitelist.Contains(data))
             return false;
 
         if (SickoData.Any(info => info.CheckPlayerData(data)))
@@ -104,7 +104,7 @@ internal sealed class BetterDataFile : AbstractJsonFile
     /// <returns>A tuple containing whether a match was found and the reason for the match.</returns>
     internal (bool check, string reason) CheckPlayerDataWithReason(NetworkedPlayerInfo data)
     {
-        if (BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(data))
+        if (BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(data) || BetterAmongUs.Modules.AntiCheat.AntiCheatWhitelist.Contains(data))
             return (false, "");
 
         foreach (var info in AllCheatData)

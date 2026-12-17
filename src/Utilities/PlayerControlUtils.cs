@@ -139,6 +139,8 @@ internal static class PlayerControlUtils
     /// <param name="forceBan">Whether to force a ban regardless of settings.</param>
     internal static void Kick(this PlayerControl player, bool ban = false, string setReasonInfo = "", bool antiCheatBan = false, bool bypassDataCheck = false, bool forceBan = false)
     {
+        // The anti-cheat asks the host first (/y or /n in the chat)
+        if (antiCheatBan && BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Intercept(player, ban, forceBan, setReasonInfo, bypassDataCheck)) return;
         if (!player.CanKick(ban, antiCheatBan, bypassDataCheck, forceBan, out var shouldBan)) return;
         KickCooldownManager.ScheduleAction(() => { player.PerformKick(shouldBan, setReasonInfo, antiCheatBan); });
     }
@@ -155,6 +157,7 @@ internal static class PlayerControlUtils
     /// <param name="forceBan">Whether to force a ban regardless of settings.</param>
     internal static void TryKick(this PlayerControl player, bool ban = false, string setReasonInfo = "", bool antiCheatBan = false, bool bypassDataCheck = false, bool forceBan = false)
     {
+        if (antiCheatBan && BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Intercept(player, ban, forceBan, setReasonInfo, bypassDataCheck)) return;
         if (!KickCooldownManager.IsReady()) return;
         if (!player.CanKick(ban, antiCheatBan, bypassDataCheck, forceBan, out var shouldBan)) return;
         KickCooldownManager.Trigger();
@@ -173,6 +176,7 @@ internal static class PlayerControlUtils
     /// <param name="forceBan">Whether to force a ban regardless of settings.</param>
     internal static void KickImmediate(this PlayerControl player, bool ban = false, string setReasonInfo = "", bool antiCheatBan = false, bool bypassDataCheck = false, bool forceBan = false)
     {
+        if (antiCheatBan && BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Intercept(player, ban, forceBan, setReasonInfo, bypassDataCheck)) return;
         if (!player.CanKick(ban, antiCheatBan, bypassDataCheck, forceBan, out var shouldBan)) return;
         player.PerformKick(shouldBan, setReasonInfo, antiCheatBan);
     }

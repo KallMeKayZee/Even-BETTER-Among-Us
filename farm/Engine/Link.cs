@@ -90,6 +90,11 @@ internal static class Link
 		switch (text)
 		{
 		case "routine":
+			if (StoreBlock.Blocked)
+			{
+				StoreBlock.Announce();
+				break;
+			}
 			Routine.Run(text2);
 			break;
 		case "routineupdate":
@@ -113,14 +118,8 @@ internal static class Link
 			FarmConfig.Logger.LogInfo((object)(flag ? "Do tasks ON - most tasks in the lobby, and a crewmate's tasks are finished over the round." : "Do tasks off."));
 			break;
 		case "drainstop":
-		{
-			if (int.TryParse(text2, out var result36))
-			{
-				FarmConfig.DrainStopLevel.Value = Math.Max(0, Math.Min(299, result36));
-				FarmConfig.Logger.LogInfo((object)((FarmConfig.DrainStopLevel.Value == 0) ? "Drain runs to the end of the pocket." : $"Drain stops at lobby level {FarmConfig.DrainStopLevel.Value}."));
-			}
+			// From routines and presets made before 1.19.0; the drain now always takes every banked level
 			break;
-		}
 		case "soloadaptive":
 			FarmConfig.SoloAdaptive.Value = flag;
 			Adaptive.Reset();

@@ -301,8 +301,16 @@ function Write-FarmNote([string]$game, [string]$text, [string]$color = 'Gray') {
     catch { }
 }
 
+# Start Among Us the way its store does: Epic Games signs the game in when its launcher starts it, and the
+# Microsoft Store version only gets its Xbox sign-in and save when it starts as the Store app
 function Start-AmongUs([string]$game) {
-    if ($game -like '*\steamapps\common\*') { Start-Process 'steam://rungameid/945360' }
+    if ($game -match '\\steamapps\\common\\') { Start-Process 'steam://rungameid/945360' }
+    elseif ((Test-Path -LiteralPath (Join-Path $game '.egstore')) -or $game -match '\\Epic Games\\') { Start-Process 'com.epicgames.launcher://apps/33956bcb55d4452d8c47e16b94e294bd%3A729a86a5146640a2ace9e8c595414c56%3A963137e4c29d4c79a81323b8fab03a40?action=launch&silent=true' }
+    elseif ($game -match '\\(XboxGames|WindowsApps)\\' -or (Test-Path -LiteralPath (Join-Path $game 'MicrosoftGame.config'))) {
+        $pfn = (Get-AppxPackage -Name 'Innersloth.AmongUs' -ErrorAction SilentlyContinue | Select-Object -First 1).PackageFamilyName
+        if (-not $pfn) { $pfn = 'Innersloth.AmongUs_fw5x688tam7rm' }
+        Start-Process 'explorer.exe' "shell:AppsFolder\$pfn!Game"
+    }
     else { Start-Process -FilePath (Join-Path $game 'Among Us.exe') -WorkingDirectory $game }
 }
 

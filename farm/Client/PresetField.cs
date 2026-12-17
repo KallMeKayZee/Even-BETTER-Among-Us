@@ -6,7 +6,7 @@ namespace BetterAmongUs.Farm.Client;
 
 public sealed class PresetField
 {
-	public static readonly PresetField[] All = new PresetField[31]
+	public static readonly PresetField[] All = new PresetField[]
 	{
 		F("killgap", "Kill rate limit", "", "", PresetKind.Millis, 0.0, 2000.0, 10.0, null, 120.0, 5.0, 100.0, hidden: true),
 		F("minshieldage", "Shield settle", "", "", PresetKind.Millis, 0.0, 2000.0, 5.0, null, 60.0, 0.0, 0.0, hidden: true),
@@ -33,7 +33,6 @@ public sealed class PresetField
 		F("countdown", "Start countdown", "Drain", "", PresetKind.Beats, 0.0, 10.0),
 		F("skipcutscene", "Intro Skip", "Drain", "", PresetKind.Toggle),
 		F("crewtasks", "Do tasks", "Drain", "", PresetKind.Toggle),
-		F("drainstop", "Stop draining at level", "Drain", "", PresetKind.Count, 0.0, 299.0, 5.0, null, 80.0),
 		F("nextdelay", "Wait on Endscreen", "Drain", "", PresetKind.Millis, 0.0, 10000.0, 250.0, null, 2500.0),
 		F("killrange", "Kill range", "", "", PresetKind.Units, 0.0, 10.0, 0.25, null, 0.0, 0.0, 0.0, hidden: true),
 		F("ultrarange", "Ultra distance", "", "", PresetKind.Toggle, 0.0, 0.0, 1.0, null, 0.0, 0.0, 0.0, hidden: true),

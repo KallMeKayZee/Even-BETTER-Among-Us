@@ -131,13 +131,19 @@ internal static class Xp
 
 	internal static int Carried { get; private set; }
 
-	internal static int DrainedLevels => Carried + (Glitched ? Math.Max(0, Level - 1) : 0);
+	internal static int DrainedLevels => Carried + (Glitched ? Math.Max(0, Level - GlitchBase) : 0);
+
+	/// <summary>
+	/// The level the glitch lobby started at. It used to always be 1, but the server can also hand a glitch lobby
+	/// a higher level to start from (it kept doing so at 100), and those levels were never earned here.
+	/// </summary>
+	internal static int GlitchBase { get; private set; } = 1;
 
 	internal static void Read()
 	{
 		try
 		{
-			PlayerData player = DataManager.Player;
+			PlayerData player = (DataManager.IsPlayerLoaded ? DataManager.Player : null);
 			PlayerStatsData val = ((player != null) ? player.Stats : null);
 			if (val == null)
 			{
@@ -148,6 +154,20 @@ internal static class Xp
 			XpForNextLevel = (int)val.XpForNextLevel;
 			Bank.Balance(CurrentXp, Level, XpForNextLevel);
 			bool flag = Level > 0 && Level < Floor;
+			if (flag)
+			{
+				int game = CurrentGame();
+				if (game != 0)
+				{
+					_glitchGame = game;
+				}
+			}
+			else if (Glitched && _glitchGame != 0 && CurrentGame() == _glitchGame)
+			{
+				// A long drain takes the glitch lobby's level past the floor (above 100); it is still the same
+				// glitch lobby, so it stays glitched until it is left
+				flag = true;
+			}
 			Pocket = (flag ? CurrentXp : 0);
 			if (_seenXp < 0)
 			{
@@ -159,6 +179,8 @@ internal static class Xp
 				RealLevel = ((!flag) ? Level : 0);
 				if (flag)
 				{
+					GlitchBase = Math.Max(1, Level);
+					_lastGlLevel = Level;
 					FarmConfig.Logger.LogWarning((object)($"Started in a glitch lobby - the account reads as level {Level}. The real " + "level is unknown until a normal lobby is seen, and nothing earned here can be measured against it."));
 				}
 				return;
@@ -246,7 +268,8 @@ internal static class Xp
 	{
 		if (Level < _lastGlLevel)
 		{
-			Carried += Math.Max(0, _lastGlLevel - 1);
+			Carried += Math.Max(0, _lastGlLevel - GlitchBase);
+			GlitchBase = Math.Max(1, Level);
 		}
 		_lastGlLevel = Level;
 	}
@@ -254,14 +277,36 @@ internal static class Xp
 	private static void Entered()
 	{
 		_lastGlLevel = Level;
+		GlitchBase = Math.Max(1, Level);
 		_beforeLevel = _seenLevel;
 		_beforeXp = _seenXp;
 		_beforeForNext = _seenForNext;
 		FarmConfig.Logger.LogInfo((object)($"Glitch lobby: the account now reads as level {Level}, holding level {_beforeLevel} ({_beforeXp}/{_beforeForNext}) as the real standing. Grants earned here are still " + "counted; the level shown in the client stays the account's own."));
 	}
 
+	private static int _glitchGame;
+
+	// The lobby the client is connected to right now, or 0
+	private static int CurrentGame()
+	{
+		try
+		{
+			AmongUsClient instance = AmongUsClient.Instance;
+			if ((Object)(object)instance == (Object)null || !((InnerNet.InnerNetClient)instance).AmConnected)
+			{
+				return 0;
+			}
+			return ((InnerNet.InnerNetClient)instance).GameId;
+		}
+		catch
+		{
+			return 0;
+		}
+	}
+
 	private static void Left()
 	{
+		_glitchGame = 0;
 		Bank.Left();
 		_lastGlLevel = 0;
 		Pocket = 0;
@@ -294,7 +339,7 @@ internal static class Xp
 	{
 		try
 		{
-			PlayerData player = DataManager.Player;
+			PlayerData player = (DataManager.IsPlayerLoaded ? DataManager.Player : null);
 			PlayerStatsData val = ((player != null) ? player.Stats : null);
 			if (val == null)
 			{

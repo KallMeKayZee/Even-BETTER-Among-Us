@@ -240,6 +240,8 @@ internal static class Snapshot
 		stringBuilder.Append(",\"realLevel\":").Append(Xp.RealLevel);
 		stringBuilder.Append(",\"carriedLevels\":").Append(Xp.Carried);
 		stringBuilder.Append(",\"glitchFloor\":").Append(FarmConfig.GlitchLevelFloor?.Value ?? 101);
+		stringBuilder.Append(",\"lobbyGlitched\":").Append(Xp.Glitched ? "true" : "false");
+		stringBuilder.Append(",\"glitchBase\":").Append(Xp.GlitchBase);
 		stringBuilder.Append(",\"pocket\":").Append(Xp.Pocket);
 		stringBuilder.Append(",\"xp\":").Append(Xp.CurrentXp);
 		stringBuilder.Append(",\"xpForNext\":").Append(Xp.XpForNextLevel);

@@ -55,6 +55,13 @@ internal static class PlayerJoinAndLeftPatch
         {
             var player = Utils.PlayerFromClientId(data.Id);
 
+            // Banned from this lobby earlier (and not let back in with /unban)
+            if (player != null && BetterAmongUs.Modules.AntiCheat.LobbyBans.IsBanned(player.Data))
+            {
+                player.Kick(true, "is banned from this lobby ({0} again)", bypassDataCheck: true);
+                yield break;
+            }
+
             // Check if player is in ban list by friend code or PUID
             if (BetterGameSettings.UseBanPlayerList.GetBool())
             {

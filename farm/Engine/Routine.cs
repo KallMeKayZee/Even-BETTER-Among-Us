@@ -43,6 +43,8 @@ internal static class Routine
 
 	private static int _sub;
 
+	private static bool _saidAtCap;
+
 	private static float _resumeAt;
 
 	private static float _since;
@@ -1212,7 +1214,7 @@ internal static class Routine
 			Status = "test round: starting";
 			try
 			{
-				val.BeginGame();
+				LobbyStart.Begin(val);
 			}
 			catch (Exception ex)
 			{
@@ -1247,6 +1249,11 @@ internal static class Routine
 			}
 			else if (now - _since > 30f)
 			{
+				GameStartManager gsm = (DestroyableSingleton<GameStartManager>.InstanceExists ? DestroyableSingleton<GameStartManager>.Instance : null);
+				if ((Object)(object)gsm != (Object)null)
+				{
+					FarmConfig.Logger.LogInfo((object)$"Routine '{Name}': test round - after 30s the lobby reads {gsm.startState}, countdown {gsm.countDownTimer:0.0}s, phase {Phase}.");
+				}
 				Retry("the test round never started", max);
 			}
 			else
@@ -1277,6 +1284,13 @@ internal static class Routine
 				_quickTest = false;
 				Retry("the server did not reset the level (reads " + Xp.Level + ")", max);
 				break;
+			}
+			if (Xp.Level >= 100 && !_saidAtCap)
+			{
+				_saidAtCap = true;
+				FarmConfig.Logger.LogWarning((object)($"Routine '{Name}': the glitch lobby starts at level {Xp.Level} instead of 1. The server keeps " +
+					"your glitch level from lobby to lobby now, and at 100 (the most there is) a drain round cannot add a level; " +
+					"rounds still pay XP and beans."));
 			}
 			Status = "the level reset to " + Xp.Level + " - this lobby pays";
 			ManualLogSource logger2 = FarmConfig.Logger;
@@ -1360,24 +1374,9 @@ internal static class Routine
 		}
 		bool flag2 = _ends > _drainedFromEnds && now - _lastEndAt > 5f;
 		bool flag3 = _drainedSawRunning || flag2;
-		int num2 = FarmConfig.DrainStopLevel?.Value ?? 0;
-		if (num2 > 0 && Xp.Glitched && Xp.Level >= num2)
-		{
-			Status = "reached level " + Xp.Level + " - the drain stops here";
-			ManualLogSource logger2 = FarmConfig.Logger;
-			BepInExInfoLogInterpolatedStringHandler val = new BepInExInfoLogInterpolatedStringHandler(13, 2, out flag);
-			if (flag)
-			{
-				((BepInExLogInterpolatedStringHandler)val).AppendLiteral("Routine '");
-				((BepInExLogInterpolatedStringHandler)val).AppendFormatted<string>(Name);
-				((BepInExLogInterpolatedStringHandler)val).AppendLiteral("': ");
-				((BepInExLogInterpolatedStringHandler)val).AppendFormatted<string>(Status);
-				((BepInExLogInterpolatedStringHandler)val).AppendLiteral(".");
-			}
-			logger2.LogInfo(val);
-			Next();
-		}
-		else if (_haveDrain && _drain == 2 && flag3)
+		// The drain always runs until every level the farm banked has been taken (there is no level to stop at
+		// any more): it ends when the pocket reads empty, or when a round no longer adds a level (above)
+		if (_haveDrain && _drain == 2 && flag3)
 		{
 			Status = "the pocket has drained";
 			ManualLogSource logger3 = FarmConfig.Logger;
@@ -1783,7 +1782,7 @@ internal static class Routine
 			logger2.LogInfo(val3);
 			try
 			{
-				val.BeginGame();
+				LobbyStart.Begin(val);
 			}
 			catch (Exception ex2)
 			{

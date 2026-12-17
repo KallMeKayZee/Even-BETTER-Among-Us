@@ -14,6 +14,9 @@ internal sealed class AutoFarmRunner : MonoBehaviour
     private void Update()
     {
         BetterAmongUs.Modules.CrashLog.Beat();
+        BetterAmongUs.Data.Json.OutfitData.InitializeWhenLoaded();
+        BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Tick();
+        BetterAmongUs.Modules.AntiCheat.LobbyBans.Tick();
         BetterAmongUs.Modules.HitchLog.Tick();
         FarmBridge.Tick();
         SpoofIp.Tick();

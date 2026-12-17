@@ -310,6 +310,7 @@ internal static class FarmBridge
     private const string GuardScript = """
 param([int]$GamePid, [string]$GameDir, [string]$Beat, [string]$Flag, [int]$HangSeconds = 45)
 # EBAU Auto Farm watch: restarts Among Us when it freezes or closes unexpectedly while a routine runs.
+""" + "\n" + GameStore.PowerShellStart + "\n" + """
 while ($true) {
     Start-Sleep -Seconds 5
     if (-not (Test-Path -LiteralPath $Flag)) { exit }
@@ -323,8 +324,7 @@ while ($true) {
     Start-Sleep -Seconds 5
     # EBAU turned off meanwhile: leave the game alone
     if (-not (Test-Path -LiteralPath (Join-Path $GameDir 'BepInEx\plugins\BetterAmongUs.dll'))) { exit }
-    if ($GameDir -match '\\steamapps\\common\\') { Start-Process 'steam://rungameid/945360' }
-    else { Start-Process -FilePath (Join-Path $GameDir 'Among Us.exe') -WorkingDirectory $GameDir }
+    Start-AmongUs $GameDir
     exit
 }
 """;

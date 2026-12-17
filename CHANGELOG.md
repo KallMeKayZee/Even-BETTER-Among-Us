@@ -10,6 +10,41 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.19.1] - 2026-12-16
+
+### Changed
+
+- **The Auto Farm is off on the Microsoft Store version.** Farming on the Microsoft Store version can leave an account stuck: from then on every glitch lobby starts at level 100 instead of 1, so drains add no levels, on every version of the game and every server, and nothing on the player's side has cleared it. On the Microsoft Store version the farm menu no longer opens (it says why), routines and resumes do not start and the farm can not be armed. The rest of the mod works there as before. Farm on the Steam, Epic Games or itch.io version.
+- **The anti-cheat asks before it kicks or bans anyone.** Players who use other mods were getting kicked and banned from EBAU hosts' lobbies by the anti-cheat. Now, when the anti-cheat would remove a player from the lobby you host, it says in the chat who was detected and why, and waits for you: type **`/y`** to kick or ban them (the **When cheating** setting still decides which, and **Notify** never asks) or **`/n`** to let them stay. A no is not a pass: if the same player triggers the anti-cheat again, you are asked again (at most once every 30 seconds; just being on the cheater list does not ask again). Several detections wait in line and are asked one at a time, and a player who leaves is dropped from the line.
+- **Bans in your lobby can be lifted.** Among Us servers have no way to undo a ban, so in the lobby you host a ban (from the anti-cheat, `/kick`, `/scan ban`, the game's own ban button or the ban lists) is now sent to the server as a kick, and EBAU keeps the player out itself: if they join this lobby again they are removed at once. A new lobby starts with an empty list.
+
+### Added
+
+- **`/whitelist`.** `/whitelist add {player}` puts a player on the anti-cheat whitelist (a name, friend code or ID from the lobby, or the friend code of anyone who is not there), `/whitelist remove {player}` takes them off (by name, friend code or the number in the list), and `/whitelist` on its own shows the list. The anti-cheat never checks, flags, labels or asks about a whitelisted player, whatever they do. The list is kept in `Better_Data\SaveInfo\AntiCheatWhitelist.json`, so it is the same in every lobby and every day, and adding a player also takes them off your local cheater lists.
+- **`/banlist` and `/unban`.** `/banlist` lists the players banned from the lobby you host, with how long ago; `/unban {number or name}` lets one back in, and also takes them off the permanent ban list (`Better_Data\SaveInfo\BanPlayerList.txt`, used when **Use ban player list** is on) so they can join your later lobbies too. `/unban name#1234` also takes a friend code off the permanent list when that player is not banned in this lobby.
+
+### Fixed
+
+- **Levels counted that were never earned.** A glitch lobby used to always start at level 1, and the Auto Farm counted every level above 1 as drained. An account that is stuck (see the Microsoft Store change above) gets glitch lobbies that start at 100 instead, with every build including the old 1.18.7, and the farm counted those 99 levels as drained over and over, so the account tab and the farm bar showed levels that did not exist (4091 and 4190 instead of 3992). The farm now counts from the level each glitch lobby starts at, writes a warning to the log when a lobby starts at 100 (a drain round can not add a level there; rounds still pay XP and beans), and no longer writes a broken "XP to the next level" for very high levels.
+- **EBAU news: stray `/size>` after the release link.** The "Full release: vX.Y.Z on GitHub" line at the end of every EBAU news item ended in a stray `/size>`; it is gone.
+
+## [1.19.0] - 2026-12-15
+
+### Fixed
+
+- **The Auto Farm works on the Epic Games and Microsoft Store versions.** On Epic Games every lobby was turned away at sign-in (`ErrorAuthNonceFailure`): PlayStation mode also told the game itself that it ran on a PlayStation, and Epic's sign-in does not accept that. PlayStation mode now only changes what the lobby is told, which is all it ever did on Steam and itch.io, so it behaves the same on all four. On the Microsoft Store version the game ignored BEGIN in a lobby the farm runs alone, so the test round and every round after it never started; the farm now starts the countdown itself when BEGIN does nothing.
+- **Restarts go through the right launcher.** When the Auto Farm, its freeze and crash watch or EBAU Switch starts the game again, it now does it the way the game's store does: through Steam, the Epic Games Launcher or the Microsoft Store app. Every copy other than Steam used to be started from `Among Us.exe`, which on Epic Games stops at "Unable to get Epic Account ID" and on the Microsoft Store skips the Xbox sign-in and save.
+- **The Microsoft Store version remembers you.** Every start asked for your date of birth again and showed all the news as unread. EBAU read your profile while the game was still starting, before it had signed in to Xbox and loaded your save, so the game made a new, empty profile instead, and nothing done in it (the date of birth, the news you read) ever reached your Xbox save. EBAU now waits until the game has loaded your profile itself. Coming from an older EBAU, the first start asks for your date of birth one last time, because it was never saved.
+- **The installer finds Epic Games copies from the newer Epic launcher**, which keeps its list of installed games in a new place. Everything above is in the mod itself, so installing with `Install EBAU.bat` to an Epic Games or Microsoft Store copy brings all of it.
+
+### Changed
+
+- **The drain takes every level the farm banked.** A drain no longer stops at level 80: it runs until all the XP banked by the kill farm has turned into levels, which is the most the farm made possible, and ends when the pocket is empty or a round no longer adds a level. Every routine drains this way from 1.19.0 on.
+
+### Removed
+
+- **Stop draining at level.** The setting is gone from the preset editor's DRAIN group, from the built-in presets and from the farm's settings. Routines and presets that still set it keep working and the value is ignored.
+
 ## [1.18.7] - 2026-12-15
 
 ### Fixed
@@ -479,7 +514,9 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.18.7...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.19.1...HEAD
+[1.19.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.19.1
+[1.19.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.19.1
 [1.18.7]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.7
 [1.18.6]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.6
 [1.18.5]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.5

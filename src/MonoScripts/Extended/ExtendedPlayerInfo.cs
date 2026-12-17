@@ -81,6 +81,12 @@ internal sealed class ExtendedPlayerInfo : MonoBehaviour, IMonoExtension<Network
             {
                 bool flag = BaseMono.IsCheater();
 
+                if (AntiCheatInfo.RPCSentPS >= BetterGameSettings.RpcRateLimit.GetInt() && flag)
+                {
+                    // Flagged before and the host said no: spamming again may ask again
+                    BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Retrigger(BaseMono.Object);
+                }
+
                 if (AntiCheatInfo.RPCSentPS >= BetterGameSettings.RpcRateLimit.GetInt() && !flag)
                 {
                     BetterNotificationManager.NotifyCheat(

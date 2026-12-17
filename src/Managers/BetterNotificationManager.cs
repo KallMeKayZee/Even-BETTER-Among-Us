@@ -130,8 +130,16 @@ internal static class BetterNotificationManager
         if (player.Data == null)
             return false;
 
-        if (player.IsCheater())
+        // Whitelisted players are never checked (/whitelist)
+        if (BetterAmongUs.Modules.AntiCheat.AntiCheatWhitelist.Contains(player))
             return false;
+
+        if (player.IsCheater())
+        {
+            // Flagged before and the host said no: triggering it again may ask again
+            BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Retrigger(player);
+            return false;
+        }
 
         if (BetterAmongUs.Modules.AntiCheat.SelfGuard.IsSelf(player))
         {
