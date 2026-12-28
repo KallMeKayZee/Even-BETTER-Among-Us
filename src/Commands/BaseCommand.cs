@@ -99,8 +99,9 @@ internal abstract class BaseCommand
     internal static string CommandErrorText(string error, bool onlyGetStr = false)
     {
         string er = "<color=#f50000><size=150%><b>Error:</b></size></color>";
-        if (!onlyGetStr) Utils.AddChatPrivate($"<color=#730000>{er}\n{error}");
-        return $"<color=#730000>{er}\n{error}";
+        // Light red so the message is readable on the dark chat bubble
+        if (!onlyGetStr) Utils.AddChatPrivate($"{er}\n<color=#ff8080>{error}</color>");
+        return $"{er}\n<color=#ff8080>{error}</color>";
     }
 
     /// <summary>

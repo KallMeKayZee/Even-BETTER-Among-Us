@@ -1,5 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using BetterAmongUs.Modules;
+using BetterAmongUs.MonoScripts.Extended;
 
 namespace BetterAmongUs.Utilities;
 
@@ -69,6 +70,50 @@ internal static class RoleUtils
     }
 
     /// <summary>
+    /// The role a player had while alive. For a living player that is their role; for a dead one it is the role they
+    /// died with (Engineer, Shapeshifter and so on) instead of the plain ghost role.
+    /// </summary>
+    internal static RoleTypes RoleWhileAlive(this NetworkedPlayerInfo playerData)
+    {
+        var current = playerData.RoleType;
+        if (!current.IsGhostRole())
+            return current;
+
+        // Recorded by EBAU the moment they died
+        var recorded = playerData.ExtendedData()?.RoleInfo?.DeadDisplayRole;
+        if (recorded.HasValue && !recorded.Value.IsGhostRole())
+            return recorded.Value;
+
+        // Kept by the game itself
+        try
+        {
+            var whenAlive = playerData.RoleWhenAlive;
+            if (whenAlive != null && whenAlive.HasValue && !whenAlive.Value.IsGhostRole())
+                return whenAlive.Value;
+        }
+        catch
+        {
+            // Not available
+        }
+
+        return current;
+    }
+
+    /// <summary>
+    /// The role name to show for a player. Dead players show the role they had while alive; when their ghost role is
+    /// one of its own (Guardian Angel, Influencer) it is added after an arrow, like "Engineer → Guardian Angel".
+    /// </summary>
+    internal static string ShownRoleName(this NetworkedPlayerInfo playerData)
+    {
+        var alive = playerData.RoleWhileAlive();
+        string name = alive.GetRoleName();
+        var current = playerData.RoleType;
+        if (current != alive && current is not (RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost))
+            name += " → " + current.GetRoleName();
+        return name;
+    }
+
+    /// <summary>
     /// Gets the hexadecimal color code associated with a role type.
     /// </summary>
     /// <param name="role">The role type to get the color for.</param>
@@ -120,7 +165,8 @@ internal static class RoleUtils
             }
         }
 
-        string roleInfo = playerData.RoleType.GetRoleName().ToColor(playerData.Role.TeamColor);
+        // Dead players show the role they had while alive, not just Crewmate or Impostor
+        string roleInfo = playerData.ShownRoleName().ToColor(playerData.Role.TeamColor);
 
         if (!playerData.IsImpostorTeam() && playerData.Tasks.Count > 0)
         {

@@ -1,4 +1,4 @@
-﻿using BetterAmongUs.Data;
+using BetterAmongUs.Data;
 using BetterAmongUs.Data.Config;
 using BetterAmongUs.Data.Json;
 using BetterAmongUs.Generated;
@@ -11,6 +11,7 @@ using BetterAmongUs.Patches.Gameplay.UI.Chat;
 using BetterAmongUs.Utilities;
 using BetterAmongUs.Utilities.Extension;
 using HarmonyLib;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using System.Diagnostics;
 using TMPro;
 using UnityEngine;
@@ -54,13 +55,13 @@ internal static class OptionsMenuBehaviourPatch
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_LobbyInfo, BAUConfigs.LobbyPlayerInfo, 1, __instance);
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_LobbyTheme, BAUConfigs.DisableLobbyTheme, 1, __instance, ToggleLobbyTheme);
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_UnlockFPS, BAUConfigs.UnlockFPS, 1, __instance, UpdateFrameRate);
-        ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_ShowFPS, BAUConfigs.ShowFPS, 1, __instance);
 
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_MinimapIcons, BAUConfigs.MinimapIcons, 2, __instance, MiniMapBehaviourPatch.ForceCloseMiniMap);
-        ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_BetterMinimapColors, BAUConfigs.BetterMinimapColors, 2, __instance, MiniMapBehaviourPatch.ForceCloseMiniMap);
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_VentColorGroups, BAUConfigs.VentColorGroups, 2, __instance, MiniMapBehaviourPatch.ForceCloseMiniMap);
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_BetterColorblindText, BAUConfigs.BetterColorblindText, 2, __instance, CosmeticsLayerPatch.UpdateAllColorblindText);
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_CompressSettingFiles, BAUConfigs.CompressSettingFiles, 2, __instance, ConvertAllSettingFiles);
+        ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_PlayVictoryMusic, BAUConfigs.PlayVictoryMusic, 2, __instance);
+        ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_ColoredMapRooms, BAUConfigs.ColoredMapRooms, 2, __instance, MiniMapBehaviourPatch.ForceCloseMiniMap);
 
         // Button options (no toggle)
         if (!BAUPlugin.ModInfo.Starlight)
@@ -76,17 +77,6 @@ internal static class OptionsMenuBehaviourPatch
                 return !cannotOpen;
             });
         }
-
-        ClientOptionItem.CreateButton(TranslationStrings.BetterOption_ToVanilla, -1, __instance, BAUPlugin.Instance.UnloadBAU, () =>
-        {
-            // Prevent switching to vanilla while in a game
-            bool cannotSwitch = GameState.IsInGame;
-            if (cannotSwitch)
-            {
-                BetterNotificationManager.Notify($"Unable to switch to vanilla while in game!", 2.5f);
-            }
-            return !cannotSwitch;
-        });
     }
 
     private static void SendBetterRpcAction()
@@ -173,12 +163,12 @@ internal static class OptionsMenuBehaviourPatch
 
         // Add new tab to the tabs array
         var tabs = new List<TabGroup>(__instance.Tabs) { tab };
-        __instance.Tabs = tabs.ToArray();
+        SetTabs(__instance, tabs);
 
         // Set up click handler for the tab button
         var index = __instance.Tabs.Length - 1;
         var button = tab.GetComponent<PassiveButton>();
-        button.OnClick = new();
+        button.ResetOnClick();
         button.OnClick.AddListener(() =>
         {
             tab.Rollover.SetEnabledColors();
@@ -186,6 +176,20 @@ internal static class OptionsMenuBehaviourPatch
         });
 
         return tab;
+    }
+
+    // Kept here for as long as the menu uses it, so the game's garbage collector can never free it
+    private static Il2CppReferenceArray<TabGroup>? _tabs;
+
+    /// <summary>
+    /// Gives the settings menu a new list of tabs. A plain "menu.Tabs = ..." hides the list from the game's
+    /// garbage collector, which could free it, and the game then crashed the next time Settings was opened.
+    /// </summary>
+    internal static void SetTabs(OptionsMenuBehaviour menu, IReadOnlyList<TabGroup> tabs)
+    {
+        var array = GcSafe.ToGameArray(tabs);
+        GcSafe.SetField(menu, nameof(OptionsMenuBehaviour.Tabs), array);
+        _tabs = array;
     }
 
     private static void UpdateTabPositions(OptionsMenuBehaviour __instance)

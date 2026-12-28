@@ -30,6 +30,8 @@ internal static class AntiCheatPrompt
         internal string KickMessage = "";
         internal string Reason = "";
         internal string Key = "";
+        // False for the host's own rules (ban lists, chat filter, minimum level): kicked the normal way, not as an anti-cheat ban
+        internal bool AntiCheat = true;
     }
 
     private static readonly List<Pending> _queue = [];
@@ -79,6 +81,26 @@ internal static class AntiCheatPrompt
         return true;
     }
 
+    /// <summary>
+    /// Asks the host before a kick or ban from one of the host's own Better Settings rules (ban lists, banned chat
+    /// patterns, minimum level). Nothing happens until the host answers /y. Whitelisted players are never asked about.
+    /// </summary>
+    internal static void Ask(PlayerControl? player, bool ban, string kickMessage, string reason)
+    {
+        try
+        {
+            if (player == null || player.Data == null || !GameState.IsHost || player.isDummy)
+                return;
+            if (SelfGuard.IsSelf(player) || player.IsHost() || AntiCheatWhitelist.Contains(player))
+                return;
+            Request(player, ban, kickMessage, reason, antiCheat: false);
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error("Anti-Cheat prompt: " + ex);
+        }
+    }
+
     /// <summary>A player already on the cheater list triggered the anti-cheat again: after a no, they may be asked about again.</summary>
     internal static void Retrigger(PlayerControl player)
     {
@@ -89,7 +111,7 @@ internal static class AntiCheatPrompt
             _declined.Remove(key);
     }
 
-    private static void Request(PlayerControl player, bool ban, string kickMessage)
+    private static void Request(PlayerControl player, bool ban, string kickMessage, string reason = "", bool antiCheat = true)
     {
         var data = player.Data;
         string key = KeyOf(data);
@@ -107,8 +129,9 @@ internal static class AntiCheatPrompt
             HashPuid = data.GetHashPuid(),
             Ban = ban,
             KickMessage = kickMessage,
-            Reason = ReasonFrom(kickMessage),
+            Reason = reason.Length > 0 ? reason : ReasonFrom(kickMessage),
             Key = key,
+            AntiCheat = antiCheat,
         };
         _queue.Add(pending);
         BAUPlugin.Logger.Log($"Anti-Cheat: asking the host about {pending.Name} ({pending.Reason}).", "AntiCheat");
@@ -133,8 +156,9 @@ internal static class AntiCheatPrompt
     private static void Show(Pending p)
     {
         string action = p.Ban ? "ban" : "kick";
+        string what = p.AntiCheat ? "was detected" : "matches your Better Settings";
         Utils.AddChatPrivate(
-            $"<#4f92ff><b>Anti-Cheat</b></color>: <#0097b5>{p.Name}</color>{(p.FriendCode.Length > 0 ? $" <#a6a6a6>({p.FriendCode})</color>" : "")} was detected: <#fc0000>{p.Reason}</color>\n" +
+            $"<#4f92ff><b>Anti-Cheat</b></color>: <#0097b5>{p.Name}</color>{(p.FriendCode.Length > 0 ? $" <#a6a6a6>({p.FriendCode})</color>" : "")} {what}: <#fc0000>{p.Reason}</color>\n" +
             $"{char.ToUpper(action[0]) + action[1..]} them? Type <b>/y</b> to {action} or <b>/n</b> to let them stay.\n" +
             $"<#a6a6a6>/whitelist add {Arg(p)} stops the Anti-Cheat from ever asking about them.</color>");
         BetterNotificationManager.Notify($"<#4f92ff>Anti-Cheat</color>: {p.Name} was detected. Answer /y or /n in the chat.", 6f);
@@ -165,7 +189,10 @@ internal static class AntiCheatPrompt
                 Confirming = true;
                 try
                 {
-                    player.Kick(p.Ban, p.KickMessage, true, true, p.Ban);
+                    if (p.AntiCheat)
+                        player.Kick(p.Ban, p.KickMessage, true, true, p.Ban);
+                    else
+                        player.Kick(p.Ban, p.KickMessage, false, true, p.Ban);
                 }
                 finally
                 {

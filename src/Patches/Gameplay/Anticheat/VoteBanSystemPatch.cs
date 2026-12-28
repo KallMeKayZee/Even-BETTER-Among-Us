@@ -115,6 +115,10 @@ internal static class VoteBanSystemPatch
         var src = Utils.ClientFromClientId(srcClient);
         var client = Utils.ClientFromClientId(clientId);
 
+        // Either side can already be gone (left, or not resolved yet); skip the log line then
+        if (src == null || client == null)
+            return;
+
         int currentVotes = 0;
         int maxVotes = 0;
 

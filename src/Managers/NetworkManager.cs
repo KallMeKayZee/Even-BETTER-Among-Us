@@ -273,7 +273,9 @@ internal static class NetworkManager
                         break;
                     }
 
-                    if (innerNetObject is PlayerPhysics playerPhysics)
+                    // The object can come back typed as a plain InnerNetObject (on the host this happens for players
+                    // who joined), so a plain 'is' check misses it and the handshake was thrown away. Cast it properly.
+                    if (innerNetObject != null && innerNetObject.TryCast<PlayerPhysics>() is PlayerPhysics playerPhysics)
                     {
                         if (rpcCall == (byte)RPC.CUSTOM_RPC_CALL)
                         {
@@ -290,7 +292,7 @@ internal static class NetworkManager
                     }
                     else
                     {
-                        if (innerNetObject is PlayerControl player2)
+                        if (innerNetObject != null && innerNetObject.TryCast<PlayerControl>() is PlayerControl player2)
                         {
                             RPC.HandleCustomRPCLegacy(player2, rpcCall, reader);
                         }
@@ -423,21 +425,24 @@ internal static class NetworkManager
     /// </summary>
     private static bool HandleInnerNetObject(InnerNetObject netObj, byte callId, MessageReader reader)
     {
-        if (netObj is PlayerControl player)
+        if (netObj == null)
+            return true;
+
+        if (netObj.TryCast<PlayerControl>() is PlayerControl player)
         {
             if (!PlayerRpc(player, callId, reader))
             {
                 return false;
             }
         }
-        else if (netObj is PlayerPhysics physics)
+        else if (netObj.TryCast<PlayerPhysics>() is PlayerPhysics physics)
         {
             if (!PlayerRpc(physics.myPlayer, callId, reader))
             {
                 return false;
             }
         }
-        else if (netObj is CustomNetworkTransform networkTransform)
+        else if (netObj.TryCast<CustomNetworkTransform>() is CustomNetworkTransform networkTransform)
         {
             if (!PlayerRpc(networkTransform.myPlayer, callId, reader))
             {

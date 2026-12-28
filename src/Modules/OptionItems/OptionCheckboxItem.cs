@@ -79,7 +79,7 @@ public sealed class OptionCheckboxItem : OptionItem<bool>
             toggleOption.DestroyTextTranslators();
             toggleOption.TitleText.text = Name;
             var button = toggleOption.buttons[0];
-            button.OnClick = new();
+            button.ResetOnClick();
             button.OnClick.AddListener(() => SetValue(!Value));
         }
     }

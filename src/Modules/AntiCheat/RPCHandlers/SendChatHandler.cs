@@ -19,10 +19,11 @@ internal sealed class SendChatHandler : RPCHandler
 
         if (BetterGameSettings.UseBanChatList.GetBool() && (!BetterGameSettings.UseBanChatListOnlyLobby.GetBool() || GameState.IsLobby))
         {
-            if (TextFileHandler.CompareStringRegexMatches(BetterDataManager.Files.banChatListFilePath, text))
+            if (!AntiCheatWhitelist.Contains(sender) && TextFileHandler.CompareStringRegexMatches(BetterDataManager.Files.banChatListFilePath, text))
             {
+                // Asks the host first (/y or /n), nothing is done by itself
                 var ban = BetterGameSettings.UseBanChatListBan.GetBool();
-                sender.Kick(ban, $"has been {(ban ? "banned" : "kicked")} due to\nchat message matching a banned pattern!");
+                AntiCheatPrompt.Ask(sender, ban, $"has been {(ban ? "banned" : "kicked")} due to\nchat message matching a banned pattern!", "chat message matches a banned pattern");
             }
         }
     }

@@ -24,7 +24,10 @@ internal static class CheckPlayerLevelPatch
                 if (minPlayers > 1 && minPlayers > BAUPlugin.AllPlayerControls.Count)
                     return;
                 
-                __instance.TryKick(setReasonInfo: $" is level {__instance.Data.PlayerLevel}, level must be equal or above {BetterGameSettings.KickLevelBelow.GetInt()} to join");
+                // Asks the host first (/y or /n); asked once per player until they answer
+                BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Ask(__instance, false,
+                    $" is level {__instance.Data.PlayerLevel}, level must be equal or above {BetterGameSettings.KickLevelBelow.GetInt()} to join",
+                    $"level {__instance.Data.PlayerLevel} is below your minimum of {BetterGameSettings.KickLevelBelow.GetInt()}");
             }
         }
     }

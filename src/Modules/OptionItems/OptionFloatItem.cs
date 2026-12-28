@@ -106,9 +106,9 @@ public class OptionFloatItem : OptionItem<float>
             SetupAUOption(Option);
             numberOption.DestroyTextTranslators();
             numberOption.TitleText.text = Name;
-            numberOption.PlusBtn.OnClick = new();
+            numberOption.PlusBtn.ResetOnClick();
             numberOption.PlusBtn.OnClick.AddListener(Increase);
-            numberOption.MinusBtn.OnClick = new();
+            numberOption.MinusBtn.ResetOnClick();
             numberOption.MinusBtn.OnClick.AddListener(Decrease);
         }
     }

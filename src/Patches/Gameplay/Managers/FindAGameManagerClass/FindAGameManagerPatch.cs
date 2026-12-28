@@ -65,7 +65,7 @@ internal static class FindAGameManagerPatch
             oldGameContainers.Add(GameContainer);
         }
 
-        __instance.gameContainers = oldGameContainers.ToArray();
+        GcSafe.SetField(__instance, nameof(FindAGameManager.gameContainers), GcSafe.ToGameArray(oldGameContainers));
 
         // Create visual cutoff for scrolling content
         var cutOffTop = CreateBlackSquareSprite();

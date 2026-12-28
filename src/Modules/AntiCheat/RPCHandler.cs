@@ -113,6 +113,13 @@ internal abstract class RPCHandler
         catchedHandlerFlag = handlerFlag;
         bool cancel = false;
 
+        // Whitelisted players are never checked, flagged, reported or announced, in any detection
+        if (handlerFlag is HandlerFlag.AntiCheat or HandlerFlag.AntiCheatCancel or HandlerFlag.CheatRpcCheck
+            && AntiCheatWhitelist.Contains(sender))
+        {
+            return true;
+        }
+
         foreach (var handler in allHandlers)
         {
             if (handlerFlag != HandlerFlag.HandleGameDataTag && calledId == handler.CallId)

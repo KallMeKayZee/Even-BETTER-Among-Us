@@ -70,7 +70,8 @@ internal static class PlayerJoinAndLeftPatch
                     if (TextFileHandler.CompareStringMatch(BetterDataManager.Files.banPlayerListFilePath,
                             [player.Data.FriendCode, player.GetHashPuid()]))
                     {
-                        player.Kick(true, TranslationStrings.AntiCheat_BanPlayerListMessage.LocalizedString, bypassDataCheck: true);
+                        // Asks the host first (/y or /n)
+                        BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Ask(player, true, TranslationStrings.AntiCheat_BanPlayerListMessage.LocalizedString, "on your ban player list");
                         yield break;
                     }
                 }
@@ -84,7 +85,8 @@ internal static class PlayerJoinAndLeftPatch
                     if (TextFileHandler.CompareStringRegexMatches(BetterDataManager.Files.banNameListFilePath,
                             player.Data.PlayerName))
                     {
-                        player.Kick(true, TranslationStrings.AntiCheat_BanNameListMessage.LocalizedString, bypassDataCheck: true);
+                        // Asks the host first (/y or /n)
+                        BetterAmongUs.Modules.AntiCheat.AntiCheatPrompt.Ask(player, true, TranslationStrings.AntiCheat_BanNameListMessage.LocalizedString, "name matches your ban name list");
                     }
                 }
             }

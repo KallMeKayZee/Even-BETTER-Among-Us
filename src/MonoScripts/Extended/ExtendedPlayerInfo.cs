@@ -168,6 +168,18 @@ internal sealed class ExtendedPlayerInfo : MonoBehaviour, IMonoExtension<Network
     internal bool IsEvenBetterUser { get; set; } = false;
 
     /// <summary>
+    /// The Even BETTER Among Us version this player is running, read from the handshake marker.
+    /// Empty if the player is not an Even BETTER Among Us user or their version is unknown.
+    /// </summary>
+    internal string EvenBetterVersion { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether this player runs the same Even BETTER Among Us version as us. These players get the
+    /// green checkmark; Even BETTER users on an older version show the label without a checkmark.
+    /// </summary>
+    internal bool IsCurrentEvenBetterUser => IsEvenBetterUser && EvenBetterVersion == EvenBetter.VERSION_NUMBER;
+
+    /// <summary>
     /// Gets or sets whether disconnect message has been shown.
     /// </summary>
     internal bool HasShowDcMsg { get; set; } = false;
@@ -272,9 +284,9 @@ internal sealed class ExtendedRoleInfo
     internal bool HasNoisemakerNotify { get; set; } = false;
 
     /// <summary>
-    /// Gets or sets the role to display when dead.
+    /// Gets or sets the role the player had when they died (null while alive, or when it wasn't seen).
     /// </summary>
-    internal RoleTypes DeadDisplayRole { get; set; }
+    internal RoleTypes? DeadDisplayRole { get; set; }
 }
 
 /// <summary>

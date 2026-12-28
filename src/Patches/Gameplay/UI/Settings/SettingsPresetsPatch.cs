@@ -143,9 +143,9 @@ internal static class SettingsPresetsPatch
         var clone = UnityEngine.Object.Instantiate(template, parent);
         clone.name = name;
         clone.gameObject.DestroyTextTranslators();
-        clone.OnClick = new();
-        clone.OnMouseOver = new();
-        clone.OnMouseOut = new();
+        clone.ResetOnClick();
+        GcSafe.SetField(clone, nameof(PassiveButton.OnMouseOver), new UnityEngine.Events.UnityEvent());
+        GcSafe.SetField(clone, nameof(PassiveButton.OnMouseOut), new UnityEngine.Events.UnityEvent());
         clone.gameObject.SetActive(true);
         clone.enabled = true;
         clone.SelectButton(false);
@@ -660,7 +660,7 @@ internal static class SettingsPresetsPatch
 
         foreach (var button in clone.GetComponentsInChildren<PassiveButton>(true))
         {
-            button.OnClick = new();
+            button.ResetOnClick();
             if (button == ok)
                 button.OnClick.AddListener(() => CloseConfirm(true));
             else

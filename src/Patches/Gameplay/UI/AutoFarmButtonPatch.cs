@@ -73,7 +73,7 @@ internal static class AutoFarmButtonPatch
             float height = ButtonHeight(create);
             clone.transform.position = create.transform.position + new Vector3(0f, height * GapFactor, 0f);
 
-            clone.OnClick = new();
+            clone.ResetOnClick();
             clone.OnClick.AddListener(() => OnClicked(create));
 
             foreach (var text in clone.GetComponentsInChildren<TMP_Text>(true))

@@ -241,6 +241,8 @@ internal sealed class HandshakeHandler
             if (marker != null && marker.StartsWith(EvenBetter.HANDSHAKE_MARKER, StringComparison.Ordinal))
             {
                 _extendedData.IsEvenBetterUser = true;
+                // The version follows the marker (e.g. "EvenBAU/1.19.2"); used for the checkmark
+                _extendedData.EvenBetterVersion = marker.Substring(EvenBetter.HANDSHAKE_MARKER.Length);
             }
         }
         catch

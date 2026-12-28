@@ -27,11 +27,29 @@ internal sealed class BetterDataFile : AbstractJsonFile
             // Outfit presets can now be added/removed, so make sure the list is never empty
             // and the selected index always points at an existing preset
             if (OutfitData == null)
-            OutfitData = [];
-            while (OutfitData.Count < 6)
+                OutfitData = [];
+            // The first entry is the Among Us preset (the outfit you wear without a preset); it always exists
+            if (OutfitData.Count == 0)
                 OutfitData.Add(new OutfitData());
+
+            bool trimmed = false;
+            if (!OutfitPresetsTrimmed)
+            {
+                // Older versions always kept six presets, most of them empty. From now on only presets that were
+                // actually made are listed, so the empty ones are removed once (nothing a player made is lost)
+                int before = OutfitData.Count;
+                SelectedOutfitPreset = BetterAmongUs.Modules.Logic.SmallRules.RemoveBlankPresets(OutfitData, preset => preset == null || preset.IsBlank, SelectedOutfitPreset);
+                OutfitData.RemoveAll(preset => preset == null);
+                if (OutfitData.Count == 0)
+                    OutfitData.Add(new OutfitData());
+                OutfitPresetsTrimmed = true;
+                trimmed = true;
+                BAUPlugin.Logger.Log($"Outfit presets: removed {before - OutfitData.Count} empty presets, {OutfitData.Count - 1} left", "OutfitData");
+            }
             SelectedOutfitPreset = Math.Clamp(SelectedOutfitPreset, 0, OutfitData.Count - 1);
             AllCheatData = [.. CheatData, .. SickoData, .. AUMData, .. KNData, .. MMCData];
+            if (trimmed)
+                Save();
         }
         return success;
     }
@@ -134,7 +152,13 @@ internal sealed class BetterDataFile : AbstractJsonFile
     /// Gets or sets the collection of outfit presets.
     /// </summary>
     [JsonPropertyName("outfitData")]
-    public List<OutfitData> OutfitData { get; set; } = [new(), new(), new(), new(), new(), new()];
+    public List<OutfitData> OutfitData { get; set; } = [new()];
+
+    /// <summary>
+    /// True once the empty presets older versions filled the list with have been removed (done once).
+    /// </summary>
+    [JsonPropertyName("outfitPresetsTrimmed")]
+    public bool OutfitPresetsTrimmed { get; set; } = false;
 
     /// <summary>
     /// Gets or sets the collection of known cheat user data.

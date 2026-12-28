@@ -377,20 +377,11 @@ internal static class PlayerControlUtils
     /// <returns>The role name string.</returns>
     internal static string GetRoleName(this PlayerControl player)
     {
-        if (player == null)
+        if (player == null || player.Data == null)
             return string.Empty;
 
-        if (!player.IsAlive() && !player.IsGhostRole())
-        {
-            return player.ExtendedData().RoleInfo.DeadDisplayRole.GetRoleName();
-        }
-
-        if (player.Data != null)
-        {
-            return player.Data.RoleType.GetRoleName();
-        }
-
-        return string.Empty;
+        // Dead players show the role they had while alive
+        return player.Data.ShownRoleName();
     }
 
     /// <summary>
@@ -550,6 +541,10 @@ internal static class PlayerControlUtils
         if (player == null)
             return false;
 
+        // Whitelisted players are never treated as cheaters, whatever lists they are on
+        if (BetterAmongUs.Modules.AntiCheat.AntiCheatWhitelist.Contains(player))
+            return false;
+
         var betterDataFile = BetterDataManager.Files.BetterDataFile;
         if (betterDataFile == null)
             return false;
@@ -565,6 +560,9 @@ internal static class PlayerControlUtils
     internal static bool IsCheater(this NetworkedPlayerInfo data)
     {
         if (data == null)
+            return false;
+
+        if (BetterAmongUs.Modules.AntiCheat.AntiCheatWhitelist.Contains(data))
             return false;
 
         var betterDataFile = BetterDataManager.Files.BetterDataFile;
@@ -653,6 +651,10 @@ internal static class PlayerControlUtils
     internal static void ReportPlayer(this PlayerControl player, ReportReasons reason = ReportReasons.None)
     {
         if (player == null)
+            return;
+
+        // Whitelisted players are never reported
+        if (BetterAmongUs.Modules.AntiCheat.AntiCheatWhitelist.Contains(player))
             return;
 
         var client = player.GetClient();

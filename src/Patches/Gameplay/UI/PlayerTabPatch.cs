@@ -212,7 +212,8 @@ internal static class PlayerTabPatch
         _pageText?.SetText($"{_page + 1}");
         // The back arrow is hidden on the first page, the forward arrow on the last page
         UpdateArrowColors();
-        _addButton?.gameObject.SetActive(PresetCount < OutfitData.MaxPresets);
+        // Presets have no limit, so Add Outfit is always there
+        _addButton?.gameObject.SetActive(true);
     }
 
     private static void ChangePage(int direction)
@@ -406,7 +407,7 @@ internal static class PlayerTabPatch
         }
         playerPreview = outfitPreview;
 
-        button.OnClick = new();
+        button.ResetOnClick();
         button.OnClick.AddListener(callback);
         button.DestroyTextTranslators();
         var text = button.GetComponentInChildren<TextMeshPro>();
@@ -518,7 +519,7 @@ internal static class PlayerTabPatch
             box.offset = Vector2.zero;
         }
 
-        button.OnClick = new();
+        button.ResetOnClick();
         button.OnClick.AddListener(callback);
         return button;
     }

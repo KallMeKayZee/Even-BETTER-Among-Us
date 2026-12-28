@@ -1,6 +1,7 @@
 ﻿using BepInEx.Configuration;
 using BetterAmongUs.Generated;
 using BetterAmongUs.Patches.Client;
+using BetterAmongUs.Utilities;
 using BetterAmongUs.Utilities.Extension;
 using UnityEngine;
 
@@ -35,6 +36,7 @@ internal sealed class ClientOptionItem
         var item = new ClientOptionItem(translationStringName, config, toggleButton);
 
         item.SetupToggleButton(onToggle, toggleCheck);
+        OptionTooltips.Attach(toggleButton, translationStringName.Key);
         if (!ClientOptions.TryGetValue(page, out var options))
         {
             options = ClientOptions[page] = [];
@@ -55,6 +57,7 @@ internal sealed class ClientOptionItem
         var item = new ClientOptionItem(translationStringName, null, toggleButton);
 
         item.SetupButton(onClick, clickCheck);
+        OptionTooltips.Attach(toggleButton, translationStringName.Key);
         if (!ClientOptions.TryGetValue(page, out var options))
         {
             options = ClientOptions[page] = [];
@@ -137,7 +140,7 @@ internal sealed class ClientOptionItem
     internal void SetupToggleButton(Action? onToggle, Func<bool>? toggleCheck)
     {
         var passiveButton = ToggleButton.GetComponent<PassiveButton>();
-        passiveButton.OnClick = new();
+        passiveButton.ResetOnClick();
 
         passiveButton.OnClick.AddListener(() =>
         {
@@ -161,7 +164,7 @@ internal sealed class ClientOptionItem
     internal void SetupButton(Action onClick, Func<bool>? clickCheck)
     {
         var passiveButton = ToggleButton.GetComponent<PassiveButton>();
-        passiveButton.OnClick = new();
+        passiveButton.ResetOnClick();
 
         // Style for button (not toggle)
         ToggleButton.Text.text = ToggleButton.name;
@@ -265,7 +268,7 @@ internal sealed class ClientOptionItem
             buttonHighlight.localScale = new Vector3(0.5f, 0.95f, 1f);
         }
         var passiveButton = button.GetComponent<PassiveButton>();
-        passiveButton.OnClick = new();
+        passiveButton.ResetOnClick();
         passiveButton.OnClick.AddListener(() =>
         {
             page.SetActive(false);
@@ -291,7 +294,7 @@ internal sealed class ClientOptionItem
             buttonHighlight.localScale = new Vector3(0.5f, 0.95f, 1f);
         }
         var passiveButton = button.GetComponent<PassiveButton>();
-        passiveButton.OnClick = new();
+        passiveButton.ResetOnClick();
         passiveButton.OnClick.AddListener(() =>
         {
             page.SetActive(false);

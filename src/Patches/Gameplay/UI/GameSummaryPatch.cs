@@ -220,7 +220,8 @@ internal static class GameSummaryPatch
         var themeColor = Utils.GetTeamHexColor(playerData.Role.TeamType);
         var theme = (string text) => $"<color={themeColor}>{text}</color>";
 
-        var roleName = theme(playerData.RoleType.GetRoleName());
+        // The role they had, also when they died (not just Crewmate or Impostor)
+        var roleName = theme(playerData.ShownRoleName());
 
         if (playerData.Role.IsImpostor)
         {

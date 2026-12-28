@@ -25,6 +25,7 @@ internal sealed class AutoFarmRunner : MonoBehaviour
         BetterAmongUs.Managers.WardrobeSearch.Tick();
         BetterAmongUs.Managers.WardrobeSelfTest.Tick();
         BetterAmongUs.Managers.NewsSelfTest.Tick();
+        BetterAmongUs.Managers.SettingsSelfTest.Tick();
         BetterAmongUs.Modules.AntiCheat.SelfGuard.Tick();
         BetterAmongUs.Modules.AntiCheat.NcauList.Tick();
         BetterAmongUs.Managers.MenuVersionFx.Tick();

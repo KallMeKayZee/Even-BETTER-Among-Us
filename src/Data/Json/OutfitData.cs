@@ -50,20 +50,23 @@ internal sealed class OutfitData
         BetterDataManager.Files.BetterDataFile.OutfitData.ElementAt(index);
 
     /// <summary>
-    /// The maximum number of outfit presets that can exist (including the default preset).
+    /// True when nothing is worn in this preset (no hat, pet, skin, visor or nameplate).
     /// </summary>
-    internal const int MaxPresets = 60;
+    internal bool IsBlank =>
+        (string.IsNullOrEmpty(HatId) || HatId == HatData.EmptyId) &&
+        (string.IsNullOrEmpty(PetId) || PetId == PetData.EmptyId) &&
+        (string.IsNullOrEmpty(SkinId) || SkinId == SkinData.EmptyId) &&
+        (string.IsNullOrEmpty(VisorId) || VisorId == VisorData.EmptyId) &&
+        (string.IsNullOrEmpty(NamePlateId) || NamePlateId == NamePlateData.EmptyId);
 
     /// <summary>
-    /// Adds a new preset containing the outfit currently being worn and selects it.
+    /// Adds a new preset containing the outfit currently being worn and selects it. There is no limit on how many
+    /// presets can be made.
     /// </summary>
-    /// <returns>The index of the new preset, or -1 if the limit was reached.</returns>
+    /// <returns>The index of the new preset.</returns>
     internal static int AddCurrentOutfitAsPreset()
     {
         var file = BetterDataManager.Files.BetterDataFile;
-        if (file.OutfitData.Count >= MaxPresets)
-            return -1;
-
         var data = new OutfitData();
         data.UpdateFromCustomizationData();
         file.OutfitData.Add(data);
@@ -138,11 +141,13 @@ internal sealed class OutfitData
             BetterDataManager.Files.BetterDataFile.Save();
         };
 
-        DataManager.Player.Customization.OnHatChanged += Save;
-        DataManager.Player.Customization.OnPetChanged += Save;
-        DataManager.Player.Customization.OnSkinChanged += Save;
-        DataManager.Player.Customization.OnVisorChanged += Save;
-        DataManager.Player.Customization.OnNamePlateChanged += Save;
+        // Use the game's own add_ methods, never +=. Here += compiles to a plain field write that the game's
+        // garbage collector doesn't notice, so the listener can be freed and the next hat change crashes the game.
+        DataManager.Player.Customization.add_OnHatChanged(Save);
+        DataManager.Player.Customization.add_OnPetChanged(Save);
+        DataManager.Player.Customization.add_OnSkinChanged(Save);
+        DataManager.Player.Customization.add_OnVisorChanged(Save);
+        DataManager.Player.Customization.add_OnNamePlateChanged(Save);
         Save.Invoke();
     }
 

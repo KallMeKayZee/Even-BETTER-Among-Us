@@ -72,7 +72,16 @@ internal class PlayerInfoDisplay : MonoBehaviour
         _infoText.fontSize = 1.3f;
         _topText.fontSize = 1.3f;
         _bottomText.fontSize = 1.3f;
+        _bottomBaseLocal = _bottomText.transform.localPosition;
     }
+
+    // Where the friend code line sits under the name before anything is moved
+    private Vector3 _bottomBaseLocal;
+
+    // When the colour name is shown under the name, the tag, platform, name and colour lines move up by this much
+    // so the colour name sits between the name and the friend code instead of on top of the friend code
+    private const float ColorLineLift = 0.12f;
+    private const float ColorLineBelowName = 0.14f;
 
     /// <summary>
     /// Instantiates a player info text object.
@@ -136,8 +145,7 @@ internal class PlayerInfoDisplay : MonoBehaviour
 
         UpdatePlayerInfo();
         UpdatePlayerHighlight();
-        UpdateColorBlindTextPosition();
-        _nameText.transform.parent.localPosition = new Vector3(0f, 0.8f, -0.5f);
+        UpdateInfoLayout();
 
         _lastUpdateFrame = Time.frameCount;
     }
@@ -379,7 +387,7 @@ internal class PlayerInfoDisplay : MonoBehaviour
 
         if ((_player.IsLocalPlayer() || betterData.IsBetterUser) && !GameState.IsInGamePlay)
         {
-            string verificationSymbol = betterData.IsVerifiedBetterUser || _player.IsLocalPlayer() ? "✓ " : "";
+            string verificationSymbol = _player.IsLocalPlayer() || betterData.IsCurrentEvenBetterUser ? "✓ " : "";
 
             ssbTag.AppendFormat("<color=#0dff00>{1}{0}</color>",
                 EvenBetter.GetUserLabel(betterData, _player.IsLocalPlayer()), verificationSymbol);
@@ -406,20 +414,42 @@ internal class PlayerInfoDisplay : MonoBehaviour
     }
 
     /// <summary>
-    /// Updates color blind text position.
+    /// Places the lines above the player. From top to bottom: tag, platform and level, name, colour name (when
+    /// colour names are on), friend code. The friend code stays where it always is; when the colour name is shown,
+    /// the lines above it move up a little so nothing overlaps.
     /// </summary>
-    private void UpdateColorBlindTextPosition()
+    private void UpdateInfoLayout()
     {
-        if (BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_CustomColorBlindText))
-        {
+        if (_nameText == null)
             return;
+
+        var names = _nameText.transform.parent;
+        bool colorLine = false;
+        TextMeshPro? colorText = null;
+        if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_CustomColorBlindText) && _player != null && _player.cosmetics != null)
+        {
+            colorText = _player.cosmetics.colorBlindText;
+            colorLine = colorText != null && colorText.enabled && colorText.gameObject.activeInHierarchy && !string.IsNullOrEmpty(colorText.text);
         }
 
-        var text = _player.cosmetics.colorBlindText;
-        if (!text.enabled)
-            return;
+        float lift = colorLine ? ColorLineLift : 0f;
+        names.localPosition = new Vector3(0f, 0.8f + lift, -0.5f);
 
-        // Colored text is kept when Better Colorblind Text is on, but always in the normal spot below the name
-        text.transform.localPosition = new Vector3(0f, -0.2f, 0f);
+        // World units per unit of the name group's position, and per unit inside the name text
+        float groupUnit = names.parent != null ? Mathf.Abs(names.parent.lossyScale.y) : 1f;
+        float nameUnit = Mathf.Abs(_nameText.transform.lossyScale.y);
+        if (groupUnit < 0.0001f) groupUnit = 1f;
+        if (nameUnit < 0.0001f) nameUnit = 1f;
+
+        // Keep the friend code at the same height on screen
+        if (_bottomText != null)
+            _bottomText.transform.localPosition = _bottomBaseLocal - new Vector3(0f, lift * groupUnit / nameUnit, 0f);
+
+        if (colorLine && colorText != null)
+        {
+            // Colored text is kept when Better Colorblind Text is on, between the name and the friend code
+            var namePos = _nameText.transform.position;
+            colorText.transform.position = new Vector3(namePos.x, namePos.y - ColorLineBelowName * groupUnit, colorText.transform.position.z);
+        }
     }
 }

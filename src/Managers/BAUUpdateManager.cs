@@ -69,7 +69,7 @@ internal sealed class BAUUpdateManager : MonoBehaviour
             var button = doNotPress.GetComponent<PassiveButton>();
             if (button != null)
             {
-                button.OnClick = new();
+                button.ResetOnClick();
                 button.OnClick.AddListener(() =>
                 {
                     if (_updateing || WaitForRestart)

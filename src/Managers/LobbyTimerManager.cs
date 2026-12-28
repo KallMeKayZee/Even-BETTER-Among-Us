@@ -35,7 +35,9 @@ internal enum LobbyTimerSource
 
 /// <summary>
 /// Counts down how long the lobby has left and shows it next to the Match Info button.
-/// It works for the host and for players who join a lobby.
+/// It works for the host and for players who join a lobby. As the host, every lobby extension the game offers is
+/// accepted right away (no button, no command), and each time the lobby gets more time a green "+5:00" pops up under
+/// the timer for a moment.
 /// </summary>
 [HarmonyPatch]
 internal static class LobbyTimerManager
@@ -76,6 +78,16 @@ internal static class LobbyTimerManager
     private static float _pendingAt = -1f;
 
     private static TextMeshPro? _text;
+
+    // The green "+time" under the timer after the lobby was extended
+    private const float PlusSeconds = 3.2f;
+    private const float PlusFade = 0.8f;
+    private static TextMeshPro? _plus;
+    private static string _plusLabel = "";
+    private static float _plusAt = -100f;
+
+    // The last extension offer that was accepted, so each offer is only answered once
+    private static int _acceptedExtensionId = int.MinValue;
 
     private static void Log(string message) => BAUPlugin.Logger.Log(message, Tag, logConsole: false);
 
@@ -226,6 +238,34 @@ internal static class LobbyTimerManager
         SetFromGame(timeRemainingSeconds);
     }
 
+    // The host accepts every extension the game offers, the same as pressing the Extend button on the game's own popup,
+    // and that popup is closed again. Only an offer the game itself made is answered.
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.HandleLobbyTimerExtensionRequest))]
+    [HarmonyPostfix]
+    private static void LobbyBehaviour_HandleLobbyTimerExtensionRequest_Postfix(LobbyBehaviour __instance, bool isExtensionAvailable, int extensionId, int extendedTimeSeconds)
+    {
+        try
+        {
+            if (!isExtensionAvailable || __instance == null || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost)
+                return;
+            if (extensionId == _acceptedExtensionId)
+                return;
+
+            _acceptedExtensionId = extensionId;
+            __instance.currentExtensionId = extensionId;
+            __instance.RpcExtendLobbyTimer();
+            BAUPlugin.Logger.Log($"Accepted lobby extension {extensionId} (+{extendedTimeSeconds}s) by itself", Tag);
+
+            var ui = HudManager.InstanceExists ? HudManager.Instance.LobbyTimerExtensionUI : null;
+            if (ui != null)
+                ui.HideAll();
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, Tag);
+        }
+    }
+
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.ShowLobbyTimer))]
     [HarmonyPrefix]
     private static void HudManager_ShowLobbyTimer_Prefix(int timeRemainingSeconds)
@@ -252,6 +292,10 @@ internal static class LobbyTimerManager
         float added = _extensionSeconds > 0 ? _extensionSeconds : 30f;
         if (Source != LobbyTimerSource.None)
             Set(Remaining + added, Source);
+
+        // Show it: a green "+5:00" under the timer
+        _plusLabel = "+" + FormatAdded(added);
+        _plusAt = Time.unscaledTime;
         Log($"Game: LobbyTimerExtended +{added:0}s -> {Remaining:0}s ({Source})");
     }
 
@@ -300,6 +344,8 @@ internal static class LobbyTimerManager
         {
             if (_text != null && _text.gameObject.activeSelf)
                 _text.gameObject.SetActive(false);
+            if (_plus != null && _plus.gameObject.activeSelf)
+                _plus.gameObject.SetActive(false);
             return;
         }
 
@@ -313,6 +359,76 @@ internal static class LobbyTimerManager
 
         PlaceText(button!);
         _text.text = BuildText();
+        UpdatePlus(hud);
+    }
+
+    private static string FormatAdded(float seconds)
+    {
+        int total = Mathf.Max(0, Mathf.RoundToInt(seconds));
+        return total >= 60 ? $"{total / 60}:{total % 60:00}" : $"{total}s";
+    }
+
+    // The green "+time": pops in under the timer's digits, stays a moment, then drifts up a little and fades away
+    private static void UpdatePlus(HudManager hud)
+    {
+        float age = Time.unscaledTime - _plusAt;
+        if (_text == null || age < 0f || age > PlusSeconds)
+        {
+            if (_plus != null && _plus.gameObject.activeSelf)
+                _plus.gameObject.SetActive(false);
+            return;
+        }
+
+        if (_plus == null)
+            _plus = CreatePlus(hud);
+        if (_plus == null)
+            return;
+        if (!_plus.gameObject.activeSelf)
+            _plus.gameObject.SetActive(true);
+
+        float pop = age < 0.2f ? Mathf.Lerp(1.4f, 1f, age / 0.2f) : 1f;
+        float fade = Mathf.Clamp01((PlusSeconds - age) / PlusFade);
+        float rise = age > PlusSeconds - PlusFade ? (age - (PlusSeconds - PlusFade)) * 0.15f : 0f;
+
+        var anchor = _text.transform.position;
+        _plus.transform.position = new Vector3(anchor.x, anchor.y - 0.27f + rise, anchor.z);
+        _plus.transform.localScale = Vector3.one * pop;
+        _plus.text = _plusLabel;
+        _plus.alpha = fade;
+    }
+
+    private static TextMeshPro? CreatePlus(HudManager hud)
+    {
+        try
+        {
+            var go = new GameObject("BAU_LobbyTimerPlus");
+            go.layer = _text != null ? _text.gameObject.layer : hud.gameObject.layer;
+            go.transform.SetParent(hud.transform, false);
+
+            var text = go.AddComponent<TextMeshPro>();
+            if (_text != null)
+            {
+                text.font = _text.font;
+                text.fontSharedMaterial = _text.fontSharedMaterial;
+            }
+            text.fontSize = 2.2f;
+            text.fontStyle = FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.MidlineRight;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.color = new Color(0.24f, 1f, 0.42f, 1f);
+            text.outlineWidth = 0.2f;
+            text.outlineColor = Color.black;
+            text.sortingOrder = 501;
+            text.rectTransform.pivot = new Vector2(1f, 0.5f);
+            text.rectTransform.sizeDelta = new Vector2(2f, 0.5f);
+            return text;
+        }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error(ex, Tag);
+            return null;
+        }
     }
 
     private static float _nextMenuCheck;

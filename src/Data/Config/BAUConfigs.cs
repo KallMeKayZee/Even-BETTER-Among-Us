@@ -84,6 +84,26 @@ internal static class BAUConfigs
     internal static BAUConfigEntry<bool> CompressSettingFiles { get; } = new("Better Options", "CompressSettingFiles", false);
 
     /// <summary>
+    /// Gets the configuration entry for playing the victory and defeat music on the end screen.
+    /// </summary>
+    internal static BAUConfigEntry<bool> PlayVictoryMusic { get; } = new("Better Options", "PlayVictoryMusic", true);
+
+    /// <summary>
+    /// Gets the configuration entry for colouring the admin-table rooms on the map.
+    /// </summary>
+    internal static BAUConfigEntry<bool> ColoredMapRooms { get; } = new("Better Options", "ColoredMapRooms", true);
+
+    /// <summary>
+    /// The code of the last lobby joined (for Join Last Game).
+    /// </summary>
+    internal static BAUConfigEntry<string> LastGameCode { get; } = new("Mod", "LastGameCode", "");
+
+    /// <summary>
+    /// The server region of the last lobby joined.
+    /// </summary>
+    internal static BAUConfigEntry<string> LastGameRegion { get; } = new("Mod", "LastGameRegion", "");
+
+    /// <summary>
     /// Gets the configuration entry for command prefix setting.
     /// </summary>
     internal static BAUConfigEntry<string> CommandPrefix { get; } = new("Mod", "CommandPrefix", "/");
@@ -107,7 +127,7 @@ internal static class BAUConfigs
             AntiCheat, SendBetterRpc, BetterNotifications,
             ForceOwnLanguage, ChatDarkMode, ChatInGameplay, LobbyPlayerInfo,
             DisableLobbyTheme, UnlockFPS, ShowFPS,
-            MinimapIcons, VentColorGroups, CommandPrefix,
+            MinimapIcons, VentColorGroups, PlayVictoryMusic, ColoredMapRooms, CommandPrefix, LastGameCode, LastGameRegion,
             FavoriteColor, SettingsPreset
         ]);
 

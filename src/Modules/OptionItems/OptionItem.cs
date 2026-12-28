@@ -339,7 +339,7 @@ public abstract class OptionItem
         button.interactableHoveredColor = Color.gray;
         button.interactableClickColor = Color.white;
         button.buttonSprite.sprite = Utils.LoadSprite("BetterAmongUs.Resources.Images.QuestionMark.png", 50);
-        button.OnClick = new();
+        button.ResetOnClick();
         button.OnClick.AddListener(() =>
         {
             var menu = GameSettingMenu.Instance;

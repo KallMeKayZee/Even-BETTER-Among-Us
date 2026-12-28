@@ -12,13 +12,24 @@ internal static class RoleManagerPatch
     [HarmonyPrefix]
     private static void RoleManager_SetRole_Prefix(RoleManager __instance, PlayerControl targetPlayer, RoleTypes roleType)
     {
-        // Store the original role when player dies (for ghost role purposes)
+        if (targetPlayer == null || targetPlayer.Data == null)
+            return;
+        var info = targetPlayer.ExtendedData();
+        if (info == null || info.RoleInfo == null)
+            return;
+
+        // Store the original role when the player dies, so ghosts and the game summary can still show it
         if (roleType.IsGhostRole())
         {
             if (!targetPlayer.Data.RoleType.IsGhostRole())
             {
-                targetPlayer.ExtendedData().RoleInfo.DeadDisplayRole = targetPlayer.Data.RoleType;
+                info.RoleInfo.DeadDisplayRole = targetPlayer.Data.RoleType;
             }
+        }
+        else
+        {
+            // A new living role (a new round): forget the role from last time
+            info.RoleInfo.DeadDisplayRole = null;
         }
     }
 }

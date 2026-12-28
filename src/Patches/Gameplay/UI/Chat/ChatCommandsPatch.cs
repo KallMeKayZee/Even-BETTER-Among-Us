@@ -13,6 +13,20 @@ namespace BetterAmongUs.Patches.Gameplay.UI.Chat;
 internal static class ChatCommandsPatch
 {
     private static bool _enabled = true;
+
+    /// <summary>The whole chat line of the command being run.</summary>
+    internal static string LastCommandText { get; private set; } = "";
+
+    /// <summary>Everything typed after the command name, for commands that take free text.</summary>
+    internal static string ArgumentText()
+    {
+        string text = LastCommandText ?? "";
+        if (text.StartsWith(CommandPrefix))
+            text = text[CommandPrefix.Length..];
+        int space = text.IndexOf(' ');
+        return space < 0 ? string.Empty : text[(space + 1)..].Trim();
+    }
+
     internal static string CommandPrefix => BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Force_BAU_Command_Prefix) ? "bau:" : BAUConfigs.CommandPrefix.Value;
 
     // Execute command when valid command is typed
@@ -40,13 +54,11 @@ internal static class ChatCommandsPatch
             return true;
         }
 
-        // Check chat cooldown
-        bool IsOnCooldown = 3f - __instance.timeSinceLastMessage > 0f;
-
         string text = __instance.freeChatField.textArea.text;
 
-        // If not a command, handle as normal chat (with restrictions)
-        if (!text.StartsWith(CommandPrefix) || IsOnCooldown)
+        // If not a command, handle as normal chat (with restrictions). Commands run right away, even during the
+        // chat cooldown (they used to be ignored for 3 seconds after any message, so /afk could silently do nothing)
+        if (!text.StartsWith(CommandPrefix))
         {
             // Prevent chat during gameplay if not in meeting
             if (GameState.IsInGame && !GameState.IsLobby && !GameState.IsFreePlay && !GameState.IsMeeting && !GameState.IsExilling && PlayerControl.LocalPlayer.IsAlive())
@@ -64,7 +76,8 @@ internal static class ChatCommandsPatch
             return false;
         }
 
-        // Execute command
+        // Execute command (commands that take free text, like /explain guardian angel, read the whole line)
+        LastCommandText = text;
         HandleCommand();
 
         // Add command to chat history
@@ -149,8 +162,9 @@ internal static class ChatCommandsPatch
 
             // Find closest matching command
             closestCommand = GetClosestCommand(typedParts[0]);
+            // Short names count as typed out too (/lb send works like /leaderboard send)
             bool isSuggestionValid = closestCommand != null
-                && (typedParts[0].Equals(closestCommand.Name, StringComparison.OrdinalIgnoreCase) || typedParts.Length == 1);
+                && (closestCommand.Names.Any(name => typedParts[0].Equals(name, StringComparison.OrdinalIgnoreCase)) || typedParts.Length == 1);
 
             if (isSuggestionValid)
             {
@@ -181,14 +195,16 @@ internal static class ChatCommandsPatch
 
         isTypedOut = true;
 
-        // Generate suggestion text
+        // Generate suggestion text. The ghost text keeps exactly what was typed (capitals included) and only adds the
+        // missing rest, so it lines up with the typed letters instead of drawing a lowercase copy over them.
         string suggestion = GenerateSuggestion(typedParts);
         string fullSuggestion = CommandPrefix + suggestion;
 
-        // Tab completion
+        // Tab completion writes the command the normal way (/AF -> /afk)
         if (Input.GetKeyDown(KeyCode.Tab) && typedParts.Length >= 1)
         {
-            __instance.freeChatField.textArea.SetText(fullSuggestion);
+            string completed = typedParts.Length == 1 ? CommandPrefix + closestCommand.Name : fullSuggestion;
+            __instance.freeChatField.textArea.SetText(completed);
         }
 
         // Red text if command cannot be run
@@ -207,9 +223,15 @@ internal static class ChatCommandsPatch
         if (closestCommand == null)
             return string.Empty;
 
-        // If only command name typed, return full command name
+        // If only the command name is typed, finish the name that was being typed (the full name, or a short name)
         if (typedParts.Length == 1)
-            return closestCommand.Name;
+        {
+            string typed = typedParts[0];
+            string name = closestCommand.Name.StartsWith(typed, StringComparison.OrdinalIgnoreCase)
+                ? closestCommand.Name
+                : closestCommand.ShortNames.FirstOrDefault(n => n.StartsWith(typed, StringComparison.OrdinalIgnoreCase)) ?? closestCommand.Name;
+            return BetterAmongUs.Modules.Logic.SmallRules.GhostCompletion(typed, name);
+        }
 
         // Update command arguments with typed values
         UpdateCommandArguments(typedParts);
@@ -267,6 +289,10 @@ internal static class ChatCommandsPatch
 
     internal static BaseCommand? GetClosestCommand(string typedCommand)
     {
+        // Just the prefix typed: suggest the command list instead of whichever command comes first in the alphabet
+        if (string.IsNullOrEmpty(typedCommand))
+            return BaseCommand.allCommands.FirstOrDefault(c => c.IsEnabled() && c.Name == "commands");
+
         // First try exact match
         var directNormalMatch = BaseCommand.allCommands
             .FirstOrDefault(c => c.IsEnabled() &&

@@ -45,6 +45,12 @@ internal static class PlatformSpoofPatch
             yield break;
         }
 
+        // Whitelisted players are never checked or reported
+        if (BetterAmongUs.Modules.AntiCheat.AntiCheatWhitelist.Contains(player))
+        {
+            yield break;
+        }
+
         if (player != null && __instance != null)
         {
             if (__instance.Platform == (Platforms)CustomPlatforms.Starlight)

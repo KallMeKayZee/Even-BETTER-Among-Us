@@ -40,7 +40,7 @@ internal static class RemoveAuglRegionPatch
             if (removed.Count == 0)
                 return;
 
-            __instance.AvailableRegions = new Il2CppReferenceArray<IRegionInfo>(kept.ToArray());
+            __instance.AvailableRegions = GcSafe.ToGameArray(kept);
 
             var current = __instance.CurrentRegion;
             if (current == null || IsAugl(current))

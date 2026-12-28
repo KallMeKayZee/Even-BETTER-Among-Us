@@ -263,7 +263,7 @@ internal static class ChatPatch
             // Show BAU user tag
             if (sourcePlayer.IsLocalPlayer() || betterData.IsBetterUser)
             {
-                ssbTag.AppendFormat("<color=#0dff00>{1}{0}</color>", EvenBetter.GetUserLabel(betterData, sourcePlayer.IsLocalPlayer()), betterData.IsVerifiedBetterUser || sourcePlayer.IsLocalPlayer() ? "✓ " : "");
+                ssbTag.AppendFormat("<color=#0dff00>{1}{0}</color>", EvenBetter.GetUserLabel(betterData, sourcePlayer.IsLocalPlayer()), sourcePlayer.IsLocalPlayer() || betterData.IsCurrentEvenBetterUser ? "✓ " : "");
             }
 
             // Show mod-specific tags based on player data

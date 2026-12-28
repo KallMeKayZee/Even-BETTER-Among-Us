@@ -328,7 +328,7 @@ internal static class MatchInfoGuidePatch
             label.text = TabLabel;
         }
 
-        summaryButton.OnClick = new();
+        summaryButton.ResetOnClick();
         summaryButton.OnClick.AddListener(() => ShowSummary());
         summaryButton.SelectButton(false);
 

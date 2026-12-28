@@ -10,6 +10,67 @@ This project is a modified copy of [BetterAmongUs](https://github.com/D1GQ/Bette
 
 Nothing yet. New changes are listed here first and move under a version number when they are released.
 
+## [1.20.2] - 2026-12-28
+
+### Added
+
+- **`/afk` mode.** Type `/afk` in the chat and EBAU plays along while you're away: in every meeting where you're alive it votes for a random living player a moment after voting opens (or skips if there's nobody else), and after each round it presses **Continue** and **Play Again** for you. When you host, it also presses **Start** by itself once the lobby is full (4/4, 9/9, 10/10, 15/15 and so on) or has 10 players in an 11 player lobby, after waiting 3 seconds so the last player has loaded in. Cancel a countdown and it starts again 10 seconds later while the lobby is still full. While AFK mode is on, a small red dot shows in the top-left corner of the screen, in the lobby and in the game, so you can always tell it's on. Type `/afk` again to turn it off (the dot goes away); it is also off each time you start the game.
+- **Play Victory Music.** A new toggle on the second page of Better Options. Turn it off and the victory and defeat music on the end screen doesn't play at all.
+- **Move through vents with WASD.** While you're in a vent (as an impostor or an engineer), W, A, S and D move you to the connected vent in that direction, the same as clicking its arrow.
+- **Task count on the task bar.** The task bar now reads **TOTAL TASKS COMPLETED - 5** and so on: the number of tasks the crew has fully finished. A task with several parts (like Fix Wiring) only counts once every part is done; a one-step task (like Monitor Tree) counts as soon as it's done. When the host has set task bar updates to meetings, the number only changes when a meeting starts, and when the task bar is turned off no number is shown.
+- **Ghosts see votes live.** While you're dead (crewmate ghost, impostor ghost or guardian angel), each vote appears on the meeting screen the moment it's cast: the voter's coloured icon goes on the player they voted for. Skips show too: ghosts have no Skip Vote button, so the **Skipped Voting** row (where the results put skips) is there from the start of the meeting, and each skip's icon appears on it. The row and its skip votes stay in the results as normal. You no longer have to wait until everyone has voted. It shows who voted even when the host has turned on anonymous votes. When the results come in, the live icons are cleared first, so the results look exactly as normal (each vote spread out under the player it went to, instead of all piled into one spot). Living players see nothing different.
+- **Engineers use the vent key.** As an Engineer, the key Impostors use to vent (whatever is set under **Use Vent as Impostor** in the game's key bindings) now takes you in and out of vents too. It presses your own Vent button, so the vent cooldown and the time limit inside vents work exactly as when you click it. Key bindings and Impostors are unchanged.
+- **`/explain <role>`**. Sends a full explanation of a role to the lobby chat from your account, for everyone to read: what the role does, which team it's on, and the values set in your lobby (for example the Engineer's vent cooldown and time in vents, or whether the role is turned off). Works for every role, including Detective, Viper, Judge and Influencer. Any case and short names work (`/explain GA`, `/explain guardian angel`, `/explain imp`); an unknown name lists the roles. Long explanations are split into several messages, sent in order with the chat cooldown in between. Lobby or meetings only.
+- **`/maxplayers <4-15>`** (host, in the lobby; short: `/mp`). Changes how many players can join your lobby. It changes the real lobby size on the Among Us servers (players looking the code up see the new size), not just the number on your screen. It refuses sizes outside 4 to 15 and sizes smaller than the players already in the lobby, lowers the number of Impostors when the new size allows fewer, and is remembered as your Capacity for the next lobby you create.
+- **`/leaderboard`** (short: `/lb`). Shows the stats of everyone in the lobby since you joined or created it: wins, losses, win rate, kills, tasks completed, times Impostor, times Crewmate, meetings called, bodies reported, times killed, times ejected and rounds survived. Stats are kept per player across rounds (also through Play Again), stay with a player who leaves and comes back, and start over in a new lobby. Every number comes straight from what happened in the game; a game only counts once. **`/leaderboard send`** posts it in the chat for everyone, one line per player, and **`/leaderboard clear`** starts it over: everyone goes back to zero and only games from then on count (only on your screen; the last game's summary is kept).
+- **`/sendsummary`**. Posts a summary of the last finished game in the chat for everyone: the map and length, who won and how, the Impostors, the survivors, who was killed and by whom, who was ejected (and in which meeting), who left, how many tasks were done, and every meeting (who called it or whose body was reported, the votes and the result). It always uses the last game that finished, never the one being played, and it is still there after you go back to the lobby. `/explain`, `/leaderboard send` and `/sendsummary` work for every player, not only the host, in the lobby or during a meeting (a ghost's messages in a meeting are only seen by other ghosts, as in the normal game).
+- **Lobby extensions are accepted by themselves.** When you host and the Among Us server offers your lobby more time near the end of its 10 minutes (the game's own Extend popup), EBAU accepts it straight away, every time, exactly like pressing the game's Extend button, and closes the popup. No command or setting is needed. Every time the lobby gets more time, a green **+5:00** (however much was added) pops up under the **LOBBY CLOSES IN** timer, stays for about 3 seconds and fades out; players who aren't the host see it too. The server decides whether to offer an extension at all: in testing it made no offer to a private lobby with one or two players, which closed at 10 minutes with the server's inactivity message.
+- **A new Stats screen** (My Account, Stats). The numbers are grouped under headings (Games, Crewmate, Kills and Deaths, Wins, Wins by Map, Hide n Seek, Fun) in two neat columns, and sized to fit the window with nothing cut off and no scrolling. The Roles page is now a table: every role with its wins and its own stats (Engineer vents, Detective interrogations, Judge overrules and so on).
+
+- **Coloured map rooms.** On the map (crewmate and impostor alike), every room that shows up on the admin table is coloured in a colour that suits it: Electrical light blue, O2 green, Office and the Boiler Room red, Storage and Weapons orange, Laboratory teal, Specimens and Communications purple, Admin blue, Security yellow, the Dropship grey, and so on for every map. The colour fills exactly the floor drawn on the map inside each room's outlines (lighter parts of a room included), so it lines up with the room shapes. Hallways (such as the one between Electrical and O2), the Dropship's ramp, outside areas and anything else the admin table doesn't cover keep the normal map colour, and the impostor map keeps the same blue as the crewmate map instead of a red tint. Turn it off with **Coloured Map Rooms** in Better Options.
+- **RESTART button.** On the main menu, between CREDITS and QUIT. It closes Among Us and starts it again with EBAU loaded, on whichever store your copy is from (Steam, Epic Games, Microsoft Store or itch.io).
+- **JOIN LAST GAME button.** Under JOIN GAME on the Enter Code screen. It rejoins the last lobby you joined (not one you hosted), switching back to that lobby's server region if needed, and shows the code on the button. The code goes into the code box cleanly (the grey **Enter code...** hint no longer shows on top of it), and the code box, the four fields, JOIN GAME and JOIN LAST GAME are spaced evenly so they all fit inside the panel's outline without JOIN GAME covering CHAT TYPE.
+- **Our own credits.** The CREDITS screen now shows the Even BETTER Among Us credits, with the EBAU logo where the Innersloth logo was: who made it, what it's built on, what it adds, the Discord, and a note that Among Us is made by Innersloth.
+- **Descriptions on Better Options.** Keep the mouse still over a Better Options button for 2 seconds and a description of the setting pops up beside the mouse. It goes away when you move the mouse.
+
+### Changed
+
+- **The victory and defeat music now follows the SFX slider.** It used to play on the Music volume, so turning music down to keep the end-screen music also silenced the menus, or the other way round. It now plays through the **SFX** volume.
+
+- **Outfit presets only list presets you made.** There used to be six preset buttons even when most of them were empty. Now you see the **Among Us Preset** (the outfit you wear without a preset) and then only the presets you made: the first one you add is **Preset 1**, the next **Preset 2**, and so on. There is no limit any more (it used to be 60). Delete one and the ones after it move up a number. The list changes right away. When you update, the empty presets older versions filled the list with are removed once; every preset with anything in it is kept.
+- **Credits: Discord and GitHub instead of Facebook and X.** The social buttons beside the credits now open the EBAU Discord server and the EBAU GitHub page, each with its name next to it. The X button is gone, and the buttons no longer stick out past the edge of the screen on narrower windows.
+- **The anti-cheat asks before every kick or ban, also for your own rules.** Players on your ban player list, names matching your ban name list, chat messages matching your banned chat patterns and players below your minimum level are no longer removed by themselves: you're asked in the chat first, the same way as for cheaters (`/y` or `/n`). Detection still happens on its own. Players banned from this lobby earlier (with your yes) are still kept out.
+- **Player tags no longer overlap the friend code.** With colour names on, the tag, platform and level, name and colour name move up a little, so the colour name sits between your name and the friend code instead of on top of it.
+- **Command errors are easier to read.** The text of an error is now light red instead of dark red on the dark chat bubble.
+
+- **The green checkmark by a player's tag now means "same version as you".** In the lobby, other Even BETTER Among Us players show the **Even Better User** tag, and players on the original BetterAmongUs show **Better User**, as before. The checkmark next to the tag used to mean the secure handshake had been verified; it now means that player is running the **same EBAU version as you**. So an EBAU player on an older version shows **Even Better User** with no checkmark, and one on your version shows it with the checkmark. Your own tag always has the checkmark. The version is read from the handshake each client already sends, so nothing new is sent over the network.
+
+### Fixed
+
+- **Opening Settings again could crash the game.** EBAU's Better Options tab was added in a way the game's memory cleanup did not know about, so the list of tabs could be thrown away while it was still in use, and the next time you opened Settings the game closed. The tabs, the buttons EBAU adds and the longer game list on the Find a Game screen are now saved safely.
+
+- **Changing your hat, skin, visor, pet or nameplate could crash the game.** EBAU's outfit presets listen for those changes, and the game's memory cleanup could throw that listener away while it was still in use. The next change then closed the game. The listeners are now saved safely.
+
+- **Dead players keep their role name.** A player who died used to show as plain **Crewmate** (or **Impostor**) on their meeting tag when you were a ghost, and in the game summary at the end of the round, because the game swaps their role for a ghost role. Both now show the role they had, like **Engineer**, **Noisemaker** or **Shapeshifter**. A crewmate who became a Guardian Angel shows both, like **Engineer → Guardian Angel**.
+
+- **Hosts now see the tags of players who join their lobby.** When you hosted, players who joined never got their **Even Better User** or **Better User** tag on your screen, even though they could see yours. Their handshake reached you, but EBAU threw it away before reading it. It's read properly now, so the tags show for everyone in the lobby whether you're hosting or not. This works with players on older EBAU versions and on the original BetterAmongUs too; only your copy needs the update.
+
+- **Whitelisted players are left alone everywhere.** Some detections (cheat menu messages, platform checks and reports to Among Us) ran before the whitelist was looked at, so whitelisted players could still be put on a cheater list, labelled, reported or announced in the chat, again and again. The whitelist is now checked first in every detection: a whitelisted player gets no notification, label, prompt or report at all.
+
+- **Typing just `/` no longer picks `/afk`.** It now suggests `/commands`, and pressing Enter runs that instead of `/afk`.
+
+- **Commands work right after you send a message.** A command typed within 3 seconds of your last chat message used to be ignored (the chat cooldown), so `/afk` and others could seem to do nothing. Commands now always run; the cooldown only applies to normal chat.
+
+- **Capital letters no longer make the command suggestion overlap what you typed.** The grey suggestion keeps your own letters (so `/AF` shows `/AFk`) and only adds the rest. Commands work in any case, and short names now work with options too (`/lb send`).
+
+- **Kick votes no longer throw an error.** When someone voted to kick a player who had already left (or wasn't fully loaded yet), the vote log line crashed with an error in the log. That line is now skipped in that case; the vote itself still counts as normal.
+
+### Removed
+
+- **The Switch To Vanilla button.** The button BAU adds to Better Options to unload the mod is gone. Use **EBAU OFF.bat** in the EBAU Switch folder to play vanilla.
+- **The Show FPS option.** It no longer did anything in EBAU, so it is gone from Better Options.
+- **The Better Minimap Colors option.** It is gone from Better Options; the map keeps the blue look it gave.
+
 ## [1.19.1] - 2026-12-16
 
 ### Changed
@@ -514,7 +575,8 @@ The start of Even BETTER Among Us: BetterAmongUs `v1.3.4` with a cleaner, more v
 - The in-game updater still checks the original BetterAmongUs repository. See the README.
 - Only tested on Steam for Windows.
 
-[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.19.1...HEAD
+[Unreleased]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/compare/v1.20.2...HEAD
+[1.20.2]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.20.2
 [1.19.1]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.19.1
 [1.19.0]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.19.1
 [1.18.7]: https://github.com/KallMeKayZee/Even-BETTER-Among-Us/releases/tag/v1.18.7
